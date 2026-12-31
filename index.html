@@ -238,6 +238,7 @@ const isBlade=t=>t in BLADES;
 const here=t=>`The ${TOOLS[t].name.toLowerCase()} ${TOOLS[t].many?'are':'is'} right here.`;
 const img=(w,h,b,scale)=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(svg(w,h,b).replace(`width="${w}" height="${h}"`,`width="${w*scale}" height="${h*scale}"`));i.onload=()=>{need=true};return i};      // `scale` only matters to a browser that won't draw it sharper than its own size
 const inHand={roller:img(200,260,rollerArt,2),sander:img(100,200,sanderArt,2),gun:img(260,226,gunBody,2),tail:img(244,124,tailArt,2),knife6:img(200,100,knife6,2),knife12:img(200,200,knife12,2),tape:img(180,124,rollArt,2),hammer:img(200,200,hammerArt,2),trowel:img(100,200,trowelArt('url(#w)'),2),curved:img(100,200,trowelArt('#a5342a',true),2),measure:img(220,170,TOOLS.measure.art.replace(/^.*?<\/defs>|<\/svg>$/gs,''),2)};
+const bare=t=>TOOLS[t].art.replace(/^.*?<\/defs>|<\/svg>$/gs,'');for(const [t,w,h] of [['screws',200,170],['nails',200,170],['mud',190,190],['primer',190,190]])inHand[t]=img(w,h,bare(t),2);
 inHand.knife10=inHand.knife12;inHand.sprayer=img(230,242,sprayArt,2);PAINTS.forEach((p,n)=>{inHand['roller'+n]=img(200,260,wetRoller(n),2)});
 // Each tool is made into a picture once, at the size it's drawn on this screen, with one soft shadow from its whole outline. An iPhone given the drawing itself gives every
 // part of it a shadow of its own and cuts them all off in a box, and draws it all over again for every frame.
@@ -512,7 +513,7 @@ const STAGES=[
   {id:'prime',line:'Roll on the primer.',good:'Nice.'},
   {id:'paint',line:'Roll on the paint.',good:''},
   {id:'done',line:'That’s a good-looking wall.'}];
-const S={started:false,st:0,full:false,tool:null,chose:null,have:new Set(),box:null,kept:false,demo:false,shown:new Set(),last:0,redo:0,line:'',wallN:0,act:0,said:0,miss:0,by:{},can:'primer',hue:null,pick:false};      // can: what's on the roller. hue: the paint they picked. pick: they're choosing one
+const S={started:false,st:0,full:false,tool:null,chose:null,have:new Set(),box:null,kept:false,demo:false,shown:new Set(),last:0,redo:0,line:'',wallN:0,act:0,said:0,miss:0,by:{},can:'primer',hue:null,pick:false,got:null};      // got: screws, nails, mud or primer picked up, and nothing to use it with yet. can: what's on the roller. hue: the paint they picked. pick: they're choosing one
 const st=()=>STAGES[S.st],key=()=>st().key||st().id,SPOTS=STAGES.findIndex(s=>s.id==='spots'),SPOTS2=STAGES.findIndex(s=>s.key==='spots2'),SEAM=['bed','coat','wide','final'];
 // Any tool works at any time. What the tool does is up to the tool (doing), what's been done is kept with the wall, and the
 // step is only the first thing still left to do, which is what the words at the top and the pointing hand go by.
@@ -541,7 +542,7 @@ const after=(ms,f)=>later.push({t:now+ms,f});
 const act=()=>{S.act=S.last=now;S.said=0};
 
 function begin(n){                                               // a new wall
-  later=[];auto=[];drive=[];H=null;P=null;M=null;S.wallN=n;S.miss=0;S.st=0;S.tool=S.chose=S.praise=null;S.have=new Set(G()?['screws','nails','mud','primer']:[]);S.box=null;S.by={};S.kept=S.off=false;S.demo=false;S.can='primer';S.hue=null;lampSet(false);pickDone();setWide();newWall(n);if(detail<1){detail=Math.min(1,detail/.72);layout()}
+  later=[];auto=[];drive=[];H=null;P=null;M=null;S.wallN=n;S.miss=0;S.st=0;S.tool=S.chose=S.praise=null;S.have=new Set(G()?['screws','nails','mud','primer']:[]);S.box=S.got=null;S.by={};S.kept=S.off=false;S.demo=false;S.can='primer';S.hue=null;lampSet(false);pickDone();setWide();newWall(n);if(detail<1){detail=Math.min(1,detail/.72);layout()}
   if(opts.job==='mud'){for(const s of W.sheets)putUp(s);for(const m of [...W.marks])if(!m.done)setScrew(m.x,m.y);enter(2)}
   else enter(0);
 }
@@ -553,7 +554,7 @@ const bits=a=>Array.from(a,v=>v?1:0).join('');
 function halfFeet(a){let t='';for(let y=0;y<FH*2;y++)for(let x=0;x<FW*2;x++){let n=0;for(let b=4;b<48;b+=8)for(let c=4;c<48;c+=8)if(a[(y*48+b)*MW+x*48+c]>.5)n++;t+=n>18?1:0}return t}
 const paintFeet=()=>{let t='';for(let y=0;y<FH*2;y++)for(let x=0;x<FW*2;x++)t+=missed(x,y,'paint')<18?hue[(y*48+24)*MW+x*48+24]+1:0;return t};
 function keepWall(){
-  if(!S.started||!W||P)return;const d={v:2,n:S.wallN,mode:opts.mode,job:opts.job,done:st().id==='done',tool:S.tool,have:[...S.have],box:S.box,by:S.by,
+  if(!S.started||!W||P)return;const d={v:2,n:S.wallN,mode:opts.mode,job:opts.job,done:st().id==='done',tool:S.tool,got:S.got,have:[...S.have],box:S.box,by:S.by,
     up:W.sheets.map(s=>s.up?1:0),scr:W.screws.map(c=>[+c.x.toFixed(3),+c.y.toFixed(3),c.nail?1:0,c.cov?1:0,c.cov2?1:0]),sm:W.seams.map(s=>Object.fromEntries(Object.entries(s.k).map(([k,v])=>[k,bits(v)]))),snd:halfFeet(snd),prm:halfFeet(prm),spr:texOn?halfFeet(spr):'',pnt:S.hue==null?'':paintFeet(),hue:S.hue,can:S.can},t=JSON.stringify(d);
   if(t===lastKept)return;lastKept=t;try{localStorage.setItem(KEEP,JSON.stringify({...d,when:Date.now()}))}catch(e){}}
 function findWall(){
@@ -574,7 +575,7 @@ function putBack(d){                                             // the same wal
   if(/1/.test(d.spr||'')){texOn=true;const p=Float32Array.from(prm);for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++)if(at(d.spr,x,y))sprayCell(y*MW+x,x,y,1);prm.set(p)}
   if(/[1-9]/.test(d.pnt||''))for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++){const v=+d.pnt[(y/48|0)*FW*2+(x/48|0)];if(v&&PAINTS[v-1]){pnt[y*MW+x]=1;hue[y*MW+x]=v-1}}
   S.hue=PAINTS[d.hue]?d.hue:null;S.can=d.can==='paint'&&S.hue!=null?'paint':'primer';
-  wet.fill(0);touch(0,0,MW,MH);S.tool=TOOLS[d.tool]&&there(d.tool)?d.tool:null;S.st=nextUp()}
+  wet.fill(0);touch(0,0,MW,MH);S.tool=TOOLS[d.tool]&&there(d.tool)?d.tool:null;S.got=!S.tool&&MATE[d.got]?d.got:null;S.st=nextUp()}
 function carryOn(){S.demo=S.full=false;S.praise=S.chose=null;enter(nextUp())}
 
 function enter(i,hush){                                          // the next thing to do. Hushed when they're busy with a tool of their own choosing
@@ -643,9 +644,11 @@ function wanting(i){
   if(isBlade(t)&&!(STAGES[i].id==='wide'&&!STAGES[i].key&&t==='knife6'&&!S.kept))return null;
   return id==='wide'?['knife12','trowel']:['knife6'];
 }
-const GOES={gun:'screws',hammer:'nails'};
+const GOES={gun:'screws',hammer:'nails'},MATE={screws:'gun',nails:'hammer',mud:'knife6',primer:'roller'};
+const goesWith=t=>t==='mud'?isBlade(S.tool):S.tool===MATE[t];
+const mate=()=>S.tool||!S.got||fits(S.st,S.got)||['hang','done'].includes(st().id)?null:MATE[S.got];              // a box or a bucket picked up before its step: what they need to use it
 const lacks=()=>{const q=isBlade(S.tool)?'mud':S.tool==='roller'?loaded()?null:'primer':GOES[S.tool];return q&&!S.have.has(q)?q:null};     // what the tool in their hand needs before it can do anything
-const needNow=()=>own()?lacks()&&[lacks()]:wanting(S.st);
+const needNow=()=>own()?lacks()&&[lacks()]:mate()?[mate()]:wanting(S.st);
 function sayNeed(again,aloud=true){const w=needNow();if(!w)return say(lineFor(),aloud);if(G())return say((S.praise!=null?'Good. ':'')+`Touch the ${TOOLS[w[0]].name.toLowerCase()}.`,aloud);const t=w[0]==='gun'&&w[1]?'Get your screw gun or your hammer.':TOOLS[w[0]].ask;say(again?'Now '+t[0].toLowerCase()+t.slice(1):(S.praise?S.praise+' ':'')+t,aloud)}
 // Every screw, and every stretch they can see is lit, is theirs to do: the game used to finish the last few itself, and it showed.
 function finished(all){                                          // this step is done: on to whatever's left
@@ -669,15 +672,15 @@ function tidy(all){                                              // specks too s
 }
 function flush(){for(let n=0;auto.length&&n<4000;n++)stepAuto(50)}    // finish what the tool was doing before it's swapped
 function pickUp(id){
-  if(id==='screws'||id==='nails'){S.have.add(id);S.box=id;if(S.tool===(id==='nails'?'gun':'hammer'))S.tool=null}
-  else if(id==='mud')S.have.add(id);
-  else if(id==='primer'){S.have.add(id);if(S.can!==id)flush();S.can=id}
+  if(MATE[id]){                                                  // screws, nails, mud or primer: it's what they're holding now, unless it goes with the tool in their hand
+    S.have.add(id);if(id==='screws'||id==='nails')S.box=id;if(id==='primer'&&S.can!==id){flush();S.can=id}
+    if(goesWith(id))S.got=null;else{flush();S.tool=T=M=gunAt=null;S.got=id}}
   else if(id==='paint'){if(S.hue==null)S.hue=3;flush();pickUp('roller');S.can=id}
-  else{if(id==='roller'&&G()&&S.tool!==id)S.can=S.hue!=null&&xt('paint')&&isDone(stepOf('prime'))?'paint':'primer';if(id==='knife6'&&key()==='wide')S.kept=true;if(id!==S.tool){flush();S.tool=id;T=null;M=null;gunAt=null}if(id==='gun'&&S.have.has('screws'))S.box='screws';if(id==='hammer'&&S.have.has('nails'))S.box='nails'}
+  else{S.got=null;if(id==='roller'&&G()&&S.tool!==id)S.can=S.hue!=null&&xt('paint')&&isDone(stepOf('prime'))?'paint':'primer';if(id==='knife6'&&key()==='wide')S.kept=true;if(id!==S.tool){flush();S.tool=id;T=null;M=null;gunAt=null}if(id==='gun'&&S.have.has('screws'))S.box='screws';if(id==='hammer'&&S.have.has('nails'))S.box='nails'}
 }
 function handOver(){                                             // puts whatever's missing in their hand
   if(!own()&&st().id==='paint'&&S.hue==null)return pickPaint();
-  const l=own()&&lacks();S.miss=S.extra=0;if(l)pickUp(l);else{S.chose=null;let w,n=6;while((w=wanting(S.st))&&n--)pickUp(w[0])}
+  const l=own()?lacks():mate();S.miss=S.extra=0;if(l){pickUp(l);if(!MATE[l])S.chose=l}else{S.chose=null;let w,n=6;while((w=wanting(S.st))&&n--)pickUp(w[0])}
   S.praise=null;S.wasOwn=false;drawBench();if(l)say(toolLine());else ready()}
 function takeTool(id){                                           // any of them, any time
   act();sfx.pick();need=true;S.demo=false;pickDone();if(id==='next')return begin(S.wallN+1);
@@ -693,12 +696,13 @@ function takeTool(id){                                           // any of them,
 }
 const inUse=t=>t===S.tool||(t==='screws'&&S.tool==='gun'||t==='nails'&&S.tool==='hammer'||t==='mud'&&isBlade(S.tool)||t==='primer'&&S.tool==='roller'&&!loaded())&&S.have.has(t)||t==='paint'&&S.tool==='roller'&&loaded();
 const GKIT=['gun','hammer','tape','knife6','knife10','knife12','trowel','curved','sander','sprayer','roller','paint'];       // the same ones, in the order of the job, with the screws, nails, mud and primer already to hand
+const lit=t=>inUse(t)||S.got===t;
 function drawBench(){
   const a=$('shelf'),b=$('bench'),c=$('end');a.textContent=b.textContent=c.textContent='';
   const add=(to,cls,t,html)=>{const e=document.createElement('button');e.className=cls;e.dataset.t=t;e.innerHTML=html;to.append(e)};
   if(st().id==='done'&&now-S.doneAt>4000)add(c,'tool next','next','Next wall');
-  const i=Math.max(1,S.st),w=needNow()||[],shown=t=>opts.mode!=='few'||inUse(t)||w.includes(t)||fits(i,t);
-  for(const [to,list] of G()?[[b,GKIT]]:[[a,SUPPLIES],[b,KIT]])for(const t of list.filter(there))add(to,'tool'+(inUse(t)?' held':'')+(shown(t)?'':' away'),t,TOOLS[t].art+`<span>${TOOLS[t].name}</span>`);
+  const i=Math.max(1,S.st),w=needNow()||[],shown=t=>opts.mode!=='few'||lit(t)||w.includes(t)||fits(i,t);
+  for(const [to,list] of G()?[[b,GKIT]]:[[a,SUPPLIES],[b,KIT]])for(const t of list.filter(there))add(to,'tool'+(lit(t)?' held':'')+(shown(t)?'':' away'),t,TOOLS[t].art+`<span>${TOOLS[t].name}</span>`);
 }
 
 // Six colors over the wall. Any of them is right, and they can change their mind: the paint in their tools opens them again.
@@ -808,7 +812,7 @@ function down(e){
   if(sheets&&!canWork(f)&&mine()&&f.y<FH-.4){P.idle=true;sayNeed();return}
   if(sheets&&!canWork(f)){const s=nextSheet();if(s&&!H){if(S.tool==='measure'){S.tool=null;M=null;say(lineFor(),false);drawBench()}const p=pileSpot();H={s,x:p.x,y:p.y,lift:0,mode:'carry'};sfx.lift()}return}
   if(!S.tool||S.tool==='measure'||lacks()){                       // nothing in hand that can do anything: point at it, then just hand it over
-    P.idle=true;S.act=now-1e4;if(mine()){sayNeed();return}if(!needNow()||!G()&&++S.miss<2)return;handOver();if(!G())P.idle=false;else return}
+    P.idle=true;S.act=now-1e4;if(mine()){sayNeed();return}if(!needNow())return;if(!G()&&++S.miss<2){speak(S.line);return}handOver();if(!G())P.idle=false;else return}
   if(offStep()){S.extra++;const t=toolLine();if(own()&&S.line!==t)say(t,false)}                  // it still works, reminder or not
   else if(wanting(S.st)&&++S.extra>(G()&&helping()?3:15)){if(mine()){S.extra=0;sayNeed()}else{handOver();P.idle=true;return}}         // still at it with the last step's tool: hand them what's next. Never one they picked themselves
   newStroke();P.on1=!!HOLD[S.tool]&&onTool(e.clientX,e.clientY);if(P.on1&&P.mouse&&rest<.5&&gunAt)P.hold=[gunAt.x-f.x,f.y-gunAt.y];           // a mouse drags it from right where it took hold. A thumb gets it by the handle, so it can be seen
@@ -1034,7 +1038,7 @@ function drawFastener(){                                          // how it goes
     ctx.fillStyle=under?c:'#23282b';ctx.beginPath();ctx.ellipse(o,0,lerp(q,q*.34,clamp(gunAt.out/.2,0,1)),q,0,0,7);ctx.fill();ctx.restore()}
 }
 function drawTool(id){
-  const {pf,wx,wy}=R,t=S.tool;if(t==='measure')drawMeasure();if(!t||(id==='hang'||id==='done')&&rest===1)return;          // the stack of sheets is there, or the button for the next wall
+  const {pf,wx,wy}=R,t=S.tool||S.got;if(t==='measure')drawMeasure();if(!t||(id==='hang'||id==='done')&&rest===1)return;          // the stack of sheets is there, or the button for the next wall
   const e=ease(rest),fy=wy+FH*pf,fh=R.fb-fy,blade=isBlade(t);let w,h,ax,ay,a,ra,x=null,y=null;
   if(t==='gun'){const k=pf*2.1/260*size;w=260*k;h=226*k;ax=0;ay=64*k;a=.62;ra=0;if(gunAt){const o=(gunAt.out||0)*pf;x=wx+gunAt.x*pf+(drive.length?Math.sin(now*.09)*1.4:.07*pf*turn)+o*.814*turn;y=wy+gunAt.y*pf+(drive.length?0:.07*pf)+o*.581}}
   else if(t==='hammer'){const k=pf*1.9/200*size;w=h=200*k;ax=100*k;ay=195*k;ra=.5;a=0;if(gunAt){const u=(gunAt.k*gunAt.blows)%1.0001;a=drive.length?u<.36?lerp(gunAt.k<.36/gunAt.blows?.21:0,.78,ease(u/.36)):u<.78?.78*(1-((u-.36)/.42)**2):0:.21;x=wx+gunAt.x*pf+(64*k+(gunAt.out||0)*pf)*turn;y=wy+gunAt.y*pf+155*k}}
@@ -1042,9 +1046,9 @@ function drawTool(id){
   else if(t==='roller'){const k=1.5*pf/172;w=200*k;h=260*k;ax=92*k;ay=36*k;a=0;ra=-Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;const to=Math.abs(Math.cos(T.ta))>.8?-Math.PI/2:0;T.ro=T.ro==null?to:T.ro+(to-T.ro)*.3;if(Math.abs(to-T.ro)>.01)need=true;a=T.ro}}
   else if(t==='sprayer'){const k=1.75*pf/230;w=230*k;h=242*k;ax=4*k;ay=124*k;a=ra=0;if(T){x=wx+T.x*pf+.42*pf*turn;y=wy+T.y*pf+.12*pf}}
   else if(t==='sander'){h=1.28*pf;w=h*.48;ax=w/2;ay=h/2;a=0;ra=Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;a=T.a}}
-  else{a=ra=0;if(t==='measure'){w=1.5*pf;h=w*.773;ax=w/2;ay=h/2}else{const k=.0072*pf;w=180*k;h=124*k;ax=90*k;ay=62*k;if(T){const s=W.seams.reduce((b,c)=>offSeam(c,T.x,T.y)<offSeam(b,T.x,T.y)?c:b);x=clamp(wx+T.x*pf,R.ax+w*.45,R.ax+R.aw-w*.45);y=wy+T.y*pf;a=s.h?0:-Math.PI/2}}}         // square to the seam, whichever way they're going
+  else{a=ra=0;if(MATE[t]){h=1.25*pf;w=t==='mud'||t==='primer'?h:h*200/170;ax=w/2;ay=h/2}else if(t==='measure'){w=1.5*pf;h=w*.773;ax=w/2;ay=h/2}else{const k=.0072*pf;w=180*k;h=124*k;ax=90*k;ay=62*k;if(T){const s=W.seams.reduce((b,c)=>offSeam(c,T.x,T.y)<offSeam(b,T.x,T.y)?c:b);x=clamp(wx+T.x*pf,R.ax+w*.45,R.ax+R.aw-w*.45);y=wy+T.y*pf;a=s.h?0:-Math.PI/2}}}         // square to the seam, whichever way they're going
   const co=Math.abs(Math.cos(ra)),si=Math.abs(Math.sin(ra)),big=clamp(Math.min(fh*.86/(w*si+h*co),R.aw*.42/(w*co+h*si)),.7,1.9),n=x==null?1:e,z=lerp(1,big,n),r=x==null?ra:lerp(a,ra,n);
-  const whole=HOLD[t]||t==='roller'||t==='sprayer',f=Math.abs(turn)<.05?.05:turn,f1=whole?1:f,f2=whole?f:1;
+  const whole=HOLD[t]||t==='roller'||t==='sprayer',f=MATE[t]?1:Math.abs(turn)<.05?.05:turn,f1=whole?1:f,f2=whole?f:1;
   const ox=(w/2-ax)*big*f1,oy=(h/2-ay)*big,rx=R.ax+R.aw*.5-f2*(ox*Math.cos(ra)-oy*Math.sin(ra)),ry=fy+fh*.52-(ox*Math.sin(ra)+oy*Math.cos(ra));
   const X=x==null?rx:lerp(x,rx,n),Y=y==null?ry:lerp(y,ry,n),up=Math.max(n,HOLD[t]||P&&P.grab?.7:0);      // how far off the wall it is
   box=HOLD[t]?{t,X,Y,r,z,w,h,ax,ay,f}:null;
@@ -1129,7 +1133,7 @@ function wake(mode){opts.mode=mode;saveOpts();S.started=true;$('intro').remove()
 function startUp(mode){wake(mode);if(back&&back.i!=null){const d=back;back=null;carryOn(d)}else begin(back?back.next:0)}
 function paintIntro(){const on=back&&back.i!=null,q=$('intro').children;$('intro').classList.toggle('back',!!on);q[0].textContent=on?'Your wall is right where you left it.':'Let’s put up some drywall.';q[1].textContent=on?'Keep going':'Start';q[2].textContent=on?'Start a new wall':'Start a bigger wall on your own'}
 $('intro').onclick=e=>{if(e.target.id==='start3')return openPanel('extras');const small=e.target.id==='start2';
-  if(back&&back.i!=null){if(!small)return startUp(opts.mode);back={next:back.n+1};S.st=0;S.tool=null;S.box=null;S.have=new Set();newWall(back.next);paintIntro();return}
+  if(back&&back.i!=null){if(!small)return startUp(opts.mode);back={next:back.n+1};S.st=0;S.tool=S.box=S.got=null;S.have=new Set();newWall(back.next);paintIntro();return}
   startUp(!small?'guide':G()?'all':opts.mode)};                 // touching anywhere starts it, not only the button
 let hold=0;const hb=$('helper');
 hb.addEventListener('pointerdown',()=>{hb.classList.add('holding');hold=setTimeout(()=>{hb.classList.remove('holding');openPanel()},2500)});
@@ -1171,7 +1175,7 @@ $('back').onclick=closePanel;$('full').onclick=()=>{goFull();closePanel()};
 $('fresh').onclick=()=>{closePanel();if(S.started)begin(S.wallN+1)};
 $('skip').onclick=()=>{closePanel();if(!S.started)return;S.demo=false;pickDone();if(st().id==='done')return begin(S.wallN+1);if(S.full)return;
   S.chose=null;let w,n=6;while((w=wanting(S.st))&&n--)pickUp(w[0]);finished(true)};
-if(opts.hint==='0'){opts.hint='2';opts.help='0'}paintMute();setWide();newWall(0);layout();back=findWall();if(back&&back.i!=null)try{putBack(back)}catch(e){back=null;S.st=0;S.tool=null;newWall(0)}paintIntro();helpSet();$('band').textContent='';drawBench();requestAnimationFrame(frame);
+if(opts.hint==='0'){opts.hint='2';opts.help='0'}paintMute();setWide();newWall(0);layout();back=findWall();if(back&&back.i!=null)try{putBack(back)}catch(e){back=null;S.st=0;S.tool=S.got=null;newWall(0)}paintIntro();helpSet();$('band').textContent='';drawBench();requestAnimationFrame(frame);
 // Coming back to the page after another app or a dark screen: the sound and the screen lock both have to be asked for again.
 const stayOn=()=>{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})},soundBack=()=>{if(AC&&AC.state!=='running'&&opts.sound==='1')AC.resume().catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(!S.started)return;if(document.hidden){keepWall();rub(0);if(window.speechSynthesis)speechSynthesis.cancel();if(AC)AC.suspend().catch(()=>{})}else{stayOn();soundBack();act()}});
