@@ -1,6 +1,7 @@
 # Drywall job
 
-A hands-on drywall game for a touch screen: hang the sheets, screw them off, tape and mud the seams, sand, vacuum up the dust, prime and paint. There's no score, no timer and no way to
+A hands-on drywall game for a touch screen: hang the sheets, screw them off, tape and mud the seams, sand, vacuum up the dust, prime and paint, then put in
+the door, the casing and the baseboard. There's no score, no timer and no way to
 get it wrong. It works on a touch-screen laptop, a tablet or a phone, and with a mouse.
 
 It's one HTML file, with nothing to install and nothing to build.
@@ -33,6 +34,10 @@ What's done is kept in the browser for 12 hours, so a wall can be left and gone 
 | | |
 |---|---|
 | Do all the work yourself | The tools only work right where they're put, and there's no "Watch first". Off to start |
+| Free hand | Nothing pulls over to the lines. Off to start |
+| Door | Goes in after the painting. Its casing doesn't come with it: each piece is put up around it, then nailed on |
+| Window | Goes in first, with the drywall cut to go around it. Its casing goes up after the painting, a piece at a time |
+| Baseboard | Goes along the bottom of the wall, up to the door's casing |
 | Painting | Pick a color and paint the wall after the primer |
 | Brush for the edges | Paint along the ceiling, down the corners and along the bottom with a brush. The roller does the rest. When it's off, the roller does all of it |
 | Dust and vacuum | Sanding leaves dust on the floor, to vacuum up before the primer |
@@ -40,6 +45,8 @@ What's done is kept in the browser for 12 hours, so a wall can be left and gone 
 | Work light | Shines across the wall from the side, so the bumps show |
 | Radio | Plays old songs, once it's touched |
 | Spray texture | Goes on after the sanding, and a knife flattens it. Off to start |
+
+A wall that's been started keeps its door and window. With both, the first wall is 12 feet wide instead of 8.
 
 The same menu can hide the Extras button. **Helper settings** has the rest (which steps, which wall, spoken directions, sounds, left-handed). To open it, hold the gear at the top left for
 3 seconds, so that it doesn't open by accident.
@@ -51,11 +58,13 @@ script has every setting and how it starts.
 
 ```bash
 npm install && npx playwright install chromium   # once, for the tests
-npm test       # plays the game in a browser: every tool at every step, whole walls, every edge of the wall. About 15 minutes
+npm test       # plays the game in a browser: every tool at every step, whole walls, every edge of the wall. About 20 minutes
 ```
 
 - **The game never finishes a step for anyone.** Every screw and every stretch that's lit is left for the person to do.
 - **The screw gun and the hammer only work where they're put**: on a circle that's touched, or where they stop. Sliding past circles used to drive all of them (`test/gun.test.js`).
+- **Once a piece of trim is up, the wall behind it counts as gone** (`place()`), so nothing left to sand or paint is ever hidden (`test/trim.test.js`).
+- **The older tests play on a wall with no door, window or baseboard** (`test/game.js`). A test that needs them turns them on.
 - **A stroke of mud is one shape.** Each spot keeps how near the middle of the blade came to it, so a curve has no corners in it (`under1()`, `test/mud.test.js`).
 - **The tests drag with a real touch**, because a mouse works the game in its own way (`hover()`, `test/mouse.test.js`).
 - **The roller leaves a strip bare along each edge while the brush is on** (`EDGE`), and only the brush does it. Every bit of the wall has to be reached by one or the other
