@@ -139,7 +139,7 @@
 'use strict';
 /* One wall: hang it, screw it off, bed the seam, tape, coat, spot the screws, wide coat, both again, sand, prime.
    Painting, spray texture, the work light and the radio are extras, each with its own switch. With all of them off, the job ends at the primer.
-   Two rules run through all of it: every touch does something useful, and nothing can be done wrong.
+   Two rules run through all of it: every touch does something useful or says what to do, and nothing can be done wrong.
    A tap, a long press and a drag all work in every step.
    "Do all the work yourself" (mine()) takes the help out of that: the tools only do what's right under them. */
 
@@ -761,6 +761,7 @@ function work(x0,y0,x1,y1,s,sc,as){                              // the tool on 
   const k=blade(as==='spots'?spotKey():s?coatAt(s,binAt(s,(a+b)/2)):SEAM.includes(key())?key():openCoat());k.own=as==='spots'&&Math.abs(x1-x0)<Math.abs(y1-y0)*.6&&STUDS.some(q=>Math.abs(q-x1)<.45);pull(x0*PF,y0*PF,x1*PF,y1*PF,k);
   if(as==='spots')cover(x0,y0,x1,y1,.3);else if(s){cover(x0,y0,x1,y1,.37);mark(s,a,b)}
 }
+const reach=()=>G()?clamp(60/R.pf,.8,1.3):.8;                      // how near a touch has to be to a circle, in feet: about a thumb's width off
 function screwAt(x,y,snap){
   let best=null,bd=snap;for(const m of openMarks()){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;best=m}}
   if(best)putIn(best);return !!best;
@@ -780,7 +781,7 @@ function tapWall(x,y){
   if(j==='prime'||j==='paint'||j==='spray'){const a=id===STEP[j]?primeRun({x,y}):null;auto.push({...(a||{x0:x,y0:0,x1:x,y1:FH}),d:1300});return}
   if(j==='sand'){const c=G()&&id==='sand'?sandRun({x,y}):null,a=c||{x0:clamp(x-.9,0,FW),y0:y,x1:clamp(x+.9,0,FW),y1:y};auto.push({...a,d:c?a.y1-a.y0>5?1500:950:450});return}
   if(j==='mud'&&canFlatten()){auto.push({x0:x,y0:toEnd(y-1.1,0,FH),x1:x,y1:toEnd(y+1.1,0,FH),d:620});return}
-  if(j==='screw'){if(!screwAt(x,y,G()?99:.8)){const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a),q=sheetAt(sx,y);const near=!q||!q.up||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22);drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:near,nail:S.tool==='hammer'})}return}
+  if(j==='screw'){if(!screwAt(x,y,reach())){if(openMarks().length&&G()){S.act=now-1e4;return say(own()?toolLine():lineFor())}const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a),q=sheetAt(sx,y);const near=!q||!q.up||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22);drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:near,nail:S.tool==='hammer'})}return}
   if(j==='mud'&&(id==='scrape'||messAt(x,y))){newStroke();const a=strayRun({x,y});if(a){auto.push({...a,d:650,sc:true});return}if(id==='scrape'){S.strayNow=0;finished();return}}
   if(j==='mud'&&mudJob(x,y)==='spots'){
     let best=null,bd=G()&&id==='spots'?99:1.3;for(const c of spotsLeft(spotKey())){const d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=c}}const c=best||(G()&&near(W.screws,{x,y}))||{x,y},as='spots';
@@ -810,8 +811,9 @@ function down(e){
     P.idle=true;S.act=now-1e4;if(mine()){sayNeed();return}if(!needNow()||!G()&&++S.miss<2)return;handOver();if(!G())P.idle=false;else return}
   if(offStep()){S.extra++;const t=toolLine();if(own()&&S.line!==t)say(t,false)}                  // it still works, reminder or not
   else if(wanting(S.st)&&++S.extra>(G()&&helping()?3:15)){if(mine()){S.extra=0;sayNeed()}else{handOver();P.idle=true;return}}         // still at it with the last step's tool: hand them what's next. Never one they picked themselves
-  newStroke();if(f.y>FH+.02&&S.tool&&S.tool!=='measure'){P.grab=true;if(!HOLD[S.tool]){P.low=true;P.y=f.y-lift(f.y,GRIP[S.tool]||0)}return}                              // the tool on the floor: pick it up and carry it
-  S.pokes=0;if(mine()&&HOLD[S.tool]){P.grab=true;return}if(doing()==='screw'){tapWall(f.x,f.y);P.used=true}
+  newStroke();P.on1=!!HOLD[S.tool]&&onTool(e.clientX,e.clientY);if(P.on1&&P.mouse&&rest<.5&&gunAt)P.hold=[gunAt.x-f.x,f.y-gunAt.y];           // a mouse drags it from right where it took hold. A thumb gets it by the handle, so it can be seen
+  if(f.y>FH+.02&&S.tool&&S.tool!=='measure'){P.grab=true;if(!HOLD[S.tool]){P.low=true;P.y=f.y-lift(f.y,GRIP[S.tool]||0)}return}                              // the tool on the floor: pick it up and carry it
+  S.pokes=0;if(HOLD[S.tool])P.grab=true
 }
 // Carrying a tool up from the floor. The screw gun puts a screw in where it stops, not in the ones it passes on the way, however slowly they move; a knife starts working when it gets to where the mud goes.
 // They have it by the end of the handle, with the whole tool up above their thumb where they can see it.
@@ -828,21 +830,23 @@ function sideFor(){
   return ex<ax||ex>right||ey<band||ey>fb?-s:s}
 function tip(p){                                                 // where the tool's point is when their finger is here
   const [a,b,u]=HOLD[S.tool],g=u*grow(),edge=(R.ax+R.aw-R.wx)/R.pf,lo=Math.min(.07,(R.ax-R.wx)/R.pf+.3),hi=Math.max(FW-.07,edge-.3);
+  if(p.hold){const [h,v]=p.hold,room=h<0?edge-.25-p.x:p.x-(R.ax-R.wx)/R.pf-.25;return{x:clamp(p.x+h*clamp(room/1.5,0,1),lo,hi),y:clamp(p.y-(v>0?lift(p.y,v):v),.12,FH+1)}}
   return{x:clamp(p.x-a*g*clamp((edge-.25-p.x)/1.5,0,1),lo,hi),y:Math.max(.12,p.y-lift(p.y,b*g))}}
 function markBy(p,reach){                                       // the one at the tool's point, or the one right under their finger if the point isn't near any
   const o=tip(p),pick=(x,y,r)=>{let b=null,bd=r;for(const m of openMarks()){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;b=m}}return b};
-  const a=pick(o.x,o.y,Math.min(reach,.6));if(a)return a;const f=p.aims?null:pick(p.x,p.y,.35),c=pick(o.x,o.y,1);return f&&(reach>1||!c||c===f)?f:pick(o.x,o.y,reach)}
+  const a=pick(o.x,o.y,Math.min(reach,.6));if(a)return a;const f=p.aims||p.hold?null:pick(p.x,p.y,.35),c=pick(o.x,o.y,1);return f&&(reach>1||!c||c===f)?f:pick(o.x,o.y,reach)}
 function putIn(m){m.q=true;drive.push({x:m.x,y:m.y,nail:S.tool==='hammer'})}
 function carry(dt){
+  if(!P.moved&&P.fy<=FH){if(!P.used&&!P.on1&&now-P.t0>420){P.used=true;const n=drive.length;tapWall(P.x,P.y);if(drive.length>n)P.hit=drive[drive.length-1]}return}       // a long press counts as a tap
   const k=1-Math.pow(.55,dt/16);P.sx+=(P.x-P.sx)*k;P.sy+=(P.y-P.sy)*k;need=true;const o=HOLD[S.tool],q=1-Math.pow(.94,dt/16);P.ax+=(P.x-P.ax)*q;P.ay+=(P.y-P.ay)*q;
-  if(o){const at=tip({x:P.sx,y:P.sy});if(!drive.length)gunAt={x:at.x,y:at.y,t:now,k:0,nail:S.tool==='hammer',blows:1};
-    const m=doing()==='screw'?markBy({x:P.sx,y:P.sy,aims:P.aims},.42):null;if(m!==P.over||Math.hypot(P.ax-P.ex,P.ay-P.ey)>.3){P.on=now;P.ex=P.ax;P.ey=P.ay}if(m!==P.over||Math.hypot(P.x-P.ox,P.y-P.oy)>.08){P.over=m;P.ot=now;P.ox=P.x;P.oy=P.y}if(m&&P.went>24&&(now-P.ot>(Math.hypot(m.x-at.x,m.y-at.y)<.5?200:700)||now-P.on>900)&&!drive.length){putIn(m);P.hit=m;P.over=null;if(Math.hypot(m.x-at.x,m.y-at.y)<.5)P.aims=true}return}
+  if(o){const at=tip({x:P.sx,y:P.sy,hold:P.hold});if(!drive.length)gunAt={x:at.x,y:at.y,t:now,k:0,nail:S.tool==='hammer',blows:1};
+    const m=doing()==='screw'?markBy({x:P.sx,y:P.sy,aims:P.aims,hold:P.hold},.42):null;if(m!==P.over||Math.hypot(P.ax-P.ex,P.ay-P.ey)>.3){P.on=now;P.ex=P.ax;P.ey=P.ay}if(m!==P.over||Math.hypot(P.x-P.ox,P.y-P.oy)>.08){P.over=m;P.ot=now;P.ox=P.x;P.oy=P.y}if(m&&P.went>24&&(now-P.ot>(Math.hypot(m.x-at.x,m.y-at.y)<.5?350:700)||now-P.on>900)&&!drive.length){putIn(m);P.hit=m;P.over=null;if(Math.hypot(m.x-at.x,m.y-at.y)<.5)P.aims=true}return}
   const y=P.sy,j=doing(),id=st().id;                          // (above: stopped, or as near to it as a shaky hand gets)
   T={x:P.sx,y,a:Math.PI/2,ta:Math.PI/2,run:0,rx:0,ry:0,t:now};
   if(P.went>36&&y<FH-.1&&(STEP[j]||j==='mud'&&(id==='spots'||id==='scrape'||messAt(P.sx,y))||live().some(s=>offSeam(s,P.sx,y)<.8))){P.grab=false;P.as=null;P.fx=P.sx;P.fy=STEP[j]||id==='spots'||id==='scrape'?FH:y;P.sy=y;P.lx=null;P.lock=null;newStroke()}}
 function letGo(p){
-  if(!p.moved){if(mine()&&p.fy<=FH)tapWall(p.x,p.y);else if(++S.pokes<2||mine())speak(S.line);else{S.pokes=0;tapWall(p.x,p.y)}return}                       // touched and not carried: it lifts, and the second time it goes to work
-  S.pokes=0;if(HOLD[S.tool]){const o=tip(p),on=p.went>24&&o.y<FH&&!(p.hit&&Math.hypot(o.x-p.hit.x,o.y-p.hit.y)<.4),m=on&&doing()==='screw'?markBy(p,p.hit||p.raw>FH?.6:mine()?.5:G()?99:1.2):null;if(m)putIn(m);else if(on&&mine()&&!p.hit&&doing()==='screw')say(own()?toolLine():lineFor());return}
+  if(!p.moved){if(p.used)return;if(p.fy<=FH&&!p.on1)tapWall(p.x,p.y);else if(p.on1&&doing()==='screw'&&screwAt(p.x,p.y,.35));else if(HOLD[S.tool]||++S.pokes<2||mine())speak(S.line);else{S.pokes=0;tapWall(p.x,p.y)}return}                       // touched and not carried: it lifts, and the second time it goes to work. Not the gun or the hammer: they only go where they're put
+  S.pokes=0;if(HOLD[S.tool]){const o=tip(p),on=p.went>24&&o.y<FH&&!(p.hit&&Math.hypot(o.x-p.hit.x,o.y-p.hit.y)<.4),m=on&&doing()==='screw'?markBy(p,p.hit||p.raw>FH?.6:mine()?.5:reach()):null;if(m)putIn(m);else if(on&&!p.hit&&doing()==='screw'&&openMarks().length)say(own()?toolLine():lineFor());return}
   if(p.raw<FH+.2)tapWall(p.x,p.y)
 }
 function move(e){if(slip&&slip.pointerId===e.pointerId&&Math.hypot(e.clientX-slip.clientX,e.clientY-slip.clientY)>18){const q=slip;slip=null;down({...q,target:canvas,preventDefault(){}})}if(!P||e.pointerId!==P.id)return;const f=toFt(e.clientX,e.clientY);P.x=f.x;P.y=P.low?f.y-lift(f.y,GRIP[S.tool]||0):f.y;P.raw=f.y;P.mt=now;P.far=Math.max(P.far,Math.hypot(f.x-P.fx,P.y-P.fy));P.went=Math.max(P.went,Math.hypot(e.clientX-P.cx,e.clientY-P.cy));if(Math.hypot(e.clientX-P.cx,e.clientY-P.cy)>14)P.moved=true;S.act=now}
@@ -864,9 +868,6 @@ function stepFinger(dt){
   if(!P.moved)return;
   const k=1-Math.pow(.62,dt/16);const ox=P.sx,oy=P.sy;P.sx+=(P.x-P.sx)*k;P.sy+=(P.y-P.sy)*k;
   const mx=P.sx-ox,my=P.sy-oy,ml=Math.hypot(mx,my);if(ml>.002){const q=Math.min(1,ml*6);P.dx=lerp(P.dx,mx/ml,q);P.dy=lerp(P.dy,my/ml,q)}
-  if(j==='screw'){                                                 // every mark the finger passed, however quick the swipe
-    const L=Math.hypot(P.sx-ox,P.sy-oy)||1e-6,ux=(P.sx-ox)/L,uy=(P.sy-oy)/L;
-    for(const m of openMarks()){const u=clamp((m.x-ox)*ux+(m.y-oy)*uy,0,L);if(Math.hypot(m.x-ox-u*ux,m.y-oy-u*uy)<.42)putIn(m)}return}
   const x=clamp(P.sx,0,FW),y=clamp(P.sy,0,FH);let tx=x,ty=y,lock=null;
   if(j==='mud'&&P.sc==null&&!once('flat',canFlatten))P.sc=st().id==='scrape'||messAt(P.fx,P.fy);
   if(j==='mud'&&!P.as){const L=Math.hypot(P.x-P.fx,P.y-P.fy)||1;P.as=mudJob(P.fx,P.fy,{x:(P.x-P.fx)/L,y:(P.y-P.fy)/L})}const spots=j==='mud'&&P.as==='spots';
@@ -1021,6 +1022,10 @@ function draw(){
 }
 // The tool in their hand is always on the screen: at the wall while it's working, and resting on the floor in front of it
 // the rest of the time, so it's plain what they're holding and the wall isn't covered.
+let box=null;                                                     // where the tool was last drawn, to tell a touch on it
+function onTool(x,y){
+  if(!box||box.t!==S.tool)return false;const b=box,dx=x-b.X,dy=y-b.Y,c=Math.cos(b.r),s=Math.sin(b.r),ex=dx/b.f,u=((ex*c+dy*s)/b.z+b.ax)/b.w,v=((dy*c-ex*s)/b.z+b.ay)/b.h;
+  return b.t==='gun'?u>.12&&u<1.04&&v>-.02&&v<1.04&&(v<.55||u>.42):v>-.02&&v<1.04&&(v<.42?u>0&&u<1:Math.abs(u-.5)<.2)}      // the drawing's corners are empty: the gun's under the barrel, the hammer's beside the handle
 function drawFastener(){                                          // how it goes in: a nail a bit at each blow, a screw steadily
   const {pf,wx,wy}=R,o=gunAt.out*pf,q=headPx(),s=turn<0?-1:1,x=wx+gunAt.x*pf,y=wy+gunAt.y*pf,a=gunAt.nail?0:.62;
   for(const under of [1,0]){ctx.save();ctx.translate(x+under*3,y+under*4);ctx.scale(s,1);ctx.rotate(a);ctx.globalAlpha=under?.25:1;const c=under?'#140c04':gunAt.nail?'#7b848a':'#34383b';
@@ -1042,6 +1047,7 @@ function drawTool(id){
   const whole=HOLD[t]||t==='roller'||t==='sprayer',f=Math.abs(turn)<.05?.05:turn,f1=whole?1:f,f2=whole?f:1;
   const ox=(w/2-ax)*big*f1,oy=(h/2-ay)*big,rx=R.ax+R.aw*.5-f2*(ox*Math.cos(ra)-oy*Math.sin(ra)),ry=fy+fh*.52-(ox*Math.sin(ra)+oy*Math.cos(ra));
   const X=x==null?rx:lerp(x,rx,n),Y=y==null?ry:lerp(y,ry,n),up=Math.max(n,HOLD[t]||P&&P.grab?.7:0);      // how far off the wall it is
+  box=HOLD[t]?{t,X,Y,r,z,w,h,ax,ay,f}:null;
   if(gunAt&&gunAt.out>0&&n<.5)drawFastener();
   const put=(c,sx,sy,k,pad,al)=>{ctx.save();ctx.globalAlpha=al;ctx.translate(X+sx,Y+sy);if(whole)ctx.scale(f,1);ctx.rotate(r);if(!whole)ctx.scale(f,1);ctx.scale(z,z);typeof c==='function'?c():ctx.drawImage(c,-ax-pad,-ay-pad,w*k+2*pad,h+2*pad);ctx.restore()};
   const show=(id,k,al)=>{const o=pic(id,w*k/size,h/size,Math.max(big,grow()));if(o){put(o.b,2+4*up,3+6*up,k,PAD*size,al*(.55-.13*up));put(o.a,0,0,k,PAD*size,al)}};

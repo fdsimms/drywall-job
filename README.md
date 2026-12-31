@@ -46,6 +46,7 @@ npm test       # plays the game in a browser: every tool at every step, whole wa
 ```
 
 - **The game never finishes a step for anyone.** Every screw and every stretch that's lit is left for the person to do.
+- **The screw gun and the hammer only work where they're put**: on a circle that's touched, or where they stop. Sliding past circles used to drive all of them (`test/gun.test.js`).
 - **The buttons in the room are close to the wall**, and a phone gives a touch to the nearest button. `down()` gives it back to the wall (`test/edges.test.js`).
 - **Don't draw an SVG on the canvas with a shadow.** iPhones cut the shadow off or draw it twice. `pic()` turns each tool into a picture first.
 - The songs on the radio are in the public domain, and the game plays them itself. There are no sound files.
