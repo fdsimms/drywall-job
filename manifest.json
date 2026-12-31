@@ -1,0 +1,14 @@
+{
+  "name": "Drywall job",
+  "short_name": "Drywall job",
+  "description": "Hang the sheets, tape and mud the seams, sand, prime and paint.",
+  "start_url": "index.html",
+  "display": "fullscreen",
+  "background_color": "#23282b",
+  "theme_color": "#23282b",
+  "icons": [
+    { "src": "icons/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ]
+}

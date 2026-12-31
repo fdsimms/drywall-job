@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Drywall job</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#23282b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A hands-on drywall game for a touch screen. It shows each step first, then points to the one thing to touch next. Or pick from a full set of tools and supplies: screw gun and screws, hammer and nails, joint compound, tape, finishing knives, trowels, a sander, a texture sprayer, a paint roller and a tape measure. Hang the sheets, fasten them, tape and mud the seams, sand, prime and paint, one wall after another. A work light shows the bumps, and a radio plays old songs. No score, no timer and no way to get it wrong. Realistic job site look. Also: sheetrock simulator, taping and mudding, construction game.">
+<style>
+  :root{--ink:#1d2124;--band:#23282b;--paper:#f6f3ec;--glow:#ffc62e;--go:#1f6f43}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#3a3631;color:var(--ink);
+    font-family:"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif}
+  canvas#room{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #band{position:fixed;left:0;right:0;top:0;height:var(--bandH);background:var(--band);color:#fff;display:flex;align-items:center;
+    justify-content:center;padding:0 calc(clamp(76px,9vw,130px) + 48px);font-weight:600;font-size:clamp(20px,3.1vw,48px);line-height:1.1;text-align:center;text-wrap:balance;pointer-events:none}
+  #bench,#shelf{position:fixed;display:grid;grid-auto-rows:minmax(0,1fr);gap:9px;padding:9px;background:#a97d4c}
+  #bar .tool{min-height:0;min-width:0;border:0;border-radius:14px;background:rgba(255,246,228,.9);color:var(--ink);
+    font-family:inherit;font-weight:600;font-size:clamp(11px,1.32vw,24px);line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;padding:7px 5px;transition:transform .16s,box-shadow .3s,background .3s}
+  #bar .tool svg{flex:1 1 0;min-height:0;width:100%;filter:drop-shadow(0 5px 4px rgba(40,24,8,.35));pointer-events:none}
+  #bar .tool span{pointer-events:none}
+  #bar .tool{position:relative}
+  #bar .tool.held{background:#1f6f43;color:#fff;box-shadow:0 0 0 4px #fff,0 5px 14px 3px rgba(40,24,8,.55)}
+  #bar .tool.held::after{content:"✓";position:absolute;right:5px;top:5px;width:1.55em;height:1.55em;border-radius:50%;background:#fff;color:#1f6f43;font-weight:800;line-height:1.55em;text-align:center}
+  #bar .tool.away{visibility:hidden}
+  #bar .next{grid-column:1/-1;grid-row:1/-1}
+  #bar .tool.glow{animation:glow 1.5s ease-in-out infinite;background:#fffdf6}
+  #bar .tool.nudge{transform:translateY(-10px)}
+  #bar .next{background:var(--go);color:#fff;font-size:clamp(28px,2.6vw,42px);font-weight:700}
+  #bar .next.glow{background:var(--go)}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 5px var(--glow),0 0 8px 4px rgba(255,198,46,.3)}50%{box-shadow:0 0 0 9px var(--glow),0 0 34px 16px rgba(255,198,46,.85)}}
+  #hand{position:fixed;left:0;top:0;width:92px;height:110px;pointer-events:none;opacity:0;z-index:5;filter:drop-shadow(0 5px 5px rgba(0,0,0,.4))}
+  #helper{position:fixed;left:4px;top:calc(var(--bandH)/2 - 24px);width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:#8e979c;padding:10px;z-index:4}
+  #helper svg{width:100%;height:100%;pointer-events:none}
+  #helper.holding{color:#fff;background:#4a5257;transition:background 1.2s}
+  #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,40px);background:rgba(20,17,14,.62);z-index:6;padding:20px;text-align:center}
+  #intro p{margin:0;color:#fff;font-weight:700;font-size:clamp(30px,4.4vw,64px);line-height:1.1;text-wrap:balance}
+  #intro.back{background:rgba(20,17,14,.76)}
+  #intro.back #start{font-size:clamp(40px,min(6.4vw,12vh),92px);white-space:nowrap}
+  #intro button{border:0;font-family:inherit;font-weight:700}
+  #start{background:var(--go);color:#fff;border-radius:26px;padding:.5em 1.5em;font-size:clamp(52px,8vw,120px);line-height:1.1;box-shadow:0 10px 40px rgba(0,0,0,.45);animation:glow 1.8s ease-in-out infinite}
+  #start2{background:none;color:#fff;font-size:clamp(17px,1.6vw,24px);padding:12px;text-decoration:underline;text-underline-offset:5px;margin-top:3vh}
+  #tip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;opacity:0;background:#ffc62e;color:#1d2124;font-weight:800;font-size:clamp(24px,2.7vw,42px);line-height:1.1;padding:.32em .7em;border-radius:14px;white-space:nowrap;box-shadow:0 5px 18px rgba(0,0,0,.45)}
+  .guide #shelf{display:none}
+  #end{position:fixed;display:grid;z-index:3}#end:empty{display:none}
+  .guide #bar .tool:not(.next){font-size:clamp(12px,1.32vw,24px)}
+  #help{left:48px}#mute{right:0}
+  #mute,#help{position:fixed;top:0;height:var(--bandH);width:clamp(76px,9vw,130px);z-index:6;border:0;background:none;color:#fff;font:inherit;font-size:clamp(13px,1.35vw,20px);font-weight:600;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+  #mute svg,#help svg{width:clamp(30px,3vw,44px);height:clamp(30px,3vw,44px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #mute .no,#mute.off .yes,#help .no,#help.off .yes{display:none}#mute.off .no,#help.off .no{display:inline}
+  #mute.off,#help.off{color:#ffc62e}
+  @media (max-width:560px){#band{padding:0 76px 0 98px}#helper{left:0;width:40px;padding:8px}#help{left:36px;width:64px}}
+  .guide #panel .row:has([data-set=hint]){display:none}
+  .panel{position:fixed;inset:0;background:rgba(20,18,15,.6);display:none;align-items:center;justify-content:center;z-index:8}
+  .panel.open{display:flex}
+  .panel>div{background:var(--paper);border-radius:16px;padding:22px 26px;width:min(680px,94vw);max-height:94vh;overflow:auto;touch-action:pan-y}
+  .panel h2{margin:0 0 4px;font-size:26px}
+  .panel .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:11px 0;border-top:1px solid #d9d2c3}
+  .panel .row>label{flex:1 1 180px;font-size:19px;font-weight:600}
+  .panel .set{display:flex;flex-wrap:wrap;gap:6px}
+  .panel button{font-family:inherit;font-weight:600;font-size:18px;line-height:1.1;padding:12px 15px;border-radius:9px;border:2px solid #b9b09e;background:#fff;color:var(--ink)}
+  .panel button.on{background:var(--band);border-color:var(--band);color:#fff}
+  .panel .foot{display:flex;flex-wrap:wrap;gap:10px;padding-top:16px;border-top:1px solid #d9d2c3}
+  .panel .foot .back{margin-left:auto;background:var(--go);border-color:var(--go);color:#fff}
+  .panel .row>label small{display:block;font-weight:400;font-size:16px;line-height:1.3;color:#565047;margin-top:2px}
+  .panel p{margin:0;padding:12px 0;border-top:1px solid #d9d2c3;font-size:16px;line-height:1.4;color:#565047}
+  .panel .set.two{gap:6px 14px}.panel button.try{background:#ffe9ad;border-color:#d9a21c}
+  #start3{background:#ffc62e;color:#1d2124;border-radius:16px;font-size:clamp(20px,2vw,30px);padding:.55em 1.1em}
+  #xbtn{position:fixed;z-index:4;border:0;color:#fff;font:inherit;font-weight:600;display:none;align-items:center;justify-content:center;gap:2px;padding:0;background:none;line-height:1}
+  #xbtn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .xband #xbtn{top:0;height:var(--bandH);right:clamp(76px,9vw,130px);width:clamp(76px,9vw,130px);flex-direction:column;font-size:clamp(13px,1.35vw,20px)}
+  .xband #xbtn svg{width:clamp(30px,3vw,44px);height:clamp(30px,3vw,44px)}
+  .xband #band{padding:0 calc(clamp(76px,9vw,130px)*2 + 8px)}
+  .room{position:fixed;z-index:2;border:0;padding:0;background:none;font:inherit;font-weight:700;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px}
+  .room svg{flex:1 1 0;min-height:0;width:100%;pointer-events:none;filter:drop-shadow(0 6px 5px rgba(30,16,4,.5))}
+  .room span{pointer-events:none;font-size:clamp(14px,1.25vw,19px);line-height:1.15;background:rgba(35,40,43,.86);border-radius:8px;padding:3px 9px;white-space:nowrap}
+  .room .lit,.room .notes{opacity:0}.room.on .lit{opacity:1}
+  .room.on .notes{opacity:1;animation:notes 1.6s ease-in-out infinite}
+  @keyframes notes{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
+  .xtop #xbtn,.xtop .room{flex-direction:row;justify-content:center;background:#23282b;color:#fff;border-radius:12px;font-size:15px;gap:5px;padding:0 6px}
+  .xtop #xbtn svg{width:24px;height:24px}.xtop .room svg{flex:0 0 42px;width:42px;height:34px;filter:none}.xtop .room span{background:none;padding:0;font-size:15px}
+  @media (max-width:365px){.xtop #xbtn,.xtop .room,.xtop .room span{font-size:13px}.xtop .room svg{flex-basis:28px;width:28px}.xtop #xbtn svg{width:19px;height:19px}}
+  @media (min-width:700px){#panel .foot{position:sticky;bottom:-23px;margin-bottom:-22px;padding:10px 0 12px;background:var(--paper)}}
+  #extras .foot{position:sticky;bottom:-23px;margin-bottom:-22px;padding:12px 0;background:var(--paper)}
+  .xtop .room.on{background:#ffc62e;color:#1d2124}
+  .six #bar .tool{padding:6px 2px}
+  #colors{position:fixed;z-index:3;display:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:min(12px,2%);padding:min(12px,2%);background:rgba(30,26,20,.6)}
+  #colors.open{display:grid}
+  #colors button{border:4px solid #fff;border-radius:16px;font:inherit;font-weight:700;font-size:1em;color:#1d2124;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;box-shadow:0 5px 14px rgba(20,12,4,.45)}
+  #colors button span{background:#fff;border-radius:9px;padding:.12em .45em;pointer-events:none}
+  #colors.glow button{animation:glow 1.5s ease-in-out infinite}
+</style>
+</head>
+<body>
+<canvas id="room"></canvas>
+<div id="band" aria-live="polite"></div>
+<div id="bar"><div id="shelf"></div><div id="bench"></div><div id="end"></div></div>
+<div id="hand"></div>
+<button id="helper" aria-label="Helper settings. Press and hold to open."></button>
+<div id="tip"></div>
+<div id="intro"><p>Let’s put up some drywall.</p><button id="start">Start</button><button id="start2">Start a bigger wall on your own</button><button id="start3">Extras to try</button></div>
+<button id="radio" class="room"></button><button id="lamp" class="room"></button><div id="colors"></div>
+<button id="xbtn" aria-label="Extras to try"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>Extras</span></button>
+<button id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 13V4.6a1.6 1.6 0 0 1 3.2 0V11l1.3-.4 1.6.5 1.5-.2 1.4.9 1 .2c.8.2 1.2.8 1.1 1.7l-.7 4.3c-.3 1.9-1.6 3-3.5 3h-3.2c-1.4 0-2.4-.5-3.2-1.6L5.2 15c-.8-1.2.7-2.6 1.9-1.7z"/><path class="no" d="M3.5 3.5l17 17"/></svg><span></span></button>
+<button id="mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="yes" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="no" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span></span></button>
+<div id="panel" class="panel"><div>
+  <h2>Helper settings</h2>
+  <div class="row"><label>What to work on</label><div class="set" data-set="job">
+    <button data-v="all">Whole job</button><button data-v="hang">Hanging only</button><button data-v="mud">Mudding only</button></div></div>
+  <div class="row"><label>How to play</label><div class="set" data-set="mode">
+    <button data-v="guide">Show each step</button><button data-v="all">Bigger wall, on your own</button><button data-v="few">Bigger wall, only the tools for that step</button></div></div>
+  <div class="row"><label>Help: the pointing hand and “Watch first”</label><div class="set" data-set="help"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row"><label>Do all the work yourself<small>The tools only work right where you put them. No “Watch first.”</small></label><div class="set" data-set="self"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row"><label>Show a hint after</label><div class="set" data-set="hint">
+    <button data-v="2">2 seconds</button><button data-v="4">4 seconds</button><button data-v="8">8 seconds</button></div></div>
+  <div class="row"><label>Spoken directions</label><div class="set" data-set="voice"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row"><label>Tool sounds</label><div class="set" data-set="sound"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row"><label>Tools on the</label><div class="set" data-set="side"><button data-v="left">Left</button><button data-v="right">Right</button></div></div>
+  <div class="foot"><button id="skip">Skip this step</button><button id="fresh">Start a new wall</button><button id="full">Full screen</button><button id="more">Extras to try</button><button class="back" id="back">Back to work</button></div>
+</div></div>
+<div id="extras" class="panel"><div>
+  <h2>Extras to try</h2>
+  <div class="row"><label>Do all the work yourself<small>The tools only work right where you put them. No “Watch first.”</small></label><div class="set" data-set="self"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row"><label>Painting<small>Pick a color and roll it on after the primer.</small></label><div class="set" data-set="paint"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="paint">Try it now</button></div>
+  <div class="row"><label>Work light<small>Shines across the wall from the side, so the bumps show.</small></label><div class="set" data-set="light"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="light">Try it now</button></div>
+  <div class="row"><label>Radio<small>Plays old songs while you work.</small></label><div class="set" data-set="radio"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="radio">Try it now</button></div>
+  <div class="row"><label>Spray texture<small>Sprays texture on after the sanding. Slide a knife over it to flatten it.</small></label><div class="set" data-set="texture"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="texture">Try it now</button></div>
+  <p>“Try it now” puts up a wall that’s ready for it. You’ll lose the wall you’re on.</p>
+  <div class="row"><label>Extras button<small>If you hide it, hold the gear at the top left for 3 seconds to get back here.</small></label><div class="set" data-set="extras"><button data-v="1">Show</button><button data-v="0">Hide</button></div></div>
+  <div class="foot"><button class="back" id="xback">Done</button></div>
+</div></div>
+<script>
+'use strict';
+/* One wall: hang it, screw it off, bed the seam, tape, coat, spot the screws, wide coat, both again, sand, prime.
+   Painting, spray texture, the work light and the radio are extras, each with its own switch. With all of them off, the job ends at the primer.
+   Two rules run through all of it: every touch does something useful, and nothing can be done wrong.
+   A tap, a long press and a drag all work in every step.
+   "Do all the work yourself" (mine()) takes the help out of that: the tools only do what's right under them. */
+
+// ==== settings ====
+const opts={job:'all',mode:'guide',help:'1',hint:'2',voice:'1',sound:'1',side:'right',paint:'1',light:'1',radio:'1',texture:'0',extras:'1',self:'0'};       // texture is off until it's asked for: a finished wall is meant to be smooth
+try{Object.assign(opts,JSON.parse(localStorage.getItem('drywall-job')||'{}'))}catch(e){}
+const mine=()=>opts.self==='1';                                    // do all the work yourself: the tools only do what's right under them, and the game never does any of it
+const helping=()=>opts.help==='1';                                 // the hand, the glow, Watch first, and saying it again. The words at the top stay
+const xt=k=>opts[k]==='1';                                        // the extras: paint, light, radio, texture
+const G=()=>opts.mode==='guide';                                   // one thing to touch at a time, shown first
+const saveOpts=()=>{try{localStorage.setItem('drywall-job',JSON.stringify(opts))}catch(e){}};
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?2*t*t:1-(2-2*t)**2/2;
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+// ==== tools (drawn here so the file needs nothing else) ====
+const steel='<linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".45" stop-color="#b4bbc0"/><stop offset=".6" stop-color="#dfe4e7"/><stop offset="1" stop-color="#8d959b"/></linearGradient>';
+const grip='<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f6fa3"/><stop offset=".5" stop-color="#27507e"/><stop offset="1" stop-color="#173554"/></linearGradient>';
+const svg=(w,h,body)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><defs>${steel}${grip}
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd44d"/><stop offset=".55" stop-color="#f0b010"/><stop offset="1" stop-color="#b97e05"/></linearGradient>
+<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#565b5f"/><stop offset=".5" stop-color="#2b2f32"/><stop offset="1" stop-color="#15181a"/></linearGradient>
+<linearGradient id="v" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c08f4e"/><stop offset=".35" stop-color="#ecc68b"/><stop offset="1" stop-color="#9c6c31"/></linearGradient>
+<linearGradient id="j" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2f32"/><stop offset=".35" stop-color="#5c6266"/><stop offset="1" stop-color="#131618"/></linearGradient>
+<linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aab1b6"/><stop offset=".28" stop-color="#f7f9fa"/><stop offset=".62" stop-color="#a7afb4"/><stop offset="1" stop-color="#646c71"/></linearGradient>
+<linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eeebe0"/><stop offset=".3" stop-color="#ffffff"/><stop offset=".68" stop-color="#e6e2d6"/><stop offset="1" stop-color="#aba699"/></linearGradient>
+<linearGradient id="p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfc7b2"/><stop offset=".3" stop-color="#fffdf7"/><stop offset=".6" stop-color="#efe9da"/><stop offset="1" stop-color="#b3a98f"/></linearGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87b43"/><stop offset=".45" stop-color="#5b4224"/><stop offset="1" stop-color="#241a10"/></linearGradient>
+<linearGradient id="q" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".12"/><stop offset=".3" stop-color="#fff" stop-opacity=".4"/><stop offset=".65" stop-color="#000" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+<linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#565c60"/><stop offset=".5" stop-color="#33383b"/><stop offset="1" stop-color="#1f2325"/></linearGradient>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b678"/><stop offset="1" stop-color="#a87638"/></linearGradient></defs>${body}</svg>`;
+const gunBody=`<path d="M152 182h78q9 0 9 9v22q0 9-9 9h-78q-9 0-9-9v-22q0-9 9-9z" fill="url(#k)"/><path d="M143 197h96v9h-96z" fill="#f0b010"/><path d="M154 187h70" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+<path d="M158 92h50l14 84q1 10-9 10h-36q-9 0-10-9z" fill="url(#k)"/><path d="M166 100h34l9 56h-35z" fill="url(#y)"/>
+<path d="M150 98q-8 20 6 34l10-3-4-31z" fill="#c9302c"/>
+<path d="M92 30h126q28 0 30 32t-30 36H92q-10 0-10-34t10-34z" fill="url(#y)"/>
+<path d="M206 30h14q30 2 32 33t-32 35h-14z" fill="url(#k)"/>
+<g stroke="#0e1011" stroke-width="4" stroke-linecap="round"><path d="M220 48v32M230 50v28M240 54v20"/></g>
+<path d="M104 42h84" stroke="#fff" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/>
+<path d="M88 40L52 50v28l36 10z" fill="url(#k)"/><path d="M54 52L26 57v14l28 5z" fill="url(#s)"/><path d="M28 60H0v8h28z" fill="#7f878c"/>`;
+const knife6=`<path d="M0 0L0 100L74 64V36z" fill="url(#s)" stroke="#7d858a" stroke-width="1"/><path d="M3 3V97" stroke="#fff" stroke-width="2" opacity=".8"/>
+<path d="M70 37h22v26H70z" fill="url(#m)" stroke="#6f777c"/><path d="M88 34q50-8 92 0q10 16 0 32q-42 8-92 0z" fill="url(#g)"/><path d="M96 41q40-6 78 0" stroke="#9fc3e8" stroke-width="4" opacity=".6" fill="none" stroke-linecap="round"/>
+<path d="M174 34h15q7 16 0 32h-15z" fill="url(#m)" stroke="#6f777c"/><path d="M96 59q36 5 74 1" stroke="#0d2036" stroke-width="3" opacity=".45" fill="none" stroke-linecap="round"/>`;
+const knife12=`<path d="M0 0H46V200H0z" fill="url(#s)" stroke="#7d858a"/><path d="M3 3V197" stroke="#fff" stroke-width="2" opacity=".8"/>
+<path d="M42 0H58V200H42z" fill="#6f777c"/><path d="M45 4V196" stroke="#c5ccd0" stroke-width="3"/><g fill="#b9c0c4" stroke="#4f565a"><circle cx="50" cy="26" r="4"/><circle cx="50" cy="174" r="4"/></g><path d="M56 82h20v36H56z" fill="url(#m)" stroke="#6f777c"/>
+<path d="M74 80q56-9 106 0q10 20 0 40q-50 9-106 0z" fill="url(#g)"/><path d="M84 88q46-6 90 0" stroke="#9fc3e8" stroke-width="5" opacity=".6" fill="none" stroke-linecap="round"/>`;
+// The roll is seen from above its edge, so the strip on the wall runs straight off its side. The strip is as wide as the roll is deep, centered 62 down.
+const rollArt=`<path d="M10 44V80A80 34 0 0 0 170 80V44z" fill="url(#p)" stroke="#8f8468" stroke-width="1.6"/><path d="M10 62A80 34 0 0 0 170 62" fill="none" stroke="#9d927a" stroke-width="1.8"/>
+<ellipse cx="90" cy="44" rx="80" ry="34" fill="#fbf8f0" stroke="#9d927a" stroke-width="1.6"/><g fill="none" stroke="#d3cab4" stroke-width="1.5"><ellipse cx="90" cy="44" rx="71" ry="30.2"/><ellipse cx="90" cy="44" rx="62" ry="26.4"/><ellipse cx="90" cy="44" rx="53" ry="22.5"/><ellipse cx="90" cy="44" rx="44" ry="18.7"/></g>
+<ellipse cx="90" cy="44" rx="35" ry="14.9" fill="#c4995c" stroke="#8a6436" stroke-width="1.4"/><ellipse cx="90" cy="45" rx="28" ry="11.4" fill="url(#h)"/>`;
+const tailArt=`<path d="M90 44H238l-5 6 6 6-6 6 6 6-6 6 5 6H90z" fill="#faf7ef" stroke="#9d927a" stroke-width="1.6" stroke-linejoin="round"/><path d="M90 62H234" stroke="#b9ae96" stroke-width="1.8"/>`;
+const hammerArt=`<path d="M89 56H113L115 126Q117 156 118 190q0 8-8 8H92q-8 0-8-8Q85 156 87 126z" fill="url(#v)"/><path d="M87 118H115Q117 156 118 190q0 8-8 8H92q-8 0-8-8Q85 156 87 118z" fill="url(#j)"/><path d="M89 132h25M88 146h27M88 160h28M87 174h30" stroke="#000" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
+<path d="M64 23Q72 14 88 14H112Q152 14 180 60Q183 65 178 68Q173 70 169 65Q146 45 119 50L116 66H85L82 57H64Q56 53 48 58V20Q56 26 64 23z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M36 13h9q4 0 4 4v44q0 4-4 4h-9q-4 0-4-4V17q0-4 4-4z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6"/><path d="M90 21H112Q143 22 164 46" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".8" stroke-linecap="round"/>`;
+const trowelArt=(grp,round)=>`<path d="${round?'M12 0H88Q100 0 100 14V186Q100 200 88 200H12Q0 200 0 186V14Q0 0 12 0z':'M0 0H100V200H0z'}" fill="url(#s)" stroke="#7d858a"/><path d="M3 ${round?14:3}V${round?186:197}" stroke="#fff" stroke-width="2" opacity=".8"/>
+<path d="M44 24h14v152H44z" fill="#8b9399" stroke="#6f777c"/><g fill="#5f676c"><circle cx="51" cy="36" r="4"/><circle cx="51" cy="164" r="4"/></g><path d="M32 50q19-15 38 0q9 50 0 100q-19 15-38 0q-9-50 0-100z" fill="#14171a" opacity=".28"/><path d="M34 52q17-14 34 0q8 48 0 96q-17 14-34 0q-8-48 0-96z" fill="${grp}"/><path d="M42 62q-5 38 0 76" stroke="#fff" stroke-opacity=".4" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const sanderArt=`<path d="M1 3H99V197H1z" fill="#c08d4a"/><g fill="#8a5f2a">${[...Array(48)].map((_,i)=>`<circle cx="${i%2?95.5:4.5}" cy="${7+(i>>1)*8+i*5%4}" r="1.3"/>`).join('')}</g><path d="M14 0H86q5 0 5 5V195q0 5-5 5H14q-5 0-5-5V5q0-5 5-5z" fill="url(#d)"/><path d="M13 8V192" stroke="#fff" stroke-opacity=".22" stroke-width="2.5"/>
+<path d="M4 20H96V32H4zM4 168H96v12H4z" fill="url(#m)" stroke="#5d656a"/><g fill="#eef1f3" stroke="#5d656a" stroke-width="1.6"><circle cx="50" cy="26" r="10"/><circle cx="50" cy="174" r="10"/></g><g stroke="#5d656a" stroke-width="3" stroke-linecap="round"><path d="M44 26h12M44 174h12"/></g>
+<path d="M29 49q21-16 42 0q9 51 0 102q-21 16-42 0q-9-51 0-102z" fill="#000" opacity=".4"/><path d="M32 52q18-14 36 0q8 48 0 96q-18 14-36 0q-8-48 0-96z" fill="url(#w)"/><path d="M41 62q-5 38 0 76" stroke="#fff" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+const screwPic=`<path d="M2 0H26L18 12V58L14 72L10 58V12z" fill="#2b2c2e"/><g stroke="#8b8d90" stroke-width="2.4"><path d="M7 22l14-5M7 31l14-5M7 40l14-5M7 49l14-5M8 58l12-5"/></g>`;
+const nailPic=`<path d="M2 0H26V5H18L17 64L14 73L11 64L10 5H2z" fill="#7d868c" stroke="#4b5257"/>`;
+const boxArt=(c,d,pic,heap)=>svg(200,170,`<path d="M30 44L48 16H152L170 44z" fill="#cdb083"/><path d="M44 44L57 24H143L156 44z" fill="#a98b5e"/>${[52,68,84,100,116,132].map((x,i)=>`<g transform="translate(${x} ${26+i%3*5}) rotate(${[-50,35,80,-20,60,-75][i]} 14 30) scale(.62)">${heap}</g>`).join('')}<path d="M22 44H178V158q0 6-6 6H28q-6 0-6-6z" fill="${c}"/><path d="M22 44H178V56H22z" fill="${d}"/><path d="M50 66H150V156H50z" fill="#f8f5ec"/><g transform="translate(72 74) scale(1.02)">${pic}</g><g transform="translate(101 74) scale(1.02)">${pic}</g>`);
+const rollerArt=`<path d="M178 36h12q8 0 8 8v48q0 9-9 9h-80q-9 0-9 9v26" fill="none" stroke="#5d656a" stroke-width="9" stroke-linejoin="round"/><path d="M178 35h12q9 0 9 9v48q0 9-9 9h-80q-10 0-10 9v26" fill="none" stroke="#c9d0d4" stroke-width="4" stroke-linejoin="round"/>
+<path d="M90 130h20q3 0 3 4l4 110q0 12-17 12t-17-12l4-110q0-4 3-4z" fill="url(#g)"/><path d="M95 140l-2 98" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/><path d="M87 134h26" stroke="#0d2036" stroke-opacity=".5" stroke-width="5"/>
+<rect x="170" y="14" width="12" height="44" rx="5" fill="url(#m)" stroke="#5d656a"/><rect x="6" y="6" width="168" height="60" rx="11" fill="url(#n)" stroke="#b3ae9f" stroke-width="1.6"/>`;
+// The paints. No white: on white primer nobody could see where they'd been.
+const PAINTS=[['Cream',236,218,172],['Yellow',240,206,106],['Green',143,173,134],['Blue',122,166,200],['Red',178,84,70],['Gray',160,167,171]],rgb=n=>`rgb(${PAINTS[n].slice(1)})`;
+const wetRoller=n=>rollerArt.replace(/<rect x="6"[^>]*>/,`<rect x="6" y="6" width="168" height="60" rx="11" fill="${rgb(n)}" stroke="#4d4a42" stroke-opacity=".55" stroke-width="1.6"/><rect x="6" y="6" width="168" height="60" rx="11" fill="url(#q)"/>`);
+const canArt=n=>svg(190,190,`<path d="M30 40V170q0 10 65 10t65-10V40z" fill="url(#s)" stroke="#7f878c" stroke-width="2"/>${n==null?[0,2,3,4].map((c,i)=>`<path d="M${31+i*32} ${72+[0,7,8,7][i]}q16 ${[7,3,-3,-7][i]} 32 ${[7,1,-1,-7][i]}v76q-16 ${[6,1,-1,-6][i]} -32 0z" fill="${rgb(c)}"/>`).join(''):`<path d="M31 72q64 12 128 0v76q-64 12-128 0z" fill="${rgb(n)}"/>`}
+<path d="M27 56Q95-32 163 56" fill="none" stroke="#7f878c" stroke-width="4"/><ellipse cx="95" cy="40" rx="65" ry="13" fill="#cfd5d9" stroke="#7f878c" stroke-width="2"/><ellipse cx="95" cy="41" rx="56" ry="9" fill="${n==null?'#f4f1e6':rgb(n)}"/><path d="M118 47q1 28 7 28t6-30z" fill="${n==null?'#f4f1e6':rgb(n)}"/><rect x="50" y="98" width="90" height="34" rx="8" fill="#fff" fill-opacity=".92"/><text x="95" y="124" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#1d2124">PAINT</text>`);
+// A hopper gun: the texture goes in the top and the air blows it out of the front.
+const sprayArt=`<path d="M92 8H214L176 96H128z" fill="url(#p)" stroke="#8f8468" stroke-width="2" stroke-linejoin="round"/><path d="M104 22H202L198 32H108z" fill="#e9dcbc"/><path d="M88 2H218q5 0 5 5t-5 5H88q-5 0-5-5t5-5z" fill="#d6cfbd" stroke="#8f8468" stroke-width="1.6"/><path d="M112 20l22 70" stroke="#fff" stroke-width="5" stroke-opacity=".7" stroke-linecap="round"/>
+<path d="M126 94h52v14h-52z" fill="url(#m)" stroke="#5d656a"/><path d="M60 106h140q14 0 14 14v8q0 14-14 14H60z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6"/><path d="M62 108L30 114v20l32 6z" fill="url(#k)"/><path d="M30 113H8q-4 0-4 4v14q0 4 4 4h22z" fill="url(#y)" stroke="#8a6408"/>
+<path d="M150 140h44l16 80q1 10-9 10h-30q-9 0-10-9z" fill="url(#g)"/><path d="M158 150l12 68" stroke="#9fc3e8" stroke-width="5" stroke-opacity=".55" stroke-linecap="round"/><path d="M146 142q-14 20 2 42l9-3-4-39z" fill="#c9302c"/><path d="M176 228h20v10h-20z" fill="url(#m)" stroke="#5d656a"/>`;
+const nap=[...Array(26)].map((_,i)=>[14+i*6,(i*37)%60]);              // specks in the roller's cover, which go round as it rolls
+const TOOLS={
+  gun:{name:'Screw gun',ask:'Grab your screw gun.',art:svg(260,226,gunBody)},
+  hammer:{name:'Hammer',ask:'Grab your hammer.',art:svg(200,200,`<g transform="translate(94 104) rotate(28) scale(.88) translate(-104 -106)">${hammerArt}</g>`)},
+  measure:{name:'Tape measure',art:svg(220,170,`<path d="M20 30q0-14 14-14h96q46 0 46 50v68q0 14-14 14H34q-14 0-14-14z" fill="url(#y)"/><circle cx="98" cy="80" r="42" fill="url(#k)"/><circle cx="98" cy="80" r="26" fill="#f0b010"/><path d="M170 130h44v13h-44z" fill="#ffe14f" stroke="#a58b10"/><path d="M212 126h6v24h-6z" fill="#7f878c"/>`)},
+  knife6:{name:'6-inch knife',ask:'Grab a knife.',art:svg(204,130,`<g transform="translate(2 15)">${knife6}</g>`)},
+  knife10:{name:'10-inch knife',ask:'Grab a knife.',art:svg(200,200,`<g transform="translate(24 27) scale(.8 .73)">${knife12}</g>`)},
+  knife12:{name:'12-inch knife',ask:'Grab a wider knife or a trowel.',art:svg(200,200,`<g transform="translate(8 0)">${knife12}</g>`)},
+  trowel:{name:'Trowel',art:svg(220,120,`<g transform="translate(212 8) rotate(90)">${trowelArt('url(#w)')}</g>`)},
+  curved:{name:'Curved trowel',art:svg(220,120,`<g transform="translate(212 8) rotate(90)">${trowelArt('#a5342a',true)}</g>`)},
+  sander:{name:'Sander',ask:'Grab your sander.',art:svg(220,120,`<g transform="translate(212 8) rotate(90)">${sanderArt}</g>`)},
+  sprayer:{name:'Sprayer',ask:'Grab your texture sprayer.',art:svg(230,242,sprayArt)},
+  roller:{name:'Paint roller',ask:'Grab your roller.',art:svg(208,264,`<g transform="translate(2 2)">${rollerArt}<g stroke="#d5d0c1" stroke-width="2" stroke-linecap="round">${nap.map(([x,y])=>`<path d="M${x} ${8+y*.85|0}l4 3"/>`).join('')}</g></g>`)},
+  primer:{name:'Primer',ask:'Get your primer.',art:svg(190,190,`<path d="M30 40V170q0 10 65 10t65-10V40z" fill="url(#s)" stroke="#7f878c" stroke-width="2"/><path d="M31 72q64 12 128 0v76q-64 12-128 0z" fill="#2b5f97"/><path d="M27 56Q95-32 163 56" fill="none" stroke="#7f878c" stroke-width="4"/><ellipse cx="95" cy="40" rx="65" ry="13" fill="#cfd5d9" stroke="#7f878c" stroke-width="2"/><ellipse cx="95" cy="41" rx="56" ry="9" fill="#fff"/><path d="M118 47q1 28 7 28t6-30z" fill="#fff"/><text x="95" y="124" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#fff">PRIMER</text>`)},
+  paint:{name:'Paint',ask:'Get your paint.',get art(){return canArt(S.hue)}},
+  screws:{name:'Screws',ask:'Get your screws.',many:true,art:boxArt('#d8a21a','#b07f08',screwPic,screwPic)},
+  nails:{name:'Nails',ask:'Get your nails.',many:true,art:boxArt('#2f64a0','#1f4674',nailPic,nailPic)},
+  mud:{name:'Joint compound',ask:'Get your joint compound.',art:svg(190,190,`<path d="M20 34L34 178q1 8 10 8h102q9 0 10-8L170 34z" fill="#f2f0ea" stroke="#a9a595" stroke-width="2"/><path d="M26 80H164L157 150H33z" fill="#2c7a4b"/><path d="M28 60Q95 128 162 60" fill="none" stroke="#7f878c" stroke-width="4"/><ellipse cx="95" cy="34" rx="78" ry="24" fill="#d9d6cb" stroke="#a9a595" stroke-width="2"/><ellipse cx="95" cy="35" rx="68" ry="18" fill="#fbf8ef"/><path d="M52 36q18-16 40-4t44-4" fill="none" stroke="#ddd6c2" stroke-width="5" stroke-linecap="round"/><text x="95" y="112" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="23" fill="#fff">JOINT</text><text x="95" y="135" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="19" fill="#fff">COMPOUND</text>`)},
+  tape:{name:'Drywall tape',ask:'Grab your drywall tape.',art:svg(244,124,tailArt+rollArt)}
+};
+const SUPPLIES=['screws','nails','mud','tape','primer','paint'],KIT=['gun','hammer','measure','knife6','knife10','knife12','trowel','curved','sander','sprayer','roller'],there=t=>t==='sprayer'?xt('texture'):t!=='paint'||xt('paint');   // always in the same places
+const BLADES={knife6:.8,knife10:1.15,knife12:1.42,trowel:1.3,curved:1.45};                                          // how wide each one is, in feet on the wall
+const isBlade=t=>t in BLADES;
+const here=t=>`The ${TOOLS[t].name.toLowerCase()} ${TOOLS[t].many?'are':'is'} right here.`;
+const img=(w,h,b,scale)=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(svg(w,h,b).replace(`width="${w}" height="${h}"`,`width="${w*scale}" height="${h*scale}"`));i.onload=()=>{need=true};return i};      // `scale` only matters to a browser that won't draw it sharper than its own size
+const inHand={roller:img(200,260,rollerArt,2),sander:img(100,200,sanderArt,2),gun:img(260,226,gunBody,2),tail:img(244,124,tailArt,2),knife6:img(200,100,knife6,2),knife12:img(200,200,knife12,2),tape:img(180,124,rollArt,2),hammer:img(200,200,hammerArt,2),trowel:img(100,200,trowelArt('url(#w)'),2),curved:img(100,200,trowelArt('#a5342a',true),2),measure:img(220,170,TOOLS.measure.art.replace(/^.*?<\/defs>|<\/svg>$/gs,''),2)};
+inHand.knife10=inHand.knife12;inHand.sprayer=img(230,242,sprayArt,2);PAINTS.forEach((p,n)=>{inHand['roller'+n]=img(200,260,wetRoller(n),2)});
+// Each tool is made into a picture once, at the size it's drawn on this screen, with one soft shadow from its whole outline. An iPhone given the drawing itself gives every
+// part of it a shadow of its own and cuts them all off in a box, and draws it all over again for every frame.
+const PAD=16,pics={};
+function pic(t,w,h,most){                                         // `most`: how much bigger than w it's ever drawn
+  const i=inHand[t],q=most*R.dpr,W=Math.ceil(w*q),H=Math.ceil(h*q),o=pics[t];if(o&&Math.abs(o.W-W)<=o.W*.06)return o;if(!i.complete||!i.naturalWidth)return o;
+  const m=Math.ceil(PAD*q),a=cv(W+2*m,H+2*m),b=cv(W+2*m,H+2*m),y=b.getContext('2d');a.getContext('2d').drawImage(i,m,m,W,H);
+  y.shadowColor='#140c04';y.shadowBlur=11*R.dpr*Math.sqrt(most);y.shadowOffsetX=b.width*2;y.drawImage(a,-b.width*2,0);return pics[t]={W,a,b}}
+$('hand').innerHTML=`<svg viewBox="0 0 92 110" width="92" height="110"><path d="M30 8q10-7 17 3l1 38 3-1q9-6 15 2 9-5 14 4 10-3 11 9v18q-1 26-24 27H48q-11 0-17-11L10 68q-5-10 4-14 7-3 12 3l5 7z" fill="#fff" stroke="#1d2124" stroke-width="4.5" stroke-linejoin="round"/></svg>`;
+$('helper').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4M5.3 5.3l2.8 2.8M15.9 15.9l2.8 2.8M18.7 5.3l-2.8 2.8M8.1 15.9l-2.8 2.8" stroke-linecap="round"/></svg>';
+
+// ==== sound and voice ====
+// Kept within about 15 dB of each other: if the mud is much quieter than the hammer, turning it up to hear one makes the other startle anyone.
+let AC=null,scrape=null,noiseBuf=null;
+function soundOn(){
+  if(AC){AC.resume();return}
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AC=new C();noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+  const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.value=1100;f.Q.value=.7;g.gain.value=0;s.connect(f).connect(g).connect(AC.destination);s.start();scrape={f,g};
+}
+const quiet=()=>!AC||opts.sound!=='1';
+function tone(type,f0,f1,t0,dur,vol,lp){
+  const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);f.type='lowpass';f.frequency.value=lp||8000;
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.setValueAtTime(vol,t+dur*.75);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(f).connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02);
+}
+function hiss(t0,dur,vol,type,freq){
+  const t=AC.currentTime+t0,s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();s.buffer=noiseBuf;f.type=type;f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(AC.destination);s.start(t,Math.random());s.stop(t+dur);
+}
+const sfx={
+  drive(d){if(quiet())return;tone('sawtooth',110,300,0,d,.13,1500);tone('square',220,610,0,d,.036,2600);hiss(0,d,.075,'bandpass',3200);for(let i=0;i<3;i++)hiss(d+i*.022,.02,.26,'highpass',1600)},
+  hammer(v){if(quiet())return;tone('sine',190,85,0,.09,.3*v,900);tone('triangle',2100,1700,0,.05,.07*v);hiss(0,.07,.27*v,'lowpass',1300)},
+  thud(){if(quiet())return;tone('sine',120,46,0,.24,.32,400);hiss(0,.16,.2,'lowpass',500)},
+  lift(){if(quiet())return;hiss(0,.22,.25,'bandpass',900)},
+  pick(){if(quiet())return;tone('triangle',1500,1450,0,.13,.05);tone('triangle',2350,2300,.02,.16,.035)}
+};
+function rub(v,tool){if(!scrape)return;const t=AC.currentTime,tape=tool==='tape'||tool==='sander';scrape.f.frequency.setTargetAtTime(tape?3800:tool==='roller'?460+v*50:tool==='sprayer'?2300:700+v*110,t,.05);scrape.g.gain.setTargetAtTime(quiet()?0:tool==='sprayer'?(v>0?.2:0):Math.min(tape?.16:.27,v*.05),t,.05)}
+let voice=null;
+function pickVoice(){if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/en.US/i.test(x.lang)&&x.localService&&/natural|david|mark|alex|guy/i.test(x.name))||v.find(x=>/en.US/i.test(x.lang)&&x.localService)||v[0]||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t){if(!window.speechSynthesis||opts.voice!=='1'||!S.started)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function fitBand(){const b=$('band'),g=document.createRange();b.style.fontSize='';g.selectNodeContents(b);let z=parseFloat(getComputedStyle(b).fontSize);for(let n=0;n<14&&g.getBoundingClientRect().height>R.band-4;n++)b.style.fontSize=(z*=.96)+'px'}      // long directions get a little smaller, not cut off
+function say(t,aloud=true){S.line=t;$('band').textContent=t;fitBand();if(aloud)speak(t)}
+
+// ==== the radio ====
+// Old songs that belong to everybody, written out as notes of the scale and played on a plucked guitar worked out here, so there's nothing to download.
+// 1 to 7, with , an octave down and ' up. Length: a plain note is a beat, _ half, . one and a half, each - one more. r rests. Chords: one for a bar, or two for half each.
+const TUNES=[
+  {name:'Oh! Susanna',key:67,beats:4,bpm:196,pick:'1_ 2_',tune:'3 5 5. 6_|5 3 1. 2_|3 3 2 1|2-- 1_ 2_|3 5 5. 6_|5 3 1. 2_|3 3 2 2|1-- 1_ 2_|3 5 5. 6_|5 3 1. 2_|3 3 2 1|2-- 1_ 2_|3 5 5. 6_|5 3 1. 2_|3 3 2 2|1---|4- 4-|6 6- 6|5 5 3 1|2-- 1_ 2_|3 5 5. 6_|5 3 1. 2_|3 3 2 2|1---',chords:'1 1 1 5 1 1 15 1 1 1 1 5 1 1 15 1 4 4 1 5 1 1 15 1'},
+  {name:'Red River Valley',key:67,beats:4,bpm:116,pick:'5,_ 1_',tune:'3 3_ 3_ 3 2_ 3_|2 1- 1_ 1_|3 1_ 3_ 5 4_ 3_|2-- 5_ 4_|3 3_ 2_ 1 2_ 3_|5 4- 6,_ 6,_|5, 7,_ 1_ 2 3_ 2_|1-- 5,_ 1_|3 3_ 3_ 3 2_ 3_|2 1- 1_ 1_|3 1_ 3_ 5 4_ 3_|2-- 5_ 4_|3 3_ 2_ 1 2_ 3_|5 4- 6,_ 6,_|5, 7,_ 1_ 2 3_ 2_|1---',chords:'1 1 1 5 1 4 5 1 1 1 1 5 1 4 5 1'},
+  {name:'When the Saints Go Marching In',key:65,beats:4,bpm:184,pick:'1 3 4',tune:'5---|r 1 3 4|5---|r 1 3 4|5- 3-|1- 3-|2---|r 3 3 2|1-- 1|3- 5 5|5 4--|r r 3 4|5- 3-|1- 2-|1---|r 1 3 4|5---|r 1 3 4|5---|r 1 3 4|5- 3-|1- 3-|2---|r 3 3 2|1-- 1|3- 5 5|5 4--|r r 3 4|5- 3-|1- 2-|1---|r r r r',chords:'1 1 1 1 1 1 5 5 1 1 4 4 1 5 1 1 1 1 1 1 1 1 5 5 1 1 4 4 1 5 1 1'},
+  {name:'Home on the Range',key:67,beats:3,bpm:122,pick:'5,',tune:'5, 1 2|3- 1_ 7,_|6, 4 4|4- 4_ 4_|5 1 1|1. 7,_ 1|2--|r r 5,|5, 1 2|3- 1_ 7,_|6, 4 4|4- 4_ 4_|3. 2_ 1|7,. 1_ 2|1--|r r r|5--|4. 3_ 2|3--|r r 1_ 1_|1 1 1|1. 7,_ 1|2--|r r 5,|5, 1 2|3- 1_ 7,_|6, 4 4|4- 4_ 4_|3. 2_ 1|7,. 1_ 2|1--|r r r',chords:'1 1 4 4 1 1 5 5 1 1 4 4 1 5 1 1 1 5 1 1 1 1 5 5 1 1 4 4 1 5 1 1'},
+  {name:'Clementine',key:65,beats:3,bpm:126,pick:'1_ 1_',tune:'1 5, 3_ 3_|3 1 1_ 3_|5 5 4_ 3_|2- 2_ 3_|4 4 3_ 2_|3 1 1_ 3_|2 5, 7,_ 2_|1- 1_ 1_|1 5, 3_ 3_|3 1 1_ 3_|5 5 4_ 3_|2- 2_ 3_|4 4 3_ 2_|3 1 1_ 3_|2 5, 7,_ 2_|1--',chords:'1 1 1 5 5 1 5 1 1 1 1 5 5 1 5 1'}];
+const RATE=22050,STEPS=[0,2,4,5,7,9,11];
+function readTune(t){                                            // [beat, length, note] for the tune, and for what's played under it
+  const out=[];let at=0;const bar=(s,from)=>{let b=from;for(const n of s.split(' ')){const [,d,o,l]=n.match(/^([1-7r])([,']?)([_.-]*)$/),len=l==='_'?.5:l==='.'?1.5:1+l.length;if(d!=='r')out.push([b,len,t.key+STEPS[d-1]+(o===','?-12:o?12:0),1]);b+=len}return b};
+  const p=bar(t.pick,0);at=p;t.tune.split('|').forEach((s,i)=>{const end=bar(s,at);if(Math.abs(end-at-t.beats)>1e-6)throw Error(`${t.name} bar ${i+1}`);
+    const c=t.chords.split(' ')[i];for(let b=0;b<t.beats;b++){const d=+c[Math.min(c.length-1,b*c.length/t.beats|0)],root=t.key+STEPS[d-1]-(d>3?24:12),low=c.length>1?b%2===0:b===0||t.beats===4&&b===2;
+      if(low)out.push([at+b,1.6,root-(b===2&&c.length<2?5:0)-(root>58?12:0),.62]);else [0,4,7].forEach((x,n)=>{let m=root+x;while(m<t.key-14)m+=12;while(m>t.key-3)m-=12;out.push([at+b+n*.02,.8,m,.2])})}
+    at=end});return{notes:out,beats:at+1.5}}
+const plucks={};
+function pluck(m){                                               // one string, once
+  if(plucks[m])return plucks[m];const f=440*2**((m-69)/12),n=RATE*1.5|0,o=new Float32Array(n);
+  for(let h=1;h<=9&&f*h<RATE*.42;h++){const a=Math.sin(Math.PI*h*.19)/h**1.15,w=2*Math.PI*f*h/RATE,k=Math.exp(-(1.5+h*.95+f*.0016)/RATE);let g=a;const c=2*Math.cos(w);let y1=0,y2=-Math.sin(w);for(let i=0;i<n;i++){const y=c*y1-y2;y2=y1;y1=y;o[i]+=y*g;g*=k}}
+  for(let i=0;i<40;i++)o[i]*=i/40;return plucks[m]=o}
+function playOut(t){                                             // the whole song as one stretch of sound
+  const {notes,beats}=readTune(t),q=60/t.bpm*RATE,o=new Float32Array(beats*q+RATE*.8|0);let s=7;const rnd=()=>(s=(s*48271)%2147483647)/2147483647-.5;
+  for(const [b,l,m,v] of notes){const p=pluck(m),at=Math.max(0,b*q+rnd()*170|0),keep=Math.min(p.length,(l*q*1.05|0)+2600),g=v*(1+rnd()*.24)*(v===1&&b%1===0?1.05:1);for(let i=0;i<keep&&at+i<o.length;i++)o[at+i]+=p[i]*g*(i>keep-2600?(keep-i)/2600:1)}
+  let e=0;for(const v of o)e+=v*v;const k=.13/Math.sqrt(e/o.length);for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]*k*1.1);return o}
+const radio={on:false,want:false,n:Math.random()*TUNES.length|0,src:null,g:null,duck:1};
+function radioSet(v){
+  v=v&&xt('radio')&&!!AC;radio.want=v;if(v===radio.on)return paintRadio();radio.on=v;
+  if(v){if(!radio.g){const a=AC.createBiquadFilter(),b=AC.createBiquadFilter();radio.g=AC.createGain();a.type='highpass';a.frequency.value=170;b.type='lowpass';b.frequency.value=5200;radio.g.connect(a).connect(b).connect(AC.destination)}radio.g.gain.value=radio.duck=.5;nextTune()}
+  else{const s=radio.src;radio.src=null;if(s){s.onended=null;s.stop()}}
+  paintRadio()}
+function nextTune(){
+  if(!radio.on)return;const o=playOut(TUNES[radio.n++%TUNES.length]),b=AC.createBuffer(1,o.length,RATE),s=AC.createBufferSource();b.getChannelData(0).set(o);s.buffer=b;s.connect(radio.g);s.onended=()=>{if(radio.src===s)nextTune()};radio.src=s;s.start(AC.currentTime+.15)}
+function duck(){                                                 // quieter while the voice is saying something
+  if(!radio.on)return;const v=window.speechSynthesis&&speechSynthesis.speaking&&opts.voice==='1'?.16:.5;if(v!==radio.duck){radio.duck=v;radio.g.gain.setTargetAtTime(v,AC.currentTime,.12)}}
+function paintRadio(){const v=radio.on&&xt('sound'),b=$('radio');b.classList.toggle('on',v);b.lastChild.textContent=v?'Radio on':'Radio off'}
+
+// ==== the wall's surface: a height map, so mud has real thickness and catches the light ====
+let FW=12;const PF=96,FH=8,MW=12*PF,MH=FH*PF,N=MW*MH;               // cells a foot, wall in feet, wall in cells
+const base=new Float32Array(N),mud=new Float32Array(N),smo=new Float32Array(N),wet=new Float32Array(N),snd=new Float32Array(N),prm=new Float32Array(N),on=new Uint8Array(N),strk=new Uint16Array(N),grit=new Int8Array(N);
+const pnt=new Float32Array(N),spr=new Float32Array(N),tex=new Float32Array(N),hue=new Uint8Array(N);let texOn=false,lamp=false,pnd=0;       // paint and which one, where it's been sprayed, how high that stands, and how dry the paint is
+for(let i=0;i<N;i++)grit[i]=(Math.random()+Math.random()-1)*100;
+const under=cv(MW,MH),uctx=under.getContext('2d',{willReadFrequently:true}),U=new Uint8ClampedArray(N*4),wall=cv(MW,MH),wctx=wall.getContext('2d');
+let pdry=0;                                                      // how dry the primer is
+const paper=(()=>{const c=cv(MW,MH),x=c.getContext('2d'),d=x.createImageData(MW,MH);
+  for(let i=0;i<N;i++){const g=grit[i]*.035+(grit[(i>>3)%N])*.015;d.data[i*4]=193+g;d.data[i*4+1]=189+g;d.data[i*4+2]=179+g;d.data[i*4+3]=255}
+  x.putImageData(d,0,0);const s=cv(48,32),q=s.getContext('2d');for(let y=0;y<32;y++)for(let i=0;i<48;i++){q.fillStyle=`rgba(${Math.random()<.5?'255,250,238':'120,112,98'},${Math.random()*.1})`;q.fillRect(i,y,1,1)}
+  x.imageSmoothingQuality='high';x.drawImage(s,0,0,MW,MH);return c})();
+let D=null;                                                     // the part to light again
+const touch=(x0,y0,x1,y1)=>{x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(MW,Math.ceil(x1));y1=Math.min(MH,Math.ceil(y1));if(x1<=x0||y1<=y0)return;need=true;
+  D=D?{x0:Math.min(D.x0,x0),y0:Math.min(D.y0,y0),x1:Math.max(D.x1,x1),y1:Math.max(D.y1,y1)}:{x0,y0,x1,y1}};
+function readUnder(x0,y0,x1,y1){x0=Math.max(0,x0|0);y0=Math.max(0,y0|0);x1=Math.min(MW,Math.ceil(x1));y1=Math.min(MH,Math.ceil(y1));if(x1<=x0||y1<=y0)return;
+  const w=x1-x0,d=uctx.getImageData(x0,y0,w,y1-y0).data;for(let y=y0;y<y1;y++)U.set(d.subarray((y-y0)*w*4,(y-y0+1)*w*4),(y*MW+x0)*4);touch(x0-1,y0-1,x1+1,y1+1)}
+const thick=m=>{const c=(m-.04)*2.4;return c<0?0:c>1?1:c*c*(3-2*c)};      // how much a coat this thick hides what's under it
+function light(){
+  if(!D)return;const {x0,y0,x1,y1}=D;D=null;const pr0=212+38*pdry,pg0=227+24*pdry,pb0=239+11*pdry,fresh=.93+.07*pnd;const w=x1-x0,out=wctx.createImageData(w,y1-y0),o=out.data;let j=0;
+  for(let y=y0;y<y1;y++){const up=y>0?MW:0,dn=y<MH-1?MW:0;for(let x=x0;x<x1;x++,j+=4){
+    const i=y*MW+x;if(!on[i])continue;
+    const l=x>0&&on[i-1]?i-1:i,r=x<MW-1&&on[i+1]?i+1:i,u=on[i-up]?i-up:i,d=on[i+dn]?i+dn:i,m=mud[i];
+    let nx=(base[l]+mud[l]-base[r]-mud[r])*1.25,ny=(base[u]+mud[u]-base[d]-mud[d])*1.25,inv=1/Math.sqrt(nx*nx+ny*ny+1);
+    const pr=prm[i],q=snd[i],pn=pnt[i],hid=pn>0?.85:(.65+.2*pdry)*pr;let sh,tx=0;
+    if(lamp){sh=(nx*.93+ny*.2+.36)*inv/.36;sh=1+(sh-1)*1.15*(1-.35*hid)}else{sh=(nx*-.42+ny*-.62+.66)*inv/.66;sh=1+(sh-1)*.62*(1-hid)}
+    if(texOn&&(tx=tex[i],tx>0||tex[l]>0||tex[u]>0||tex[r]>0||tex[d]>0)){const ex=tex[l]-tex[r],ey=tex[u]-tex[d];sh+=lamp?ex*.95+ey*.2:ex*-.34-ey*.5}      // the bumps still show through paint
+    if(sh<.4)sh=.4;else if(sh>1.35)sh=1.35;
+    const c=thick(m);
+    const t=wet[i],g=grit[i]*(.03-.015*t),k=i*4;
+    let sp=(nx*-.24+ny*-.36+.9)*inv;sp*=sp;sp*=sp;sp*=sp;sp*=sp;sp*=sp;const gl=sp*t*c*26;
+    let a=U[k]+(240+10*q-13*t+g-U[k])*c,b=U[k+1]+(224+25*q-16*t+g-U[k+1])*c,e=U[k+2]+(190+55*q-22*t+g-U[k+2])*c;      // tan until it's sanded, then white, so a missed spot shows
+    if(tx>.04){const v=tx>.24?1:(tx-.04)*5;a+=(249+g-a)*v;b+=(246+g-b)*v;e+=(236+g-e)*v}
+    if(pr){a+=(pr0+g-a)*pr;b+=(pg0+g-b)*pr;e+=(pb0+g-e)*pr}
+    if(pn){const c=PAINTS[hue[i]];a=c[1]*fresh+g;b=c[2]*fresh+g;e=c[3]*fresh+g}
+    o[j]=a*sh+gl;o[j+1]=b*sh+gl;o[j+2]=e*sh+gl;o[j+3]=255;
+  }}
+  wctx.putImageData(out,x0,y0);
+}
+// Spray texture: a square of bumps used over and over. Each has its own turn to land, so it comes on in spots and fills in.
+const TS=256,bumpH=new Float32Array(TS*TS),bumpT=new Float32Array(TS*TS).fill(1);
+{let s=11;const q=()=>(s=(s*48271)%2147483647)/2147483647;for(let n=0;n<430;n++){const cx=q()*TS,cy=q()*TS,rr=2.6+q()*q()*7,a=q()*6.3,k=.12+q()*.22,late=q()*.78,m=Math.ceil(rr*1.4),hi=.55+q()*.45;
+  for(let y=-m;y<=m;y++)for(let x=-m;x<=m;x++){const d=Math.hypot(x,y)/(rr*(1+k*Math.cos(2*Math.atan2(y,x)+a)+.1*Math.cos(5*Math.atan2(y,x)-a)));if(d>=1)continue;const h=hi*Math.sqrt(1-d*d),i=((cy+y+TS|0)%TS)*TS+(cx+x+TS|0)%TS;if(h>bumpH[i]){bumpH[i]=h;bumpT[i]=late}}}}
+function sprayCell(i,x,y,w){if(w<=spr[i])return;spr[i]=w;const k=(y&TS-1)*TS+(x&TS-1),u=(w-bumpT[k])*5,h=bumpH[k]*(u<0?0:u>1?1:u);if(h>tex[i]){tex[i]=h;if(h>.2)prm[i]=pnt[i]=0}}
+const MIST=.95;                                                  // how far out the spray reaches, in feet
+function sprayAt(x0,y0,x1,y1){
+  texOn=true;const R2=MIST*PF,ax=x0*PF,ay=y0*PF,dx=x1*PF-ax,dy=y1*PF-ay,L=dx*dx+dy*dy||1,bx0=Math.max(0,Math.min(ax,ax+dx)-R2|0),bx1=Math.min(FW*PF-1,Math.max(ax,ax+dx)+R2|0),by0=Math.max(0,Math.min(ay,ay+dy)-R2|0),by1=Math.min(MH-1,Math.max(ay,ay+dy)+R2|0);
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const i=y*MW+x;if(!on[i])continue;const u=clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1),d=Math.hypot(far(x,ax,dx,u,FW*PF),far(y,ay,dy,u,MH))/R2;if(d<1){const w=(1-d*d*d*d)*1.5;sprayCell(i,x,y,w>1?1:w)}}
+  touch(bx0-1,by0-1,bx1+2,by1+2)}
+function flatten(x0,y0,x1,y1,w){                                 // a knife over the texture knocks the tops off
+  const h=w*PF/2,ax=x0*PF,ay=y0*PF,dx=x1*PF-ax,dy=y1*PF-ay,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,m=h+3,bx0=Math.max(0,Math.min(ax,ax+dx)-m|0),bx1=Math.min(FW*PF-1,Math.max(ax,ax+dx)+m|0),by0=Math.max(0,Math.min(ay,ay+dy)-m|0),by1=Math.min(MH-1,Math.max(ay,ay+dy)+m|0);
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const i=y*MW+x;if(!(tex[i]>.3))continue;const a=x-ax,b=y-ay,q=a*ux+b*uy;if(q>-3&&q<L+3&&Math.abs(b*ux-a*uy)<h)tex[i]=.3}
+  touch(bx0-1,by0-1,bx1+2,by1+2)}
+// One pull of the knife, in cells. It levels what's under the blade, and each further pass leaves it smoother.
+const COATS={bed:{k:.8,t:1.5,min:.6,rough:.95,flat:1},coat:{k:1,t:1.75,min:.55,rough:.62},spots:{k:.8,max:.85,t:.75,min:.5,rough:.26},wide:{k:1,t:2.0,min:.4,rough:.42},
+  spots2:{k:.8,max:1.15,t:1,min:.6,rough:.13},final:{k:1.08,t:2.15,min:.5,rough:.2},scrape:{k:1,t:2.2,min:0,rough:0}};
+const blade=k=>{const c=COATS[k];return {...c,w:Math.min((k==='scrape'?Math.max(1.1,BLADES[S.tool]||0):BLADES[S.tool]||.8)*c.k,c.max||9)*PF}};
+const NS=64,streak=new Float32Array(NS);let strokeId=0;
+function newStroke(){strokeId=strokeId%65000+1;let v=0;for(let i=0;i<NS;i++){v=v*.45+(Math.random()-.5)*1.1;streak[i]=v}}
+function pull(x0,y0,x1,y1,k){
+  let dx=x1-x0,dy=y1-y0;const len=Math.hypot(dx,dy);if(len<.4)return;dx/=len;dy/=len;
+  const hw=k.w/2,bx0=Math.max(0,Math.min(x0,x1)-hw-4|0),bx1=Math.min(MW-1,Math.max(x0,x1)+hw+4|0),by0=Math.max(0,Math.min(y0,y1)-hw-4|0),by1=Math.min(MH-1,Math.max(y0,y1)+hw+4|0),along=x0*dx+y0*dy;
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){
+    const i=y*MW+x;if(!on[i])continue;const rx=x-x0,ry=y-y0,q=rx*dx+ry*dy;if(q<-2.5||q>len+2.5)continue;
+    const v=ry*dx-rx*dy,f=Math.abs(v)/hw;if(f>1)continue;
+    if(k.scrape){if(stray(i))mud[i]=0;else if(mud[i]>k.t-base[i])mud[i]=Math.max(0,k.t-base[i]);strk[i]=strokeId;continue}
+    if(k.own)zone[i]|=6;                                         // a proper pull over the screws is never extra, however wide the blade
+    let s=smo[i];const first=strk[i]!==strokeId;if(first){strk[i]=strokeId;s=smo[i]=s+(1-s)*.42}
+    const p=(v+hw)/k.w*(NS-1),a=p|0,n=streak[a]+(streak[Math.min(NS-1,a+1)]-streak[a])*(p-a),rough=(1-s)*k.rough;
+    const prof=k.flat?(f<.86?1:1-(f-.86)/.14):1-f*f*f;
+    let to=k.t*prof+n*rough*(.65+.35*Math.sin((along+q)*.045+n*5))*(f>.8?(1-f)*5:1)+(f>.88&&f<.97?rough*.45:0)-base[i];
+    if(to<k.min*prof)to=k.min*prof;
+    if(first)mud[i]+=(to-mud[i])*(to>mud[i]?1:.55);else if(to<mud[i])mud[i]+=(to-mud[i])*.06;else if(to-mud[i]>.25)mud[i]+=(to-mud[i])*.5;wet[i]=1;snd[i]=prm[i]=pnt[i]=tex[i]=spr[i]=0;
+  }
+  touch(bx0-1,by0-1,bx1+2,by1+2);
+}
+// Mud belongs on the seams, and on the screws once they've got to them. Anywhere else it's extra, and the knife takes it back off.
+const zone=new Uint8Array(N);
+function setZone(){zone.fill(0);const h=G()?.6:.45;for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++){const a=x/PF,b=y/PF;let z=0;for(const s of W.seams){const u=s.h?a:b,v=s.h?b:a;if(Math.abs(v-s.at)<1&&u>s.a-.6&&u<s.b+.6)z=1}for(const q of STUDS)if(Math.abs(q-a)<h)z|=2;zone[y*MW+x]=z}}
+const stray=i=>!(zone[i]&5)&&!(zone[i]&2&&S.st>=SPOTS);              // 4: they put it on a screw, however early
+function strays(step){const o=[];for(let y=step>>1;y<MH;y+=step)for(let x=step>>1;x<FW*PF;x+=step){const i=y*MW+x;if(mud[i]>.25&&snd[i]<.5&&prm[i]<.5&&pnt[i]<.5&&stray(i))o.push({x:x/PF,y:y/PF})}return o}
+const strayArea=()=>strays(6).length*(6/PF)**2;                  // square feet of it
+const messAt=(x,y)=>[[0,0],[.14,0],[-.14,0],[0,.14],[0,-.14]].some(([a,b])=>{const c=(x+a)*PF|0,d=(y+b)*PF|0,i=d*MW+c;return c>=0&&d>=0&&c<MW&&d<MH&&mud[i]>.25&&stray(i)&&strk[i]!==strokeId});
+function strayRun(p){                                            // one pull through the nearest of it
+  const all=strays(12);if(!all.length)return null;const c=near(all,p||T),l=all.filter(q=>Math.hypot(q.x-c.x,q.y-c.y)<1.3),xs=l.map(q=>q.x),ys=l.map(q=>q.y);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),mx=xs.reduce((a,b)=>a+b)/l.length,my=ys.reduce((a,b)=>a+b)/l.length;
+  return x1-x0>=y1-y0?{x0:x0-.2,y0:my,x1:x1+.2,y1:my}:{x0:mx,y0:y0-.2,x1:mx,y1:y1+.2}}
+const NEAR=.63*PF,far=(v,a,d,u,max)=>{const o=v-a-u*d;return o>0&&max-Math.max(a,a+d)<NEAR||o<0&&Math.min(a,a+d)<NEAR?0:o};      // how far a spot is from the stroke. Between the end of it and an edge that close, not at all: nobody can see a strip that thin well enough to go back for it
+function sandAt(x0,y0,x1,y1,rad=.64){                            // rubs down what's high and fills what's low, until it's all one surface
+  const R2=rad*PF,ax=x0*PF,ay=y0*PF,dx=x1*PF-ax||.01,dy=y1*PF-ay,L=dx*dx+dy*dy,len=Math.sqrt(L),bx0=Math.max(0,Math.min(ax,ax+dx)-R2|0),bx1=Math.min(FW*PF-1,Math.max(ax,ax+dx)+R2|0),by0=Math.max(0,Math.min(ay,ay+dy)-R2|0),by1=Math.min(MH-1,Math.max(ay,ay+dy)+R2|0);
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const u=clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1),ex=far(x,ax,dx,u,FW*PF),ey=far(y,ay,dy,u,MH),d=Math.hypot((ex*dx+ey*dy)/len*1.5,(ey*dx-ex*dy)/len)/R2;if(!(d<1))continue;const i=y*MW+x,w=mud[i]<.15?1:(1-d**6)*1.7;if(w>snd[i])snd[i]=w>1?1:w;if(tex[i])tex[i]*=.8;sandCell(x,y,7,.55*(1-d*d*d))}
+  touch(bx0-1,by0-1,bx1+2,by1+2)}
+const AROUND=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]];
+function sandCell(x,y,q,k){
+  const i=y*MW+x;if(!on[i])return;let h=0,m=0,n=0;const xm=FW*PF-1;
+  for(let a=0;a<8;a++){const c=x+AROUND[a][0]*q,d=y+AROUND[a][1]*q,j=(d<0?0:d>=MH?MH-1:d)*MW+(c<0?0:c>xm?xm:c);if(!on[j])continue;h+=base[j]+mud[j];m+=mud[j];n++}
+  const was=mud[i];if(!n||(was<.02&&m/n<.05))return;let v=was+(h/n-base[i]-was)*k;if(stray(i))v*=1-.35*k;
+  if(base[i]>.5)v=Math.max(v,Math.min(was,.55));                  // never down to the tape
+  mud[i]=v<.01?0:v;smo[i]=1;wet[i]=0}
+function smoothAll(){snd.fill(1);for(const q of [9,5,3])for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++)sandCell(x,y,q,.6);touch(0,0,MW,MH)}
+const NAP=.75;                                                   // half the roller's width, in feet
+function primeAt(x0,y0,x1,y1,paint){                              // the roller, with primer on it or paint
+  const flat=Math.abs(x1-x0)>.8*Math.hypot(x1-x0,y1-y0),h=NAP*PF,hx=flat?h*.45:h,hy=flat?h:h*.45,ax=x0*PF,ay=y0*PF,dx=x1*PF-ax,dy=y1*PF-ay,L=dx*dx+dy*dy||1,bx0=Math.max(0,Math.min(ax,ax+dx)-h-3|0),bx1=Math.min(FW*PF-1,Math.max(ax,ax+dx)+h+3|0),by0=Math.max(0,Math.min(ay,ay+dy)-h-3|0),by1=Math.min(MH-1,Math.max(ay,ay+dy)+h+3|0);
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const u=clamp(((x-ax)*dx+(y-ay)*dy)/L,0,1),i=y*MW+x,g=grit[(y>>2)*MW+(x>>2)]*.03;if(on[i]&&Math.abs(far(x,ax,dx,u,FW*PF))<hx+g&&Math.abs(far(y,ay,dy,u,MH))<hy+g){if(paint){pnt[i]=1;hue[i]=S.hue}else{prm[i]=1;pnt[i]=0}}}
+  touch(bx0-1,by0-1,bx1+2,by1+2)}
+// What's left to sand, spray, prime or paint, in half-foot squares. It goes by what the wall looks like, so nothing they can see is counted as done.
+let sg=null,sgLook=false,sgNext=0;
+const AREA=new Set(['sand','texture','prime','paint']);              // the steps that go over the whole wall. Paint straight on the bare wall does for primer
+const missed=(x,y,id)=>{const X=x*48,Y=y*48;let n=0;for(let b=4;b<48;b+=8)for(let a=4;a<48;a+=8){const i=(Y+b)*MW+X+a;if(on[i]&&(id==='paint'?pnt[i]<.5:id==='texture'?spr[i]<.5:prm[i]<.5&&pnt[i]<.5&&(id==='prime'||thick(mud[i])*(1-snd[i])>.4)))n++}return n};
+function squares(id){const o=[];for(let y=0;y<FH*2;y++)for(let x=0;x<FW*2;x++)if(missed(x,y,id)>4)o.push({x:x/2+.25,y:y/2+.25,i:x,j:y,done:false});return o}
+const makeGrid=()=>{sg=squares(st().id)};
+function lookOver(){sgLook=false;sgNext=now+90;let left=0;for(const c of sg)if(!(c.done=missed(c.i,c.j,st().id)<=4))left++;if(!left&&!S.full){makeGrid();if(!sg.length)finished()}}
+function primeRun(p){                                            // for the sprayer and the paint too: top to bottom through the nearest bare wall, a roller's width at a time
+  const l=(sg||[]).filter(c=>!c.done);if(!l.length)return null;const c=near(l,p||T),left=new Set(l.map(q=>q.i));let a=c.i,b=c.i;while(left.has(a-1))a--;while(left.has(b+1))b++;
+  const m=Math.max(a,Math.min(a+3*((c.i-a)/3|0)+1,b-1)),x=m/2+.25,ys=l.filter(q=>Math.abs(q.x-x)<.6).map(q=>q.y),y0=Math.min(...ys)-.25,y1=Math.max(...ys)+.25;                 // three squares at once, squarely over them, so every pass finishes what it covers
+  return p&&p.y>4||!p&&T&&T.y>4?{x0:x,y0:y1,x1:x,y1:y0}:{x0:x,y0,x1:x,y1}}
+function sandRun(p){                                             // along the seam, or up and down a stud
+  const l=(sg||[]).filter(c=>!c.done);if(!l.length)return null;const c=near(l,p||T),s=STUDS.reduce((a,b)=>Math.abs(b-c.x)<Math.abs(a-c.x)?b:a),x=Math.abs(s-c.x)<.4?s:c.x,y=Math.abs(c.y-4)<.4?4:c.y;   // straight over the spot itself, so it always counts
+  if(Math.abs(c.y-4)<.8)return{x0:clamp(c.x-1.5,0,FW),y0:y,x1:clamp(c.x+1.5,0,FW),y1:y};
+  const ys=l.filter(q=>Math.abs(q.x-x)<.4&&(G()||q.y<4===c.y<4)).map(q=>q.y);return{x0:x,y0:Math.max(.1,Math.min(...ys)-.8),x1:x,y1:Math.min(7.9,Math.max(...ys)+.8)}}      // only as far as there's something left
+let drying=0,dryNext=0;                                          // steps left
+function dryStep(){if(st().id==='done'||st().id==='paint')pdry=Math.min(1,pdry+.08);if(st().id==='done')pnd=Math.min(1,pnd+.08);for(let i=0;i<N;i++)if(wet[i]){const w=wet[i]*.62;wet[i]=w<.02?0:w}touch(0,0,MW,MH);drying--}
+
+// ==== walls ====
+let STUDS=[];
+function setWide(){FW=G()?8:12;STUDS=G()?[.07,2,4,6,7.93]:[...Array(10)].map((_,i)=>clamp(i*4/3,.07,FW-.07));document.body.classList.toggle('guide',G())}
+const LG=[[0,0,8,4],[0,4,8,4]],GWALLS=[LG];
+const L0=[[0,0,12,4],[0,4,12,4]],L1=[[0,0,8,4],[8,0,4,4],[0,4,4,4],[4,4,8,4]],L2=[[0,0,4,4],[4,0,8,4],[0,4,8,4],[8,4,4,4]];
+const WALLS=[L0,L0,L1,L0,L2];
+let W=null;
+function newWall(n){
+  const set=G()?GWALLS:WALLS;
+  for(const a of [base,mud,smo,wet,on,snd,prm,pnt,spr,tex,floorDust])a.fill(0);pdry=pnd=0;texOn=false;dust=[];strk.fill(0);uctx.clearRect(0,0,MW,MH);wctx.clearRect(0,0,MW,MH);D=null;drying=0;
+  const sheets=set[n%set.length].map(([x,y,w,h])=>({x,y,w,h,up:false})),seams=[{h:true,at:4,a:0,b:FW}],marks=[];                       // each seam keeps which coats it's had, an inch and a half at a time
+  for(const s of sheets)if(s.x>0)seams.push({h:false,at:s.x,a:s.y,b:s.y+s.h});
+  for(const s of sheets)for(const x0 of STUDS){if(x0<s.x-.1||x0>s.x+s.w+.1)continue;const x=clamp(x0,s.x+.15,s.x+s.w-.15);for(const r of G()?[.3,2,3.7]:[.2,1.4,2.6,3.8])marks.push({x,y:s.y+r,done:false,s})}
+  for(const q of seams){q.k={};for(const k of ['bed','tape','coat','wide','final'])q.k[k]=new Uint8Array(Math.round((q.b-q.a)*8));q.by=sheets.filter(c=>q.h?c.y===q.at||c.y+c.h===q.at:(c.x===q.at||c.x+c.w===q.at)&&c.y<q.b&&c.y+c.h>q.a)}
+  W={n,sheets,seams,marks,screws:[]};
+  setZone();if(R.pf)drawRoom();need=true;
+}
+function putUp(s){                                               // the sheet becomes part of the wall
+  s.up=true;const x0=s.x*PF,y0=s.y*PF,w=s.w*PF,h=s.h*PF,tp=.22*PF;
+  for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++){const e=Math.min(y0?y-y0:MH,y0+h<MH?y0+h-1-y:MH),ex=Math.min(x-x0,x0+w-1-x),i=y*MW+x;
+    on[i]=1;base[i]=(e<tp?-1.1*(1-e/tp):0)-((e<1||ex<1)?1.2:0)}
+  uctx.drawImage(paper,x0,y0,w,h,x0,y0,w,h);
+  uctx.strokeStyle='rgba(70,62,50,.75)';uctx.lineWidth=1.6;uctx.strokeRect(x0+.4,y0+.4,w-.8,h-.8);
+  uctx.strokeStyle='rgba(70,76,88,.5)';uctx.lineWidth=Math.max(1.6,1.1/(R.pf||60)*PF);uctx.setLineDash([16,12]);
+  for(const x of STUDS)if(x>s.x+.1&&x<s.x+s.w-.1){uctx.beginPath();uctx.moveTo(x*PF,y0+8);uctx.lineTo(x*PF,y0+h-8);uctx.stroke()}uctx.setLineDash([]);
+  readUnder(x0,y0,x0+w,y0+h);
+}
+const headPx=()=>G()?clamp(.15*R.pf,7,15):clamp(.095*R.pf,4.6,9.5);                       // a screw head on the screen: much bigger than life, so it can be seen
+function setScrew(x,y,nail){
+  const cx=x*PF,cy=y*PF,q=headPx()/R.pf*PF,D2=Math.ceil(q*1.75),by=W.seams.find(s=>Math.abs((s.h?y:x)-s.at)<.36&&(s.h?x:y)>=s.a&&(s.h?x:y)<=s.b),near=!!by&&!by.k.coat[binAt(by,by.h?x:y)];
+  W.screws.push({x,y,nail,near,cov:near,cov2:near||S.st>SPOTS2});                                              // next to a seam, the mud on the seam covers it
+  for(let j=-D2;j<=D2;j++)for(let i=-D2;i<=D2;i++){const px=cx+i|0,py=cy+j|0,d=Math.hypot(i,j)/D2;if(d<1&&px>=0&&py>=0&&px<MW&&py<MH){const c=py*MW+px;base[c]-=1.7*(1-d*d);if(d<.68)mud[c]=smo[c]=wet[c]=snd[c]=prm[c]=pnt[c]=tex[c]=spr[c]=0}}      // it goes in through any mud that's there
+  const c=uctx;c.beginPath();c.arc(cx,cy,q,0,7);const g=c.createRadialGradient(cx-q*.35,cy-q*.4,q*.1,cx,cy,q);
+  if(nail){g.addColorStop(0,'#5a6167');g.addColorStop(1,'#14171a');c.fillStyle=g;c.fill();c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=q*.17;c.lineCap='round';c.beginPath();c.arc(cx,cy,q*.62,Math.PI*1.02,Math.PI*1.45);c.stroke();c.lineCap='butt'}       // dark, so it can't be taken for a light circle still to do
+  else{g.addColorStop(0,'#4b4e51');g.addColorStop(1,'#0f1011');c.fillStyle=g;c.fill();c.strokeStyle='#eef1f3';c.lineWidth=q*.27;c.lineCap='round';c.beginPath();c.moveTo(cx-q*.5,cy);c.lineTo(cx+q*.5,cy);c.moveTo(cx,cy-q*.5);c.lineTo(cx,cy+q*.5);c.stroke();c.lineCap='butt'}
+  readUnder(cx-D2-1,cy-D2-1,cx+D2+2,cy+D2+2);
+  let hit=null,hd=.06;for(const m of W.marks){const d=Math.hypot(m.x-x,m.y-y);if(!m.done&&d<hd){hd=d;hit=m}}if(hit)hit.done=true;           // one screw fills one mark: rows either side of a seam are close
+}
+const TW=.125;                                                    // half the tape's width, in feet
+function layTape(s,a,b){
+  a=clamp(a,s.a,s.b);b=clamp(b,s.a,s.b);if(b-a<.004)return;
+  const x0=Math.round((s.h?a:s.at-TW)*PF),x1=Math.round((s.h?b:s.at+TW)*PF),y0=Math.round((s.h?s.at-TW:a)*PF),y1=Math.round((s.h?s.at+TW:b)*PF);
+  for(let y=Math.max(0,y0);y<Math.min(MH,y1);y++)for(let x=Math.max(0,x0);x<Math.min(MW,x1);x++){const i=y*MW+x;if(!on[i]||base[i]>.5)continue;                 // where there's tape already, it stays as it is
+    const c=Math.abs((s.h?y/PF:x/PF)-s.at)/TW;base[i]=1.0-(c<.1?.3:0);mud[i]=wet[i]=smo[i]=snd[i]=prm[i]=pnt[i]=tex[i]=spr[i]=0}
+  uctx.fillStyle='#faf7ef';uctx.fillRect(x0,y0,x1-x0,y1-y0);uctx.fillStyle='rgba(96,86,66,.5)';      // whiter than the mud, so it shows until it's covered
+  
+  if(s.h){uctx.fillRect(x0,s.at*PF-.6,x1-x0,1.2);uctx.fillRect(x0,y0,x1-x0,1);uctx.fillRect(x0,y1-1,x1-x0,1)}else{uctx.fillRect(s.at*PF-.6,y0,1.2,y1-y0);uctx.fillRect(x0,y0,1,y1-y0);uctx.fillRect(x1-1,y0,1,y1-y0)}
+  readUnder(x0-1,y0-1,x1+1,y1+1);
+}
+
+// ==== the job ====
+const STAGES=[
+  {id:'hang',line:'Pick up a sheet and hang it.'},
+  {id:'screw',line:'Screw it off along the studs.',good:'That’s on there good.'},
+  {id:'bed',line:'Run some mud along the seam.',good:'Nice.'},
+  {id:'tape',line:'Run the tape along the seam.',good:'Nice and straight.'},
+  {id:'coat',line:'Coat over the tape and smooth it out.',good:'Looks good.'},
+  {id:'spots',line:'Now cover the screws.',good:'Looks good.'},
+  {id:'wide',line:'Put a wider coat on the seam.',good:'Looks good.'},
+  {id:'spots',key:'spots2',line:'Now cover the screws again.',good:'Looks good.'},
+  {id:'wide',key:'final',line:'One last coat on the seam.',good:'That looks smooth.'},
+  {id:'scrape',line:'Scrape off the extra mud with your knife.',good:'Nice and clean.'},                  // only when there is some
+  {id:'sand',line:'Sand it until it turns white.',good:'Nice and smooth.'},
+  {id:'texture',line:'Spray on the texture.',good:'Looks good.'},                                          // these two only when they're turned on
+  {id:'prime',line:'Roll on the primer.',good:'Nice.'},
+  {id:'paint',line:'Roll on the paint.',good:''},
+  {id:'done',line:'That’s a good-looking wall.'}];
+const S={started:false,st:0,full:false,tool:null,chose:null,have:new Set(),box:null,kept:false,demo:false,shown:new Set(),last:0,redo:0,line:'',wallN:0,act:0,said:0,miss:0,by:{},can:'primer',hue:null,pick:false};      // can: what's on the roller. hue: the paint they picked. pick: they're choosing one
+const st=()=>STAGES[S.st],key=()=>st().key||st().id,SPOTS=STAGES.findIndex(s=>s.id==='spots'),SPOTS2=STAGES.findIndex(s=>s.key==='spots2'),SEAM=['bed','coat','wide','final'];
+// Any tool works at any time. What the tool does is up to the tool (doing), what's been done is kept with the wall, and the
+// step is only the first thing still left to do, which is what the words at the top and the pointing hand go by.
+const JOB={gun:'screw',hammer:'screw',tape:'tape',sander:'sand',sprayer:'spray'},loaded=()=>S.can==='paint'&&S.hue!=null&&xt('paint');
+const doing=()=>isBlade(S.tool)?'mud':S.tool==='roller'?loaded()?'paint':'prime':JOB[S.tool];
+const STEP={sand:'sand',spray:'texture',prime:'prime',paint:'paint'};              // the work that goes over the whole wall, and the step it's for
+const binAt=(s,u)=>clamp((u-s.a)*8|0,0,s.k.bed.length-1);
+const live=()=>W.seams.filter(s=>s.by.every(c=>c.up));             // a seam is there once the sheets on both sides are
+const openMarks=()=>W.marks.filter(m=>!m.done&&!m.q&&m.s.up);
+const spotsLeft=k=>W.screws.filter(c=>!(k==='spots2'?c.cov2:c.cov));
+const gaps=(k=key())=>{const o=[];for(const s of live()){const v=s.k[k],n=v.length,no=i=>!v[i]&&!(k==='bed'&&s.k.tape[i]);for(let i=0;i<n;i++)if(no(i)){let j=i;while(j<n&&no(j))j++;o.push([s,s.a+i/8,s.a+j/8]);i=j}}return o};
+const holes=k=>gaps(k).some(g=>g[2]-g[1]>.3);                      // a stretch of seam over 3 inches long still to do
+function isDone(i){
+  const id=STAGES[i].id,k=STAGES[i].key||id;if(id==='hang')return W.sheets.every(s=>s.up);if(id==='screw')return W.marks.every(m=>m.done);
+  if(id==='spots')return !spotsLeft(k).length;if(id==='scrape')return strayArea()<.12;if(id==='texture'&&!xt('texture')||id==='paint'&&!xt('paint'))return true;if(AREA.has(id))return !squares(id).length;return id!=='done'&&!holes(k)}
+const stepOf=id=>STAGES.findIndex(s=>s.id===id);
+function nextUp(){for(let i=0;i<(opts.job==='hang'?2:STAGES.length-1);i++)if(!isDone(i))return i;return STAGES.length-1}
+const check=()=>{if(!S.full&&!AREA.has(st().id)&&!['hang','scrape','done'].includes(st().id)&&isDone(S.st))finished()};
+// Which coat a pull of the knife is. In a step that's plain. Otherwise it's the first one still to do, and one touch only ever counts as one coat.
+const once=(n,f)=>P?P[n]||(P[n]=f()):f();
+const spotKey=()=>st().id==='spots'?key():once('sk',()=>spotsLeft('spots').length?'spots':'spots2');
+const openCoat=()=>once('ck',()=>SEAM.slice(1).find(holes)||'final');
+const coatAt=(s,n)=>!s.k.tape[n]?'bed':key()!=='bed'&&SEAM.includes(key())?key():s.k.coat[n]?openCoat():'coat';
+let need=true,now=0,later=[];
+const after=(ms,f)=>later.push({t:now+ms,f});
+const act=()=>{S.act=S.last=now;S.said=0};
+
+function begin(n){                                               // a new wall
+  later=[];auto=[];drive=[];H=null;P=null;M=null;S.wallN=n;S.miss=0;S.st=0;S.tool=S.chose=S.praise=null;S.have=new Set(G()?['screws','nails','mud','primer']:[]);S.box=null;S.by={};S.kept=S.off=false;S.demo=false;S.can='primer';S.hue=null;lampSet(false);pickDone();setWide();newWall(n);if(detail<1){detail=Math.min(1,detail/.72);layout()}
+  if(opts.job==='mud'){for(const s of W.sheets)putUp(s);for(const m of [...W.marks])if(!m.done)setScrew(m.x,m.y);enter(2)}
+  else enter(0);
+}
+// The wall is remembered on this device, so closing the page or losing the power doesn't cost anyone the work. It's for the
+// same day: after 12 hours they start on a fresh wall. The mud itself isn't kept, only which coats are on, where, and with what.
+const KEEP='drywall-job-wall',DAY=12*36e5;
+let back=null,lastKept='';                                       // the wall they left, until they start again
+const bits=a=>Array.from(a,v=>v?1:0).join('');
+function halfFeet(a){let t='';for(let y=0;y<FH*2;y++)for(let x=0;x<FW*2;x++){let n=0;for(let b=4;b<48;b+=8)for(let c=4;c<48;c+=8)if(a[(y*48+b)*MW+x*48+c]>.5)n++;t+=n>18?1:0}return t}
+const paintFeet=()=>{let t='';for(let y=0;y<FH*2;y++)for(let x=0;x<FW*2;x++)t+=missed(x,y,'paint')<18?hue[(y*48+24)*MW+x*48+24]+1:0;return t};
+function keepWall(){
+  if(!S.started||!W||P)return;const d={v:2,n:S.wallN,mode:opts.mode,job:opts.job,done:st().id==='done',tool:S.tool,have:[...S.have],box:S.box,by:S.by,
+    up:W.sheets.map(s=>s.up?1:0),scr:W.screws.map(c=>[+c.x.toFixed(3),+c.y.toFixed(3),c.nail?1:0,c.cov?1:0,c.cov2?1:0]),sm:W.seams.map(s=>Object.fromEntries(Object.entries(s.k).map(([k,v])=>[k,bits(v)]))),snd:halfFeet(snd),prm:halfFeet(prm),spr:texOn?halfFeet(spr):'',pnt:S.hue==null?'':paintFeet(),hue:S.hue,can:S.can},t=JSON.stringify(d);
+  if(t===lastKept)return;lastKept=t;try{localStorage.setItem(KEEP,JSON.stringify({...d,when:Date.now()}))}catch(e){}}
+function findWall(){
+  try{const d=JSON.parse(localStorage.getItem(KEEP)||'null');if(!d||d.v!==2||!(Date.now()-d.when<DAY)||d.job!==opts.job||(d.mode==='guide')!==G())return null;
+    if(!(d.n>=0)||!Array.isArray(d.up)||!Array.isArray(d.scr)||!Array.isArray(d.sm))return null;d.i=1;
+    if(d.done)return {next:d.n+1};return d.up.includes(1)?d:null}catch(e){return null}}
+function putBack(d){                                             // the same wall again, as far as they'd got
+  S.wallN=d.n;S.st=0;S.box=SUPPLIES.includes(d.box)?d.box:null;S.have=new Set((d.have||[]).filter(t=>TOOLS[t]));S.by=d.by||{};setWide();newWall(d.n);
+  W.sheets.forEach((s,i)=>{if(d.up[i])putUp(s)});for(const [x,y,n,a,b] of d.scr)if(x>=0&&x<=FW&&y>=0&&y<=FH){setScrew(x,y,!!n);const c=W.screws[W.screws.length-1];c.cov=!!a;c.cov2=!!b}
+  W.seams.forEach((s,i)=>{for(const k in s.k)[...((d.sm[i]||{})[k]||'')].forEach((v,n)=>{if(n<s.k[k].length)s.k[k][n]=+v})});
+  for(const k of ['bed','tape','coat','spots','wide','spots2','final']){
+    S.tool=isBlade(S.by[k])?S.by[k]:'knife6';const one=(x0,y0,x1,y1,own)=>{newStroke();pull(x0*PF,y0*PF,x1*PF,y1*PF,{...blade(k),own})};
+    if(k==='spots'||k==='spots2')for(const x of STUDS)for(const [a,b] of [[0,3.7],[4.3,8]]){const l=W.screws.filter(c=>!c.near&&Math.abs(c.x-x)<.2&&c.y>=a&&c.y<=b),g=l.filter(c=>k==='spots'?c.cov:c.cov2);if(l.length&&g.length===l.length)one(x,a,x,b,true);else for(const c of g)one(c.x,c.y-.34,c.x,c.y+.34,true)}
+    else for(const s of W.seams){const v=s.k[k];for(let i=0;i<v.length;i++)if(v[i]){let j=i;while(j<v.length&&v[j])j++;const a=s.a+i/8,b=s.a+j/8;if(k==='tape')layTape(s,a,b);else s.h?one(a,s.at,b,s.at):one(s.at,a,s.at,b);i=j}}}
+  const at=(t,x,y)=>t&&t[(y/48|0)*FW*2+(x/48|0)]==='1';
+  if(/1/.test(d.snd||''))for(const q of [9,5,3])for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++)if(at(d.snd,x,y)){snd[y*MW+x]=1;sandCell(x,y,q,.6)}
+  if(/1/.test(d.prm||''))for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++)if(at(d.prm,x,y))prm[y*MW+x]=1;
+  if(/1/.test(d.spr||'')){texOn=true;const p=Float32Array.from(prm);for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++)if(at(d.spr,x,y))sprayCell(y*MW+x,x,y,1);prm.set(p)}
+  if(/[1-9]/.test(d.pnt||''))for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++){const v=+d.pnt[(y/48|0)*FW*2+(x/48|0)];if(v&&PAINTS[v-1]){pnt[y*MW+x]=1;hue[y*MW+x]=v-1}}
+  S.hue=PAINTS[d.hue]?d.hue:null;S.can=d.can==='paint'&&S.hue!=null?'paint':'primer';
+  wet.fill(0);touch(0,0,MW,MH);S.tool=TOOLS[d.tool]&&there(d.tool)?d.tool:null;S.st=nextUp()}
+function carryOn(){S.demo=S.full=false;S.praise=S.chose=null;enter(nextUp())}
+
+function enter(i,hush){                                          // the next thing to do. Hushed when they're busy with a tool of their own choosing
+  if(!offStep())S.chose=null;
+  S.st=i;S.full=STAGES[i].id==='done';S.miss=S.extra=0;S.kept=S.lead=S.off=S.wasOwn=false;const id=st().id;
+  if(id==='done'){S.doneAt=now;after(4050,()=>{if(st().id==='done'){drawBench();S.act=now-1e4;need=true}})}                // they get to see their wall first
+  if(id==='wide'||id==='sand')drying=9;if(id==='done'||id==='paint')drying=16;S.told=false;S.pokes=0;
+  if(id==='scrape')S.stray0=S.strayNow=strayArea();if(AREA.has(id))makeGrid();
+  if(id==='paint'&&G()&&S.hue!=null)S.can='paint';
+  keepWall();drawBench();need=true;if(hush)return;
+  T=null;act();if(id==='paint'&&G()&&S.hue==null)return pickPaint();
+  if(wanting(i)){sayNeed();if(G())S.act=now-1e4}else ready();
+}
+function ready(){                                                // they have what this step takes: show them, or tell them
+  const id=st().id;if(helping()&&G()&&!mine()&&id!=='done'&&!S.shown.has(id)){S.shown.add(id);demo()}else{say(lineFor());if(G()&&id!=='done')S.act=now-1e4}
+}
+const offStep=()=>!!S.tool&&S.chose===S.tool&&!fits(S.st,S.tool);  // they picked this one themselves, and it isn't what the step is about
+const own=()=>offStep()&&(!!P||now-S.last<8000)&&(S.extra<14||!helping());      // and they're using it: leave them be until they've stopped for a while, or gone on for so long that they may have lost their place
+function settle(){                                               // they've put the tool down for a moment: see what's left now
+  S.off=false;const i=nextUp();if(i===S.st){if(AREA.has(st().id))makeGrid();return}S.praise=null;enter(i,own())}
+// The first time a step comes up, and again if they're stuck, the game does a little of it by itself. Then it's their turn.
+function demo(){
+  S.demo=true;const i=S.st;say('Watch first.');
+  after(1000,()=>{
+    if(!S.demo||S.st!==i||S.full||wanting(i))return endDemo(i);const id=st().id;
+    if(id==='hang'){const s=nextSheet();if(s&&!H){const p=pileSpot();H={s,x:p.x,y:p.y,lift:0,mode:'carry',own:true};sfx.lift()}}
+    else if(id==='screw'){const m=openMarks()[0];if(m)tapWall(m.x,m.y)}
+    else if(id==='spots'){const c=spotsLeft(key())[0];if(c)tapWall(c.x,c.y)}
+    else if(AREA.has(id)||id==='scrape')tapWall(.1,.5);
+    else{const g=gaps()[0];if(g){newStroke();along(g[0],g[1],Math.min(g[2],g[1]+2.2),1500)}}
+    const wait=()=>auto.length||drive.length||H?after(120,wait):endDemo(i);after(350,wait)});
+}
+const spare=()=>{const id=st().id;return id==='hang'?W.sheets.filter(s=>!s.up).length>1:id==='screw'?W.marks.filter(m=>!m.done).length>3:id==='spots'?spotsLeft(key()).length>8:id==='scrape'?false:AREA.has(id)?sg.filter(c=>!c.done).length>(id==='sand'?16:sg.length*.4):gaps().reduce((n,g)=>n+g[2]-g[1],0)>4.5};   // enough left that showing it again won't finish it
+function endDemo(i){if(!S.demo)return;S.demo=false;S.last=now;if(S.st===i&&!S.full){say(lineFor());S.act=now-1e4}}
+const TELL={screw:'Touch a blue circle to put in a screw.',bed:'Slide your finger along the seam to spread the mud.',tape:'Slide your finger along the seam to put on the tape.',coat:'Slide along the seam again to cover the tape.',spots:'Touch the screws to cover them with mud.',wide:'Slide along the seam to put on a wider coat.',spots2:'Cover the screws with mud one more time.',final:'Slide along the seam one last time.',scrape:'Slide the knife over the extra mud to scrape it off.',sand:'Rub the mud until it turns white.',texture:'Spray texture over the whole wall.',prime:'Roll primer over the whole wall.',done:'The wall is finished. Nice work.'};
+function lineFor(){                                              // what to do in this step
+  const id=st().id,many=W.seams.length>1;if(id==='paint')return S.pick?'Touch a color.':`Roll the ${S.hue==null?'':PAINTS[S.hue][0].toLowerCase()+' '}paint over the whole wall.`;
+  if(G()){
+    if(id==='hang'&&mine())return `Slide ${W.sheets.some(s=>s.up)?'the next sheet':'a sheet'} up onto the studs.`;
+    if(id==='hang')return W.sheets.some(s=>s.up)?'Touch the stack to hang the next sheet.':'Touch the stack to hang a sheet.';
+    if(S.box==='nails'){if(id==='screw')return 'Touch a blue circle to put in a nail.';if(id==='spots')return key()==='spots2'?'Cover the nails with mud one more time.':'Touch the nails to cover them with mud.'}
+    if(id!=='done'||opts.job!=='hang')return TELL[key()]}
+  if(id==='screw')return S.tool==='hammer'?'Nail it off along the studs.':'Screw it off along the studs.';
+  if(id==='bed'&&many)return 'Run some mud along the seams.';if(id==='tape'&&many)return 'Run the tape along the seams.';
+  if(id==='spots'){const n=W.screws.filter(c=>c.nail).length;return `Now cover the ${n===W.screws.length?'nails':n?'screws and nails':'screws'}${key()==='spots2'?' again':''}.`}
+  return id==='done'&&opts.job==='hang'?'That wall is up.':st().line;
+}
+function toolLine(){                                             // what the tool they picked does
+  const j=doing();if(!W.sheets.some(s=>s.up)||j==='tape'&&!live().length)return lineFor();
+  if(j==='screw')return `Touch the ${openMarks().length?'blue circles':'wall'} to put in ${S.tool==='hammer'?'nails':'screws'}.`;
+  if(j==='tape')return gaps('tape').length?TELL.tape:'The tape is already on.';
+  if(j==='mud'&&canFlatten())return 'Slide the knife over the texture to flatten it.';
+  return j==='sand'?'Rub the wall to sand it.':j==='prime'?'Roll the primer up and down.':j==='paint'?'Roll the paint up and down.':j==='spray'?'Spray texture on the wall.':'Slide along a seam or touch a screw to put on mud.'}
+const fits=(i,t)=>{const id=STAGES[i].id;return id==='screw'?['gun','hammer','screws','nails'].includes(t):id==='tape'?t==='tape':id==='sand'?t==='sander':id==='texture'?t==='sprayer':id==='prime'?t==='primer'||t==='roller'&&S.can!=='paint':id==='paint'?t==='paint'||t==='roller'&&loaded():id==='scrape'?isBlade(t):id!=='hang'&&id!=='done'&&(t==='mud'||isBlade(t))};
+// What they still have to pick up before a step can be worked. The first is the one to point at; null means they're ready.
+// Anything that would do the job counts: a hammer and nails or a screw gun and screws, and any knife or trowel for mud.
+function wanting(i){
+  const id=STAGES[i].id,t=S.tool,h=S.have;if(id==='hang'||id==='done')return null;
+  if(id==='tape')return t==='tape'?null:['tape'];
+  if(id==='screw')return t==='gun'?(h.has('screws')?null:['screws']):t==='hammer'?(h.has('nails')?null:['nails']):S.box==='nails'?['hammer']:S.box==='screws'?['gun']:['gun','hammer'];
+  if(id==='sand')return t==='sander'?null:['sander'];if(id==='texture')return t==='sprayer'?null:['sprayer'];
+  if(id==='prime')return !G()&&(!h.has('primer')||S.can!=='primer')?['primer']:t==='roller'&&S.can==='primer'?null:['roller'];
+  if(id==='paint')return S.hue==null||!G()&&S.can!=='paint'?['paint']:t==='roller'&&S.can==='paint'?null:['roller'];
+  if(id==='scrape')return isBlade(t)?null:['knife6'];
+  if(!h.has('mud'))return ['mud'];
+  if(isBlade(t)&&!(STAGES[i].id==='wide'&&!STAGES[i].key&&t==='knife6'&&!S.kept))return null;
+  return id==='wide'?['knife12','trowel']:['knife6'];
+}
+const GOES={gun:'screws',hammer:'nails'};
+const lacks=()=>{const q=isBlade(S.tool)?'mud':S.tool==='roller'?loaded()?null:'primer':GOES[S.tool];return q&&!S.have.has(q)?q:null};     // what the tool in their hand needs before it can do anything
+const needNow=()=>own()?lacks()&&[lacks()]:wanting(S.st);
+function sayNeed(again,aloud=true){const w=needNow();if(!w)return say(lineFor(),aloud);if(G())return say((S.praise!=null?'Good. ':'')+`Touch the ${TOOLS[w[0]].name.toLowerCase()}.`,aloud);const t=w[0]==='gun'&&w[1]?'Get your screw gun or your hammer.':TOOLS[w[0]].ask;say(again?'Now '+t[0].toLowerCase()+t.slice(1):(S.praise?S.praise+' ':'')+t,aloud)}
+// Every screw, and every stretch they can see is lit, is theirs to do: the game used to finish the last few itself, and it showed.
+function finished(all){                                          // this step is done: on to whatever's left
+  if(S.full)return;S.full=true;tidy(all);const i=S.st;
+  const go=()=>{if(S.st!==i||!S.full)return;if(P||H||auto.length||drive.length)return after(200,go);
+    const n=nextUp();if(!all&&!wanting(n)&&i&&!G()&&now-S.act<2200)return after(200,go);   // they may want another pass or two
+    S.praise=st().good||'';enter(n)};
+  after(i===0?500:900,go);
+}
+function tidy(all){                                              // specks too small to see, or with `all`, the rest of a step the helper skipped
+  const id=st().id;
+  if(id==='hang'){if(all){H=null;for(const s of W.sheets)if(!s.up)putUp(s)}}
+  else if(id==='screw'){if(all)for(const m of openMarks()){m.q=true;drive.push({x:m.x,y:m.y,quick:true,nail:S.box==='nails'})}}
+  else if(id==='spots'){if(all)for(const c of spotsLeft(key())){coverUp(c,key());auto.push({x0:c.x,y0:toEnd(c.y-.28,0,FH),x1:c.x,y1:toEnd(c.y+.28,0,FH),d:60,as:'spots'})}}
+  else if(id==='scrape'){for(let i=0;i<N;i++)if(mud[i]&&stray(i))mud[i]=0;touch(0,0,MW,MH)}
+  else if(id==='sand'){for(const c of sg)c.done=true;smoothAll()}
+  else if(id==='prime'){for(const c of sg)c.done=true;prm.fill(1);touch(0,0,MW,MH)}
+  else if(id==='texture'){for(const c of sg)c.done=true;texOn=true;for(let i=0;i<N;i++)sprayCell(i,i%MW,i/MW|0,1);touch(0,0,MW,MH)}
+  else if(id==='paint'){for(const c of sg)c.done=true;for(let i=0;i<N;i++)if(!pnt[i]){pnt[i]=1;hue[i]=S.hue}touch(0,0,MW,MH)}
+  else if(id!=='done')for(const [s,a,b] of gaps()){const u=a-.1,v=b+.1;if(b-a>.3){if(all)along(s,u,v,160)}else s.h?work(u,s.at,v,s.at,s):work(s.at,u,s.at,v,s)}   // a speck is closed up without the tool jumping to it
+}
+function flush(){for(let n=0;auto.length&&n<4000;n++)stepAuto(50)}    // finish what the tool was doing before it's swapped
+function pickUp(id){
+  if(id==='screws'||id==='nails'){S.have.add(id);S.box=id;if(S.tool===(id==='nails'?'gun':'hammer'))S.tool=null}
+  else if(id==='mud')S.have.add(id);
+  else if(id==='primer'){S.have.add(id);if(S.can!==id)flush();S.can=id}
+  else if(id==='paint'){if(S.hue==null)S.hue=3;flush();pickUp('roller');S.can=id}
+  else{if(id==='roller'&&G()&&S.tool!==id)S.can=S.hue!=null&&xt('paint')&&isDone(stepOf('prime'))?'paint':'primer';if(id==='knife6'&&key()==='wide')S.kept=true;if(id!==S.tool){flush();S.tool=id;T=null;M=null;gunAt=null}if(id==='gun'&&S.have.has('screws'))S.box='screws';if(id==='hammer'&&S.have.has('nails'))S.box='nails'}
+}
+function handOver(){                                             // puts whatever's missing in their hand
+  if(!own()&&st().id==='paint'&&S.hue==null)return pickPaint();
+  const l=own()&&lacks();S.miss=S.extra=0;if(l)pickUp(l);else{S.chose=null;let w,n=6;while((w=wanting(S.st))&&n--)pickUp(w[0])}
+  S.praise=null;S.wasOwn=false;drawBench();if(l)say(toolLine());else ready()}
+function takeTool(id){                                           // any of them, any time
+  act();sfx.pick();need=true;S.demo=false;pickDone();if(id==='next')return begin(S.wallN+1);
+  if(S.full&&st().id!=='done'&&!H&&!drive.length){flush();enter(nextUp(),true)}
+  S.miss=S.extra=0;S.praise=null;S.wasOwn=false;if(id==='paint'||id==='roller'&&st().id==='paint'&&S.hue==null)return pickPaint();
+  pickUp(id);
+  if(id==='measure')say('Drag along the wall to measure.');
+  else if(!SUPPLIES.includes(id)||id==='tape'){S.chose=id;if(own()?lacks():wanting(S.st))sayNeed(true);else own()?say(toolLine()):ready()}
+  else if(inUse(id))own()?say(toolLine()):wanting(S.st)?sayNeed(true):ready();
+  else if(fits(S.st,id))sayNeed(true);
+  else{const t={screws:'gun',nails:'hammer',primer:'roller'}[id];say(t?'Now g'+TOOLS[t].ask.slice(1):'Now grab a knife or a trowel.')}
+  drawBench();
+}
+const inUse=t=>t===S.tool||(t==='screws'&&S.tool==='gun'||t==='nails'&&S.tool==='hammer'||t==='mud'&&isBlade(S.tool)||t==='primer'&&S.tool==='roller'&&!loaded())&&S.have.has(t)||t==='paint'&&S.tool==='roller'&&loaded();
+const GKIT=['gun','hammer','tape','knife6','knife10','knife12','trowel','curved','sander','sprayer','roller','paint'];       // the same ones, in the order of the job, with the screws, nails, mud and primer already to hand
+function drawBench(){
+  const a=$('shelf'),b=$('bench'),c=$('end');a.textContent=b.textContent=c.textContent='';
+  const add=(to,cls,t,html)=>{const e=document.createElement('button');e.className=cls;e.dataset.t=t;e.innerHTML=html;to.append(e)};
+  if(st().id==='done'&&now-S.doneAt>4000)add(c,'tool next','next','Next wall');
+  const i=Math.max(1,S.st),w=needNow()||[],shown=t=>opts.mode!=='few'||inUse(t)||w.includes(t)||fits(i,t);
+  for(const [to,list] of G()?[[b,GKIT]]:[[a,SUPPLIES],[b,KIT]])for(const t of list.filter(there))add(to,'tool'+(inUse(t)?' held':'')+(shown(t)?'':' away'),t,TOOLS[t].art+`<span>${TOOLS[t].name}</span>`);
+}
+
+// Six colors over the wall. Any of them is right, and they can change their mind: the paint in their tools opens them again.
+function pickPaint(){
+  S.pick=true;const c=$('colors');if(!c.children.length)PAINTS.forEach(([name],n)=>{const b=document.createElement('button');b.dataset.n=n;b.style.background=rgb(n);b.innerHTML=`<span>${name}</span>`;c.append(b)});
+  c.classList.add('open');c.classList.toggle('glow',helping());drawBench();need=true;say('Touch a color.')}
+function pickDone(){S.pick=false;$('colors').classList.remove('open')}
+$('colors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.pick)return;
+  act();sfx.pick();pickDone();S.hue=+b.dataset.n;S.have.add('paint');pickUp('paint');S.chose='roller';S.miss=S.extra=0;S.praise=null;S.wasOwn=false;if(S.shown.has('prime'))S.shown.add('paint');
+  drawBench();own()?say(toolLine()):wanting(S.st)?sayNeed():ready()});
+
+// ==== what a hand does ====
+let P=null,H=null,T=null,M=null,auto=[],drive=[],gunAt=null,pops=[],rest=1;  // the finger, the sheet being carried, the tool on the wall
+const nextSheet=()=>W.sheets.find(s=>!s.up);
+const toFt=(x,y)=>({x:(x-R.wx)/R.pf,y:(y-R.wy)/R.pf});
+const sheetAt=(x,y)=>W.sheets.find(s=>x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h);
+function along(s,a,b,d){a=toEnd(a,s.a,s.b);b=toEnd(b,s.a,s.b);auto.push(s.h?{x0:a,y0:s.at,x1:b,y1:s.at,d,s}:{x0:s.at,y0:a,x1:s.at,y1:b,d,s})}
+function mark(s,a,b){
+  const i=Math.max(0,Math.ceil((Math.min(a,b)-s.a)*8-.5)),j=Math.min(s.k.bed.length,Math.floor((Math.max(a,b)-s.a)*8-.5)+1),tape=doing()==='tape';
+  for(let q=i;q<j;q++){const k=tape?'tape':coatAt(s,q);s.k[k][q]=1;S.by[k]=S.tool;if(k==='wide'&&key()==='wide'&&!S.kept){S.kept=true;if(S.tool==='knife6')say(lineFor(),false)}}check()}
+const offSeam=(s,x,y)=>{const u=s.h?x:y,v=s.h?y:x;return Math.hypot(v-s.at,Math.max(0,s.a-u,u-s.b))};
+function seamFor(x,y,dx,dy,cur,reach){let best=null,bs=1e9;const k=doing()==='tape'?'tape':SEAM.includes(key())?key():'coat';for(const s of live()){const d=offSeam(s,x,y);if(d>reach)continue;const sc=d+(1-Math.abs(s.h?dx:dy))*.9*(dx||dy?1:0)-(s===cur?.35:0)+(s.k[k].includes(0)?0:.15);if(sc<bs){bs=sc;best=s}}return best}
+function coverUp(c,k){c.cov=true;if(k==='spots2')c.cov2=true;const q=.42*PF;for(let y=Math.max(0,c.y*PF-q|0);y<Math.min(MH,c.y*PF+q);y++)for(let x=Math.max(0,c.x*PF-q|0);x<Math.min(MW,c.x*PF+q);x++)zone[y*MW+x]|=4}
+function cover(x0,y0,x1,y1,w){const L=Math.hypot(x1-x0,y1-y0)||1e-6,dx=(x1-x0)/L,dy=(y1-y0)/L,k=spotKey();for(const c of spotsLeft(k)){const u=(c.x-x0)*dx+(c.y-y0)*dy;if(u>-.04&&u<L+.04&&Math.abs((c.x-x0)*dy-(c.y-y0)*dx)<w)coverUp(c,k)}check()}
+// A knife does two jobs, screws and seams. Where they start says which, and so does the way they're going; the step only settles a close call.
+function mudJob(x,y,d){
+  const id=st().id,l=spotsLeft(spotKey()),c=l.length?near(l,{x,y}):null,a=c?Math.hypot(c.x-x,c.y-y):9;let m=9,go=0;for(const s of live()){const o=offSeam(s,x,y);if(o<m){m=o;go=d?Math.abs(s.h?d.x:d.y):1}}
+  if(m<.35&&a>.5&&go>.8)return'seam';if(id==='spots')return'spots';
+  if(SEAM.includes(key()))return m>.5&&(a<.35||d&&Math.abs(d.y)>.8&&m>.8&&l.some(q=>Math.abs(q.x-x)<.3&&q.y<4===y<4))?'spots':'seam';
+  return a<1.3&&a<m?'spots':'seam'}
+let dust=[],strayT=0;const floorDust=new Float32Array(48);          // what's in the air, and what's landed along the bottom of the wall
+let sweep=false;                                                 // it's swept up when they start to prime. White along the floor looks like wall they missed
+const puff=(()=>{const c=cv(64,64),x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(255,252,243,.9)');g.addColorStop(.5,'rgba(255,252,243,.38)');g.addColorStop(1,'rgba(255,252,243,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+function makeDust(x,y){
+  sweep=false;  const q=Math.random;for(let i=0;i<9&&dust.length<420;i++)dust.push({x:x+(q()-.5)*1.1,y:y+(q()-.5)*.7,dx:(q()-.5)*.35,v:.5+q()*1.5,r:.012+q()*.026,t:now,ms:900+q()*700});
+  if(q()<.75&&dust.length<420)dust.push({x:x+(q()-.5)*.6,y:y+(q()-.3)*.4,dx:(q()-.5)*.7,v:.16+q()*.22,r:.38+q()*.45,t:now,ms:1700+q()*1100,puff:true});
+  const b=clamp(x/FW*48+(q()-.5)*7|0,0,47);floorDust[b]=Math.min(1,floorDust[b]+.02)}
+function makeMist(x,y){                                          // off the front of the sprayer
+  const q=Math.random;for(let i=0;i<2&&dust.length<420;i++)dust.push({x:x+(q()-.5)*1.1,y:y+(q()-.5)*1.1,dx:(q()-.5)*.5,v:.05+q()*.1,r:.22+q()*.3,t:now,ms:380+q()*420,puff:true});
+  for(let i=0;i<5&&dust.length<420;i++)dust.push({x:x+(q()-.5)*1.6,y:y+(q()-.5)*1.6,dx:(q()-.5)*.2,v:.2+q()*.6,r:.01+q()*.02,t:now,ms:300+q()*400})}
+// Texture on a wall that's had all its mud: now a knife flattens it instead of putting more mud on.
+const canFlatten=()=>texOn&&isBlade(S.tool)&&S.st>=stepOf('sand')&&STAGES.slice(0,stepOf('scrape')).every((s,i)=>isDone(i));
+function drawDust(){
+  const {pf,wx,wy}=R,fy=wy+FH*pf,q=FW*pf/47;
+  if(sweep)for(let i=0;i<48;i++)if(floorDust[i]){floorDust[i]=floorDust[i]<.03?0:floorDust[i]*.93;need=true}
+  if(floorDust.some(v=>v)){ctx.fillStyle='rgba(250,246,235,.92)';ctx.beginPath();ctx.moveTo(wx,fy+2);const h=i=>(floorDust[Math.max(0,i-1)]+floorDust[i]*2+floorDust[Math.min(47,i+1)])/4;for(let i=0;i<48;i++)ctx.lineTo(wx+i*q,fy-h(i)*.1*pf);ctx.lineTo(wx+FW*pf,fy+2);for(let i=47;i>=0;i--)ctx.lineTo(wx+i*q,fy+2+h(i)*.13*pf);ctx.fill()}
+  if(!dust.length)return;need=true;dust=dust.filter(p=>now-p.t<p.ms);
+  for(const p of dust){const u=(now-p.t)/p.ms,x=wx+(p.x+p.dx*u)*pf,y=wy+Math.min(FH+.12+p.r,p.y+p.v*u*u*4)*pf;
+    if(p.puff){const z=p.r*(1+u*1.3)*pf;ctx.globalAlpha=.8*(1-u)*Math.min(1,u*8);ctx.drawImage(puff,x-z,y-z,z*2,z*2);ctx.globalAlpha=1}
+    else{ctx.fillStyle=`rgba(255,253,246,${.9*(1-u*u)})`;ctx.beginPath();ctx.arc(x,y,Math.max(1,p.r*pf),0,7);ctx.fill()}}
+}
+function work(x0,y0,x1,y1,s,sc,as){                              // the tool on the wall moves from one spot to the next, for a finger or on its own
+  const j=doing(),a=s&&(s.h?x0:y0),b=s&&(s.h?x1:y1);
+  if(j==='sand'){sandAt(x0,y0,x1,y1);makeDust(x1,y1);sgLook=true;return}
+  if(j==='prime'||j==='paint'){primeAt(x0,y0,x1,y1,j==='paint');sgLook=sweep=true;return}
+  if(j==='spray'){sprayAt(x0,y0,x1,y1);makeMist(x1,y1);sgLook=sweep=true;return}
+  if(j==='tape'){if(s){layTape(s,Math.min(a,b)-.02,Math.max(a,b)+.02);mark(s,a,b)}return}
+  if(j!=='mud')return;if(once('flat',canFlatten)){flatten(x0,y0,x1,y1,BLADES[S.tool]);return}
+  if(sc){pull(x0*PF,y0*PF,x1*PF,y1*PF,{...blade('scrape'),scrape:1});if(st().id==='scrape'&&!S.full&&now-strayT>90){strayT=now;S.strayNow=strayArea();if(S.strayNow<Math.max(.05,S.stray0*.02))finished()}return}
+  const k=blade(as==='spots'?spotKey():s?coatAt(s,binAt(s,(a+b)/2)):SEAM.includes(key())?key():openCoat());k.own=as==='spots'&&Math.abs(x1-x0)<Math.abs(y1-y0)*.6&&STUDS.some(q=>Math.abs(q-x1)<.45);pull(x0*PF,y0*PF,x1*PF,y1*PF,k);
+  if(as==='spots')cover(x0,y0,x1,y1,.3);else if(s){cover(x0,y0,x1,y1,.37);mark(s,a,b)}
+}
+function screwAt(x,y,snap){
+  let best=null,bd=snap;for(const m of openMarks()){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;best=m}}
+  if(best)putIn(best);return !!best;
+}
+function tapHere(x,y){                                           // doing it all themselves: only what's right under the tool. A touch is a dab, and the rest is done by sliding
+  const j=doing(),d=240,arm=Math.max(.45,24/R.pf),dab=(ax,ay,o)=>auto.push({x0:clamp(x-ax,0,FW),y0:clamp(y-ay,0,FH),x1:clamp(x+ax,0,FW),y1:clamp(y+ay,0,FH),d,...o});
+  if(j==='screw'){if(screwAt(x,y,arm))return;const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);if(Math.abs(sx-x)>.3||openMarks().length&&G())return say(own()?toolLine():lineFor());const q=sheetAt(sx,y);
+    drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:!q||!q.up||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22),nail:S.tool==='hammer'});return}
+  newStroke();if(j==='prime'||j==='paint'||j==='spray'||j==='mud'&&canFlatten())return dab(0,.3);
+  if(j==='sand')return dab(.3,0);
+  if(j==='mud'&&(st().id==='scrape'||messAt(x,y)))return dab(.35,0,{sc:true});
+  if(j==='mud'&&mudJob(x,y)==='spots'){const l=spotsLeft(spotKey()),c=l.length?near(l,{x,y}):null;if(c&&Math.hypot(c.x-x,c.y-y)<arm){auto.push({x0:c.x,y0:toEnd(c.y-.34,0,FH),x1:c.x,y1:toEnd(c.y+.34,0,FH),d:320,as:'spots'});return}return dab(0,.3,{as:'spots'})}
+  const s=seamFor(x,y,0,0,null,.6);if(s){const u=s.h?x:y;along(s,u-.3,u+.3,d)}else if(j==='tape')say(own()?toolLine():lineFor());else dab(.3,0)
+}
+function tapWall(x,y){
+  x=clamp(x,0,FW);y=clamp(y,0,FH);if(mine())return tapHere(x,y);const j=doing(),id=st().id;
+  if(j==='prime'||j==='paint'||j==='spray'){const a=id===STEP[j]?primeRun({x,y}):null;auto.push({...(a||{x0:x,y0:0,x1:x,y1:FH}),d:1300});return}
+  if(j==='sand'){const c=G()&&id==='sand'?sandRun({x,y}):null,a=c||{x0:clamp(x-.9,0,FW),y0:y,x1:clamp(x+.9,0,FW),y1:y};auto.push({...a,d:c?a.y1-a.y0>5?1500:950:450});return}
+  if(j==='mud'&&canFlatten()){auto.push({x0:x,y0:toEnd(y-1.1,0,FH),x1:x,y1:toEnd(y+1.1,0,FH),d:620});return}
+  if(j==='screw'){if(!screwAt(x,y,G()?99:.8)){const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a),q=sheetAt(sx,y);const near=!q||!q.up||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22);drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:near,nail:S.tool==='hammer'})}return}
+  if(j==='mud'&&(id==='scrape'||messAt(x,y))){newStroke();const a=strayRun({x,y});if(a){auto.push({...a,d:650,sc:true});return}if(id==='scrape'){S.strayNow=0;finished();return}}
+  if(j==='mud'&&mudJob(x,y)==='spots'){
+    let best=null,bd=G()&&id==='spots'?99:1.3;for(const c of spotsLeft(spotKey())){const d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=c}}const c=best||(G()&&near(W.screws,{x,y}))||{x,y},as='spots';
+    if(G()&&best&&!c.near){const up=c.y<4;auto.push({x0:c.x,y0:up?0:4.3,x1:c.x,y1:up?3.7:8,d:750,as});return}auto.push({x0:c.x,y0:toEnd(c.y-.34,0,FH),x1:c.x,y1:toEnd(c.y+.34,0,FH),d:320,as});return}
+  if(j==='tape'&&!gaps('tape').length){say(toolLine());return}
+  const s=seamFor(x,y,0,0,null,j==='tape'||G()&&SEAM.includes(key())?99:2.2);newStroke();
+  if(s){let u=s.h?x:y;if(G()){const g=gaps(j==='tape'?'tape':SEAM.includes(key())?key():openCoat()).filter(g=>g[0]===s).sort((p,q)=>Math.max(p[1]-u,u-p[2])-Math.max(q[1]-u,u-q[2]))[0];if(g)u=clamp(u,Math.min(g[1]+1.4,g[2]),Math.max(g[2]-1.4,g[1]))}const l=G()?1.7:.75;along(s,u-l,u+l,G()?950:420)}else auto.push({x0:clamp(x-.5,0,FW),y0:y,x1:clamp(x+.5,0,FW),y1:y,d:320});
+}
+const canWork=f=>{const q=f.y<=FH&&sheetAt(clamp(f.x,0,FW),clamp(f.y,0,FH));return !!(S.tool&&S.tool!=='measure'&&!lacks()&&q&&q.up&&(S.tool!=='tape'||live().length))};     // while there are still sheets to hang: only on one that's up
+// The radio, the light and Extras are close to the wall, and a phone gives a touch to the nearest button. So a touch at the wall's edge is always for the wall, and so is one that slides away from a button.
+let slip=null,slipped=false;
+function down(e){
+  const on=e.target.closest&&e.target.closest('.room,#xbtn');const W4=R.wx-12,near=on&&e.clientX>W4&&e.clientX<W4+FW*R.pf+24&&e.clientY>R.wy-12&&e.clientY<R.wy+FH*R.pf+12;slipped=!!near;slip=on&&!near&&S.started&&!panelOpen&&!P?{pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY,width:e.width,height:e.height,pointerType:e.pointerType}:null;
+  if(!near&&e.target!==canvas||!S.started||panelOpen)return;if(S.pick){act();speak(S.line);return}
+  if(e.width>85||e.height>85)return;                             // a palm resting on the glass
+  if(P&&now-P.mt<1500)return;                                    // one finger works at a time
+  if(P)up({pointerId:P.id});
+  e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch(_){}
+  S.lead=!handAt||Math.hypot(e.clientX-handAt.x,e.clientY-handAt.y)>60;const f=toFt(e.clientX,e.clientY);act();
+  P={id:e.pointerId,cx:e.clientX,cy:e.clientY,x:f.x,y:f.y,sx:f.x,sy:f.y,fx:f.x,fy:f.y,moved:false,used:false,t0:now,mt:now,lock:null,lx:null,ly:null,dx:0,dy:0,ax:f.x,ay:f.y,far:0,went:0,raw:f.y,mouse:e.pointerType==='mouse'};if(isBlade(S.tool))P.left=spotsLeft(spotKey()).length;
+  S.redo=0;if(S.demo){S.demo=false;say(lineFor(),false)}
+  const sheets=st().id==='hang'&&!S.full;
+  if(S.tool==='measure'&&(!sheets||f.y<FH)){P.m=true;M={x0:f.x,y0:f.y,x1:f.x,y1:f.y};return}
+  if(sheets&&!canWork(f)&&mine()&&f.y<FH-.4){P.idle=true;sayNeed();return}
+  if(sheets&&!canWork(f)){const s=nextSheet();if(s&&!H){if(S.tool==='measure'){S.tool=null;M=null;say(lineFor(),false);drawBench()}const p=pileSpot();H={s,x:p.x,y:p.y,lift:0,mode:'carry'};sfx.lift()}return}
+  if(!S.tool||S.tool==='measure'||lacks()){                       // nothing in hand that can do anything: point at it, then just hand it over
+    P.idle=true;S.act=now-1e4;if(mine()){sayNeed();return}if(!needNow()||!G()&&++S.miss<2)return;handOver();if(!G())P.idle=false;else return}
+  if(offStep()){S.extra++;const t=toolLine();if(own()&&S.line!==t)say(t,false)}                  // it still works, reminder or not
+  else if(wanting(S.st)&&++S.extra>(G()&&helping()?3:15)){if(mine()){S.extra=0;sayNeed()}else{handOver();P.idle=true;return}}         // still at it with the last step's tool: hand them what's next. Never one they picked themselves
+  newStroke();if(f.y>FH+.02&&S.tool&&S.tool!=='measure'){P.grab=true;if(!HOLD[S.tool]){P.low=true;P.y=f.y-lift(f.y,GRIP[S.tool]||0)}return}                              // the tool on the floor: pick it up and carry it
+  S.pokes=0;if(mine()&&HOLD[S.tool]){P.grab=true;return}if(doing()==='screw'){tapWall(f.x,f.y);P.used=true}
+}
+// Carrying a tool up from the floor. The screw gun puts a screw in where it stops, not in the ones it passes on the way, however slowly they move; a knife starts working when it gets to where the mud goes.
+// They have it by the end of the handle, with the whole tool up above their thumb where they can see it.
+const HOLD={gun:[84,210,2.1/260],hammer:[64,155,1.9/200]};         // the end of the handle, measured from the point, in the drawing's own units, and feet to a unit
+const GRIP={knife6:1.25,knife10:.95,knife12:1.15,trowel:.5,curved:.55,sander:.3,sprayer:1.5,roller:1.6,tape:1.05};            // the same for the rest, in feet
+const grow=()=>HOLD[S.tool]?clamp((S.tool==='gun'?57:53)/R.pf,1,1.35):1;let size=1;       // a small screen gets a bigger one while they're carrying it
+function lift(y,ft){ft+=(P&&P.mouse?4:36)/R.pf;const last=(R.h-12-R.wy)/R.pf,cap=last-FH+.3;return ft>cap?ft-(ft-cap)*clamp((y-last+3)/3,0,1):ft}      // less of it near the bottom of the screen, or they couldn't reach the bottom of the wall
+let turn=1,turnTo=1;                                            // 1 as drawn, -1 turned over
+function sideFor(){
+  const {pf,wx,wy,ax,aw,band,fb}=R,t=S.tool,over=turnTo<0,right=ax+aw;
+  if(HOLD[t])return gunAt&&wx+(gunAt.x+(over?1.1:.9))*pf>right?-1:1;
+  if(!T||P&&P.grab)return 1;const x=wx+T.x*pf,y=wy+T.y*pf;if(t==='roller'||t==='sprayer')return x+(t==='sprayer'?2:1.05)*pf+(over?.25*pf:0)>right?-1:1;
+  if(!isBlade(t))return 1;const s=T.sd||1,l=BLADES[t]*(t==='knife6'?2:t==='trowel'||t==='curved'?.42:1)*pf*(turnTo!==s?.8:.6)*s,ex=x+Math.cos(T.a)*l,ey=y+Math.sin(T.a)*l;
+  return ex<ax||ex>right||ey<band||ey>fb?-s:s}
+function tip(p){                                                 // where the tool's point is when their finger is here
+  const [a,b,u]=HOLD[S.tool],g=u*grow(),edge=(R.ax+R.aw-R.wx)/R.pf,lo=Math.min(.07,(R.ax-R.wx)/R.pf+.3),hi=Math.max(FW-.07,edge-.3);
+  return{x:clamp(p.x-a*g*clamp((edge-.25-p.x)/1.5,0,1),lo,hi),y:Math.max(.12,p.y-lift(p.y,b*g))}}
+function markBy(p,reach){                                       // the one at the tool's point, or the one right under their finger if the point isn't near any
+  const o=tip(p),pick=(x,y,r)=>{let b=null,bd=r;for(const m of openMarks()){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;b=m}}return b};
+  const a=pick(o.x,o.y,Math.min(reach,.6));if(a)return a;const f=p.aims?null:pick(p.x,p.y,.35),c=pick(o.x,o.y,1);return f&&(reach>1||!c||c===f)?f:pick(o.x,o.y,reach)}
+function putIn(m){m.q=true;drive.push({x:m.x,y:m.y,nail:S.tool==='hammer'})}
+function carry(dt){
+  const k=1-Math.pow(.55,dt/16);P.sx+=(P.x-P.sx)*k;P.sy+=(P.y-P.sy)*k;need=true;const o=HOLD[S.tool],q=1-Math.pow(.94,dt/16);P.ax+=(P.x-P.ax)*q;P.ay+=(P.y-P.ay)*q;
+  if(o){const at=tip({x:P.sx,y:P.sy});if(!drive.length)gunAt={x:at.x,y:at.y,t:now,k:0,nail:S.tool==='hammer',blows:1};
+    const m=doing()==='screw'?markBy({x:P.sx,y:P.sy,aims:P.aims},.42):null;if(m!==P.over||Math.hypot(P.ax-P.ex,P.ay-P.ey)>.3){P.on=now;P.ex=P.ax;P.ey=P.ay}if(m!==P.over||Math.hypot(P.x-P.ox,P.y-P.oy)>.08){P.over=m;P.ot=now;P.ox=P.x;P.oy=P.y}if(m&&P.went>24&&(now-P.ot>(Math.hypot(m.x-at.x,m.y-at.y)<.5?200:700)||now-P.on>900)&&!drive.length){putIn(m);P.hit=m;P.over=null;if(Math.hypot(m.x-at.x,m.y-at.y)<.5)P.aims=true}return}
+  const y=P.sy,j=doing(),id=st().id;                          // (above: stopped, or as near to it as a shaky hand gets)
+  T={x:P.sx,y,a:Math.PI/2,ta:Math.PI/2,run:0,rx:0,ry:0,t:now};
+  if(P.went>36&&y<FH-.1&&(STEP[j]||j==='mud'&&(id==='spots'||id==='scrape'||messAt(P.sx,y))||live().some(s=>offSeam(s,P.sx,y)<.8))){P.grab=false;P.as=null;P.fx=P.sx;P.fy=STEP[j]||id==='spots'||id==='scrape'?FH:y;P.sy=y;P.lx=null;P.lock=null;newStroke()}}
+function letGo(p){
+  if(!p.moved){if(mine()&&p.fy<=FH)tapWall(p.x,p.y);else if(++S.pokes<2||mine())speak(S.line);else{S.pokes=0;tapWall(p.x,p.y)}return}                       // touched and not carried: it lifts, and the second time it goes to work
+  S.pokes=0;if(HOLD[S.tool]){const o=tip(p),on=p.went>24&&o.y<FH&&!(p.hit&&Math.hypot(o.x-p.hit.x,o.y-p.hit.y)<.4),m=on&&doing()==='screw'?markBy(p,p.hit||p.raw>FH?.6:mine()?.5:G()?99:1.2):null;if(m)putIn(m);else if(on&&mine()&&!p.hit&&doing()==='screw')say(own()?toolLine():lineFor());return}
+  if(p.raw<FH+.2)tapWall(p.x,p.y)
+}
+function move(e){if(slip&&slip.pointerId===e.pointerId&&Math.hypot(e.clientX-slip.clientX,e.clientY-slip.clientY)>18){const q=slip;slip=null;down({...q,target:canvas,preventDefault(){}})}if(!P||e.pointerId!==P.id)return;const f=toFt(e.clientX,e.clientY);P.x=f.x;P.y=P.low?f.y-lift(f.y,GRIP[S.tool]||0):f.y;P.raw=f.y;P.mt=now;P.far=Math.max(P.far,Math.hypot(f.x-P.fx,P.y-P.fy));P.went=Math.max(P.went,Math.hypot(e.clientX-P.cx,e.clientY-P.cy));if(Math.hypot(e.clientX-P.cx,e.clientY-P.cy)>14)P.moved=true;S.act=now}
+function up(e){
+  if(!P||e.pointerId!==P.id)return;const p=P;P=null;act();
+  if(H&&H.mode==='carry'){H.back=mine()&&Math.hypot(H.x-H.s.x-H.s.w/2,H.y-H.s.y-H.s.h/2)>1.7;fly();return}         // not on the studs yet: back on the stack
+  if(p.m){if(!p.moved)M={x0:0,y0:p.y,x1:clamp(p.x,.1,FW),y1:p.y};need=true;after(3500,()=>{if(S.tool==='measure'&&!P)sayNeed()});return}
+  if(p.idle||!S.tool)return;S.off=true;if(p.grab)return letGo(p);
+  if(p.moved&&!S.told&&!S.full&&isBlade(S.tool)&&st().id!=='scrape'&&st().id!=='done'&&strayArea()>.35){S.told=true;const t='Slide over extra mud to scrape it off.';say(t);after(7000,()=>{if(S.line===t)say(own()?toolLine():lineFor(),false)})}
+  if(!p.moved&&!p.used||p.moved&&G()&&!mine()&&!S.full&&p.as==='spots'&&!p.sc&&p.far<.9&&spotsLeft(p.sk||key()).length===p.left)tapWall(p.x,p.y);
+}
+function fly(){H.mode='fly';H.t=0;H.fx=H.x;H.fy=H.y;H.fl=H.lift}
+const toEnd=(v,a,b)=>v<a+.34?a:v>b-.34?b:v;                        // near an end counts as the end
+function stepFinger(dt){
+  if(!P||H)return;const j=doing();
+  if(P.m){if(!P.moved)return;let x=clamp(P.x,0,FW),y=clamp(P.y,0,FH);const dx=Math.abs(x-P.fx),dy=Math.abs(y-P.fy);if(dy<dx*.16)y=P.fy;else if(dx<dy*.16)x=P.fx;if(M.x1!==x||M.y1!==y)need=true;M={x0:clamp(P.fx,0,FW),y0:clamp(P.fy,0,FH),x1:x,y1:y};return}
+  if(P.idle||!S.tool)return;if(P.grab)return carry(dt);
+  if(!P.moved&&!P.used&&now-P.t0>420){P.used=true;tapWall(P.x,P.y)}   // a long press counts as a tap
+  if(!P.moved)return;
+  const k=1-Math.pow(.62,dt/16);const ox=P.sx,oy=P.sy;P.sx+=(P.x-P.sx)*k;P.sy+=(P.y-P.sy)*k;
+  const mx=P.sx-ox,my=P.sy-oy,ml=Math.hypot(mx,my);if(ml>.002){const q=Math.min(1,ml*6);P.dx=lerp(P.dx,mx/ml,q);P.dy=lerp(P.dy,my/ml,q)}
+  if(j==='screw'){                                                 // every mark the finger passed, however quick the swipe
+    const L=Math.hypot(P.sx-ox,P.sy-oy)||1e-6,ux=(P.sx-ox)/L,uy=(P.sy-oy)/L;
+    for(const m of openMarks()){const u=clamp((m.x-ox)*ux+(m.y-oy)*uy,0,L);if(Math.hypot(m.x-ox-u*ux,m.y-oy-u*uy)<.42)putIn(m)}return}
+  const x=clamp(P.sx,0,FW),y=clamp(P.sy,0,FH);let tx=x,ty=y,lock=null;
+  if(j==='mud'&&P.sc==null&&!once('flat',canFlatten))P.sc=st().id==='scrape'||messAt(P.fx,P.fy);
+  if(j==='mud'&&!P.as){const L=Math.hypot(P.x-P.fx,P.y-P.fy)||1;P.as=mudJob(P.fx,P.fy,{x:(P.x-P.fx)/L,y:(P.y-P.fy)/L})}const spots=j==='mud'&&P.as==='spots';
+  if(spots&&G()&&!P.sc&&Math.abs(P.dy)<=.5){                    // sideways over a row of screws: a dab on each one they pass
+    if(P.lx!=null){P.fx=P.sx;P.fy=P.sy;P.lx=null}const dx=x-ox,dy=y-oy,L=Math.hypot(dx,dy)||1e-6;
+    const k=spotKey();for(const c of spotsLeft(k)){const u=clamp(((c.x-ox)*dx+(c.y-oy)*dy)/L,0,L);if(Math.hypot(c.x-ox-u*dx/L,c.y-oy-u*dy/L)<.42){coverUp(c,k);auto.push({x0:c.x,y0:toEnd(c.y-.3,0,FH),x1:c.x,y1:toEnd(c.y+.3,0,FH),d:170,as:'spots'})}}
+    aim(x,y,mx,my,ml);check();return}
+  if(P.sc||STEP[j]||j==='mud'&&once('flat',canFlatten)){}
+  else if(spots){if(Math.abs(P.dy)>(G()?.5:.75)){const s=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);if(G()&&!mine())tx=s;else if(Math.abs(s-x)<.5)tx=s+(x-s)*.25}}
+  else{lock=seamFor(x,y,P.dx,P.dy,P.lock,mine()?.8:j==='tape'?99:1.7);if(lock){if(lock.h){ty=lock.at+clamp((y-lock.at)*.08,-.05,.05);tx=toEnd(x,lock.a,lock.b)}else{tx=lock.at+clamp((x-lock.at)*.08,-.05,.05);ty=toEnd(y,lock.a,lock.b)}}}
+  if(!lock){ty=toEnd(ty,0,FH);tx=clamp(tx,0,FW)}
+  if(!lock&&!P.sc&&!P.flat&&j==='mud'&&messAt(tx+P.dx*.2,ty+P.dy*.2))P.sc=true;                // ran into extra mud: take it off instead of adding to it
+  if(lock!==P.lock||P.lx==null){
+    if(P.lx==null){P.lx=lock?(lock.h?toEnd(P.fx,lock.a,lock.b):tx):clamp(spots&&Math.abs(P.dy)>.75?tx:P.fx,0,FW);P.ly=lock?(lock.h?ty:toEnd(P.fy,lock.a,lock.b)):toEnd(P.fy,0,FH)}else{P.lx=tx;P.ly=ty}
+    P.lock=lock;P.sg=0}
+  const u=lock?(lock.h?tx-P.lx:ty-P.ly):0;if(lock&&Math.abs(u)>.03){const g=Math.sign(u);if(P.sg&&g!==P.sg)newStroke();P.sg=g}
+  const d=Math.hypot(tx-P.lx,ty-P.ly);if(d>.02){work(P.lx,P.ly,tx,ty,lock,P.sc,P.as);aim(tx,ty,tx-P.lx,ty-P.ly,d);speed=Math.max(speed,d/dt*1000);P.lx=tx;P.ly=ty}
+}
+let speed=0;
+function aim(x,y,dx,dy,d){
+  if(!T)T={x,y,a:Math.PI/4,ta:Math.PI/4,run:0,rx:0,ry:0};T.x=x;T.y=y;T.t=now;T.rx=T.rx*.8+dx;T.ry=T.ry*.8+dy;
+  T.run+=T.ro===0?dy:dx;T.mud=doing()==='mud';if(Math.hypot(T.rx,T.ry)>.08){                // going back the way they came, a knife is turned over and a sander just goes back. Neither spins round
+    const s=T.sd||1;let q=Math.atan2(T.ry,T.rx)-T.a-(s<0?Math.PI:0);q-=Math.round(q/Math.PI/2)*Math.PI*2;if(Math.abs(q)>2){q-=Math.sign(q)*Math.PI;T.sd=-s}T.ta=T.a+q}need=true;
+}
+function stepAuto(dt){
+  const a=auto[0];if(!a)return;if(a.t==null){a.t=0;a.px=a.x0;a.py=a.y0;if(!P||a.sc)newStroke()}
+  a.t=Math.min(1,a.t+dt/a.d*Math.min(5,auto.length));                       // quick taps mustn't leave the tool behind their finger
+  const x=lerp(a.x0,a.x1,a.t),y=lerp(a.y0,a.y1,a.t),d=Math.hypot(x-a.px,y-a.py);
+  if(d>.004){work(a.px,a.py,x,y,a.s,a.sc,a.as);if(!P||!P.moved)aim(x,y,x-a.px,y-a.py,d);speed=Math.max(speed,Math.min(8,d/dt*1000))}
+  a.px=x;a.py=y;if(a.t>=1)auto.shift();need=true;
+}
+function stepDrive(dt){
+  const g=drive[0];if(!g)return;const more=drive.length>1,dur=g.quick?45:g.nail?(more?190:520):more?120:250;
+  if(g.t==null){g.t=0;g.hit=0;if(!g.nail&&(!g.quick||W.screws.length%3===0))sfx.drive(dur/1000*.8)}
+  g.t+=dt*(!g.quick&&drive.length>3?2:1);const k=Math.min(1,g.t/dur),blows=g.nail&&!g.quick&&!more?2:1,b=k*blows;gunAt={x:g.x,y:g.y,t:now,k,nail:g.nail,blows,out:g.quick||g.blank?0:g.nail?.32*(1-(Math.floor(b)+clamp((b%1-.72)/.14,0,1))/blows):.32*Math.min(1,k/.12)*(1-clamp((k-.12)/.8,0,1))};need=true;
+  if(g.nail&&g.hit<blows&&k>=(g.hit+.8)/blows){g.hit++;if(!g.quick||W.screws.length%3===0)sfx.hammer(g.quick?.5:1)}
+  if(g.t>=dur){drive.shift();if(!g.blank){setScrew(g.x,g.y,!!g.nail);if(!g.quick)pops.push({x:g.x,y:g.y,t:now})}check()}
+}
+function stepSheet(dt){
+  if(!H)return;need=true;const s=H.s,home=H.back&&pileSpot(),gx=home?home.x:s.x+s.w/2,gy=home?home.y:s.y+s.h/2;
+  if(H.mode==='carry'){
+    H.lift=Math.min(1,H.lift+dt/320);const p=pileSpot();
+    if(P){const k=1-Math.pow(.8,dt/16);const tx=P.moved?P.x:p.x,ty=P.moved?P.y:p.y-1.1;H.x+=(clamp(tx,-1,FW+1)-H.x)*k;H.y+=(clamp(ty,.5,FH+1)-H.y)*k}
+    if(H.lift>=1&&(Math.hypot(H.x-gx,H.y-gy)<1||(P&&!P.moved&&now-P.t0>1200&&!mine())||H.own))fly();
+  }else{
+    H.t=Math.min(1,H.t+dt/560);const e=ease(H.t);H.lift=home?lerp(H.fl,0,H.t):lerp(H.fl,1,Math.min(1,H.t*2));H.x=lerp(H.fx,gx,e);H.y=lerp(H.fy,gy,e);
+    if(H.t>=1&&home){H=null;act();say(lineFor());S.act=now-1e4;return}
+    if(H.t>=1){putUp(s);sfx.thud();H=null;act();const left=W.sheets.filter(q=>!q.up).length;if(!left)finished();else if(!G())say(left===1?'Good. One more sheet.':'Good. Now the next sheet.');else if(!S.demo){say('Good. '+lineFor());S.act=now-1e4}}
+  }
+}
+
+// ==== the room ====
+const canvas=$('room'),ctx=canvas.getContext('2d');let R={},room=null,shadeOver=null,lampOver=null,detail=1,slow=0;
+function layout(){
+  const w=innerWidth,h=innerHeight,tall=w<h,dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(3.6e6/(w*h)))*detail;
+  const extra=['light','radio','extras'].some(xt),nk=(G()?GKIT:KIT).filter(there).length,ns=SUPPLIES.filter(there).length;
+  const band=clamp(h*.105,54,112),ceil=tall?Math.max(h*.03,extra?66:0):clamp(h*.03,12,34),floor=clamp(h*.15,56,160);
+  const sup=tall||G()?0:clamp(w*.135,84,220),kit=tall?0:clamp(w*.235,168,390),low=!tall?0:G()?clamp(h*.225,150,340):clamp(h*.38,250,480),flip=!tall&&opts.side==='left',left=tall?0:flip?kit:sup;
+  const aw=w-sup-kit,ah=h-low-band-ceil-floor,pf=Math.min((aw-(tall?20:24))/FW,ah/FH);
+  for(const k in pics)delete pics[k];R={w,h,dpr,tall,band,ceil,pf,wx:left+(aw-pf*FW)/2,wy:band+ceil+(ah-pf*FH)*.6,ax:left,aw,fb:h-low};
+  document.documentElement.style.setProperty('--bandH',band+'px');fitBand();
+  const put=(e,x,y,ww,hh,cols)=>Object.assign($(e).style,{left:x+'px',top:y+'px',width:ww+'px',height:hh+'px',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`});
+  const fy=R.wy+FH*pf,fh=R.fb-fy,eh=clamp(fh*.8,46,120),ew=Math.min(aw*.84,480,tall||!xt('radio')&&!xt('light')?1e4:aw-2*sideRoom()-24);put('end',left+(aw-ew)/2,fy+(fh-eh)*.55,ew,eh,1);
+  document.body.classList.toggle('six',tall&&nk>10);placeRoom(extra);
+  if(tall&&G())put('bench',0,h-low,w,low,nk>10?6:5);
+  else if(tall){put('shelf',0,h-low,w,low/3+5,ns);put('bench',0,h-low*2/3,w,low*2/3,nk>10?6:5)}
+  else{put('shelf',flip?w-sup:0,band,sup,h-band,1);put('bench',flip?0:w-kit,band,kit,h-band,nk>10&&h<520?3:2)}
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);if(W)drawRoom();need=true;
+}
+// The radio and the work light stand on the floor either side of the wall. On a phone held upright there's no floor there, so they're buttons over the wall.
+const sideRoom=()=>clamp((R.aw-Math.max(FW,8)*R.pf)/2-14,Math.min(120,(R.aw-8*R.pf)/2-8),R.h*.24);
+function placeRoom(extra){
+  const {w,h,tall,band,ax,aw,wx,wy,fb,pf}=R,by=wy+FH*pf,set=(e,on,x,y,ww,hh)=>Object.assign(e.style,{display:on?'flex':'none',left:x+'px',top:y+'px',width:ww+'px',height:hh+'px',right:'auto'}),x=$('xbtn'),b=document.body.classList;
+  b.toggle('xtop',tall);b.toggle('xband',!tall&&xt('extras'));if(R.wy)fitBand();
+  if(tall){const l=[['radio','radio'],['lamp','light'],['xbtn','extras']].filter(q=>xt(q[1])),g=8,ww=Math.min(170,(w-20-g*(l.length-1))/l.length),x0=(w-ww*l.length-g*(l.length-1))/2,y=band+7;                // well clear of the wall, which gets touched right up to its top edge
+    for(const [e,k] of [['radio','radio'],['lamp','light'],['xbtn','extras']]){const i=l.findIndex(q=>q[0]===e);set($(e),i>=0,x0+i*(ww+g),y,ww,42)}}
+  else{const s=sideRoom(),hh=Math.min(s*.74+24,(wx-ax>s+4?fb-by+pf*2:fb-by-6)),y=wx-ax>s+4?Math.min(by+(fb-by)*.62,fb-6)-hh:fb-5-hh;set($('radio'),xt('radio'),ax+7,y,s,hh);set($('lamp'),xt('light'),ax+aw-7-s,y,s,hh);x.style.cssText=xt('extras')?'display:flex':'display:none'}
+  Object.assign($('colors').style,{left:wx+'px',top:wy+'px',width:FW*pf+'px',height:FH*pf+'px',fontSize:clamp(FW*pf/21,12,30)+'px'});
+  R.lamp=tall?null:{x:ax+aw-7-sideRoom()*.5,y:parseFloat($('lamp').style.top)+parseFloat($('lamp').style.height)*.34};
+}
+const pileSpot=()=>({x:FW/2,y:((R.wy+FH*R.pf+R.fb)/2+6-R.wy)/R.pf});
+function poly(c,pts,fill){c.fillStyle=fill;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill()}
+function grain(c,x,y,w,h,vert,rnd){                             // pine
+  const g=vert?c.createLinearGradient(x,0,x+w,0):c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#c39356');g.addColorStop(.25,'#e3bd84');g.addColorStop(.8,'#d5a868');g.addColorStop(1,'#9c7039');c.fillStyle=g;c.fillRect(x,y,w,h);
+  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.strokeStyle='rgba(120,76,28,.28)';c.lineWidth=.8;
+  for(let i=0;i<5;i++){const o=(i+rnd())/5*(vert?w:h);c.beginPath();for(let q=0;q<=8;q++){const j=Math.sin(q*1.3+i*2+rnd()*.6)*(vert?w:h)*.06;vert?c.lineTo(x+o+j,y+h*q/8):c.lineTo(x+w*q/8,y+o+j)}c.stroke()}c.restore();
+}
+function drawRoom(){
+  const {w,h,dpr,pf,wx,wy,ax,aw,fb,band}=R,ww=FW*pf,wh=FH*pf;let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  room=cv(canvas.width,canvas.height);const c=room.getContext('2d');c.scale(dpr,dpr);
+  const L=ax,Q=ax+aw,bx=wx+ww,by=wy+wh;c.fillStyle='#4b453c';c.fillRect(0,0,w,h);
+  let g=c.createLinearGradient(0,band,0,wy);g.addColorStop(0,'#a8a297');g.addColorStop(1,'#cbc5b8');poly(c,[[L,band],[Q,band],[bx,wy],[wx,wy]],g);
+  g=c.createLinearGradient(L,0,wx,0);g.addColorStop(0,'#8d867a');g.addColorStop(1,'#b5aea0');poly(c,[[L,band],[wx,wy],[wx,by],[L,fb]],g);
+  g=c.createLinearGradient(bx,0,Q,0);g.addColorStop(0,'#a39c8e');g.addColorStop(1,'#7b7468');poly(c,[[bx,wy],[Q,band],[Q,fb],[bx,by]],g);
+  const fl=c.createLinearGradient(0,by,0,fb);fl.addColorStop(0,'#8f7147');fl.addColorStop(1,'#b8935d');poly(c,[[wx,by],[bx,by],[Q,fb],[L,fb]],fl);
+  c.save();c.beginPath();c.moveTo(wx,by);c.lineTo(bx,by);c.lineTo(Q,fb);c.lineTo(L,fb);c.clip();                                 // plywood floor
+  c.strokeStyle='rgba(60,40,16,.45)';c.lineWidth=1.5;for(let i=1;i<3;i++){c.beginPath();c.moveTo(wx+ww*i/3,by);c.lineTo(L+aw*i/3,fb);c.stroke()}
+  c.strokeStyle='rgba(80,54,22,.16)';for(let i=0;i<26;i++){const y=by+(fb-by)*(i/26)**1.4;c.beginPath();c.moveTo(L,y+rnd()*2);c.bezierCurveTo(L+aw*.3,y+rnd()*5,L+aw*.6,y-rnd()*5,Q,y+rnd()*2);c.stroke()}
+  g=c.createLinearGradient(0,by,0,by+22);g.addColorStop(0,'rgba(30,18,6,.5)');g.addColorStop(1,'rgba(30,18,6,0)');c.fillStyle=g;c.fillRect(L,by,aw,22);c.restore();
+  c.save();c.beginPath();c.rect(wx,wy,ww,wh);c.clip();                                                                          // framing
+  c.fillStyle='#7f776a';c.fillRect(wx,wy,ww,wh);const sw=Math.max(8,.17*pf);
+  for(let i=0;i<STUDS.length-1;i++){const a=wx+STUDS[i]*pf+sw/2,b=wx+STUDS[i+1]*pf-sw/2;g=c.createLinearGradient(a,0,b,0);g.addColorStop(0,'rgba(20,14,6,.6)');g.addColorStop(.3,'rgba(20,14,6,.12)');g.addColorStop(.85,'rgba(20,14,6,.05)');g.addColorStop(1,'rgba(20,14,6,.35)');c.fillStyle=g;c.fillRect(a,wy,b-a,wh)}
+  for(const x of STUDS)grain(c,wx+x*pf-sw/2,wy,sw,wh,true,rnd);
+  grain(c,wx,wy,ww,sw,false,rnd);grain(c,wx,wy+sw,ww,sw,false,rnd);grain(c,wx,wy+wh-sw,ww,sw,false,rnd);
+  c.restore();
+  shadeOver=cv(Math.ceil(ww/4),Math.ceil(wh/4));const o=shadeOver.getContext('2d');g=o.createRadialGradient(ww*.08,wh*.06,0,ww*.08,wh*.06,ww*.29);g.addColorStop(0,'#ffffff');g.addColorStop(.55,'#fbf7ee');g.addColorStop(1,'#dedad1');o.fillStyle=g;o.fillRect(0,0,ww,wh);
+  lampOver=cv(shadeOver.width,shadeOver.height);const q=lampOver.getContext('2d');g=q.createRadialGradient(ww/4*1.04,wh/4*.78,0,ww/4*1.04,wh/4*.78,ww/4*1.2);g.addColorStop(0,'#fff8e2');g.addColorStop(.45,'#f1e3c3');g.addColorStop(1,'#8f8573');q.fillStyle=g;q.fillRect(0,0,ww,wh);       // the work light, from low down on the right
+}
+function drawSheet(s,cx,cy,lift){                                // face on when it's up, nearly flat while it's still on the pile
+  const pf=R.pf,w=s.w*pf*lerp(1,1.03,Math.sin(lift*Math.PI)),hh=s.h*pf*lerp(.1,1,ease(lift)),x=R.wx+cx*pf-w/2,y=R.wy+cy*pf-hh/2;
+  ctx.save();ctx.shadowColor='rgba(20,12,4,.5)';ctx.shadowBlur=26;ctx.shadowOffsetY=16;ctx.fillStyle='#c8c3b7';ctx.fillRect(x,y,w,hh);ctx.restore();
+  ctx.drawImage(paper,s.x*PF,s.y*PF,s.w*PF,s.h*PF,x,y,w,hh);const g=ctx.createLinearGradient(0,y,0,y+hh);g.addColorStop(0,'rgba(60,50,36,.28)');g.addColorStop(.06,'rgba(60,50,36,0)');g.addColorStop(.94,'rgba(60,50,36,0)');g.addColorStop(1,'rgba(60,50,36,.3)');ctx.fillStyle=g;ctx.fillRect(x,y,w,hh);
+  ctx.strokeStyle='#6d6556';ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,hh);
+}
+function drawPile(glow){
+  const left=W.sheets.filter(s=>!s.up&&!(H&&H.s===s));if(!left.length)return;
+  const pf=R.pf,p=pileSpot(),n=left.length*2+1,w=Math.max(left[0].w,8)*pf,x=R.wx+p.x*pf-w/2,room_=R.fb-(R.wy+FH*pf),top=Math.min(room_*.34,.62*pf),eh=Math.min(7,room_*.075),y1=R.fb-10,y0=y1-n*eh-top;
+  ctx.save();if(glow){ctx.shadowColor='#ffc62e';ctx.shadowBlur=18+16*pulse()}else{ctx.shadowColor='rgba(20,12,4,.55)';ctx.shadowBlur=16;ctx.shadowOffsetY=6}
+  poly(ctx,[[x+22,y0],[x+w-22,y0],[x+w,y0+top],[x+w,y1],[x,y1],[x,y0+top]],'#c9c4b8');ctx.restore();
+  for(let i=0;i<n;i++){const y=y0+top+i*eh;ctx.fillStyle='#ece8de';ctx.fillRect(x,y,w,eh);ctx.fillStyle='#8b7f69';ctx.fillRect(x,y+eh-1.6,w,1.6)}
+  const g=ctx.createLinearGradient(0,y0,0,y0+top);g.addColorStop(0,'#aaa498');g.addColorStop(1,'#d3cec2');poly(ctx,[[x+22,y0],[x+w-22,y0],[x+w,y0+top],[x,y0+top]],g);
+}
+const pulse=()=>.5-.5*Math.cos(now/750*Math.PI);
+function draw(){
+  const {dpr,pf,wx,wy}=R,hint=+opts.hint*1000,idle=now-S.act,show=helping()&&idle>wait()&&(!own()||lacks())&&!P&&!H&&!auto.length&&!drive.length&&S.started&&!panelOpen&&!S.demo&&!S.pick,id=st().id,want=id==='hang'&&!S.full?null:needNow();
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(room,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingQuality='high';
+  if(lamp){ctx.fillStyle='rgba(16,11,4,.45)';ctx.fillRect(0,0,R.w,R.h);const l=R.lamp;if(l){const g=ctx.createRadialGradient(l.x,l.y,4,l.x,l.y,2.6*pf);g.addColorStop(0,'rgba(255,238,190,.85)');g.addColorStop(.3,'rgba(255,226,160,.35)');g.addColorStop(1,'rgba(255,226,160,0)');ctx.fillStyle=g;ctx.fillRect(R.ax,R.band,R.aw,R.fb-R.band)}}
+  ctx.drawImage(wall,0,0,FW*PF,MH,wx,wy,FW*pf,FH*pf);
+  ctx.globalCompositeOperation='multiply';ctx.drawImage(lamp?lampOver:shadeOver,wx,wy,FW*pf,FH*pf);ctx.globalCompositeOperation='source-over';
+  if(id==='hang'&&!S.full){
+    const s=H?H.s:nextSheet();if(G()&&show){ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(0,0,R.w,R.h)}
+    if(s&&(H||show)){const x=wx+s.x*pf,y=wy+s.y*pf;ctx.fillStyle=`rgba(255,198,46,${.12+.16*pulse()})`;ctx.fillRect(x,y,s.w*pf,s.h*pf);ctx.strokeStyle='#ffc62e';ctx.lineWidth=5;ctx.setLineDash([18,12]);ctx.strokeRect(x+3,y+3,s.w*pf-6,s.h*pf-6);ctx.setLineDash([])}
+    drawPile(show);if(H)drawSheet(H.s,H.x,H.y,H.lift);
+  }
+  if(id==='screw'&&!S.full||doing()==='screw'){const q=headPx();ctx.lineWidth=Math.max(1.8,q*.36);for(const m of openMarks()){const x=wx+m.x*pf,y=wy+m.y*pf;
+      if(P&&P.grab&&P.over===m){ctx.fillStyle='rgba(255,190,20,.85)';ctx.beginPath();ctx.arc(x,y,q*2.1,0,7);ctx.fill()}           // the one it'll go in
+      if(show&&!want&&id==='screw'){ctx.fillStyle=`rgba(255,190,20,${.35+.5*pulse()})`;ctx.beginPath();ctx.arc(x,y,q*1.9,0,7);ctx.fill()}
+      ctx.fillStyle='rgba(255,255,255,.8)';ctx.strokeStyle='#1f62c4';ctx.beginPath();ctx.arc(x,y,q*.95,0,7);ctx.fill();ctx.stroke()}}
+  pops=pops.filter(p=>now-p.t<340);for(const p of pops){const u=(now-p.t)/340;ctx.strokeStyle=`rgba(255,255,255,${1-u})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(wx+p.x*pf,wy+p.y*pf,headPx()*(1.3+u*2.2),0,7);ctx.stroke();need=true}
+  if(show&&!want&&!S.full){
+    if(id==='spots'){ctx.fillStyle=`rgba(255,190,20,${.3+.45*pulse()})`;for(const c of spotsLeft(key())){ctx.beginPath();ctx.arc(wx+c.x*pf,wy+c.y*pf,.17*pf,0,7);ctx.fill()}}
+    else if(AREA.has(id)){}                                  // the wall's own color says what's left
+    else if(id==='scrape'){ctx.fillStyle=`rgba(255,190,20,${.12+.22*pulse()})`;const q=.25;for(const c of strays(24))ctx.fillRect(wx+(c.x-q/2)*pf,wy+(c.y-q/2)*pf,q*pf+.5,q*pf+.5)}
+    else if(id!=='hang'&&id!=='screw'&&id!=='done'){ctx.strokeStyle=`rgba(255,190,20,${.3+.4*pulse()})`;ctx.lineWidth=.42*pf;ctx.lineCap='round';for(const [s,a,b] of gaps()){ctx.beginPath();const i=Math.min(.2,(b-a)/2);s.h?(ctx.moveTo(wx+(a+i)*pf,wy+s.at*pf),ctx.lineTo(wx+(b-i)*pf,wy+s.at*pf)):(ctx.moveTo(wx+s.at*pf,wy+(a+i)*pf),ctx.lineTo(wx+s.at*pf,wy+(b-i)*pf));ctx.stroke()}ctx.lineCap='butt';
+      if(G())for(const [s,a,b] of gaps()){const n=Math.max(1,Math.round((b-a)/1.6)),q=.13*pf;ctx.strokeStyle='#1d2124';ctx.lineWidth=Math.max(3,.06*pf);ctx.lineJoin=ctx.lineCap='round';for(let i=0;i<n;i++){const x=wx+(a+(b-a)*(i+.5)/n)*pf,y=wy+s.at*pf;ctx.beginPath();ctx.moveTo(x-q*.6,y-q);ctx.lineTo(x+q*.6,y);ctx.lineTo(x-q*.6,y+q);ctx.stroke()}ctx.lineCap='butt';ctx.lineJoin='miter'}}
+  }
+  drawDust();
+  drawTool(id);
+  if(G()&&show&&want){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,R.w,R.h)}
+  for(const e of document.querySelectorAll('#bar .tool')){const t=e.dataset.t;e.classList.toggle('glow',!!show&&(t==='next'||!!want&&(G()?want[0]===t:want.includes(t))))}
+  drawHand(show&&(G()||idle>hint*2),id,want);
+}
+// The tool in their hand is always on the screen: at the wall while it's working, and resting on the floor in front of it
+// the rest of the time, so it's plain what they're holding and the wall isn't covered.
+function drawFastener(){                                          // how it goes in: a nail a bit at each blow, a screw steadily
+  const {pf,wx,wy}=R,o=gunAt.out*pf,q=headPx(),s=turn<0?-1:1,x=wx+gunAt.x*pf,y=wy+gunAt.y*pf,a=gunAt.nail?0:.62;
+  for(const under of [1,0]){ctx.save();ctx.translate(x+under*3,y+under*4);ctx.scale(s,1);ctx.rotate(a);ctx.globalAlpha=under?.25:1;const c=under?'#140c04':gunAt.nail?'#7b848a':'#34383b';
+    ctx.strokeStyle=c;ctx.lineWidth=q*.52;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(o,0);ctx.stroke();
+    if(!under&&!gunAt.nail){ctx.strokeStyle='#a9b0b4';ctx.lineWidth=1.2;const m=(gunAt.k*40)%4;for(let i=m;i<o-2;i+=4){ctx.beginPath();ctx.moveTo(i,-q*.36);ctx.lineTo(i+2,q*.36);ctx.stroke()}}
+    ctx.fillStyle=under?c:'#23282b';ctx.beginPath();ctx.ellipse(o,0,lerp(q,q*.34,clamp(gunAt.out/.2,0,1)),q,0,0,7);ctx.fill();ctx.restore()}
+}
+function drawTool(id){
+  const {pf,wx,wy}=R,t=S.tool;if(t==='measure')drawMeasure();if(!t||(id==='hang'||id==='done')&&rest===1)return;          // the stack of sheets is there, or the button for the next wall
+  const e=ease(rest),fy=wy+FH*pf,fh=R.fb-fy,blade=isBlade(t);let w,h,ax,ay,a,ra,x=null,y=null;
+  if(t==='gun'){const k=pf*2.1/260*size;w=260*k;h=226*k;ax=0;ay=64*k;a=.62;ra=0;if(gunAt){const o=(gunAt.out||0)*pf;x=wx+gunAt.x*pf+(drive.length?Math.sin(now*.09)*1.4:.07*pf*turn)+o*.814*turn;y=wy+gunAt.y*pf+(drive.length?0:.07*pf)+o*.581}}
+  else if(t==='hammer'){const k=pf*1.9/200*size;w=h=200*k;ax=100*k;ay=195*k;ra=.5;a=0;if(gunAt){const u=(gunAt.k*gunAt.blows)%1.0001;a=drive.length?u<.36?lerp(gunAt.k<.36/gunAt.blows?.21:0,.78,ease(u/.36)):u<.78?.78*(1-((u-.36)/.42)**2):0:.21;x=wx+gunAt.x*pf+(64*k+(gunAt.out||0)*pf)*turn;y=wy+gunAt.y*pf+155*k}}
+  else if(blade){h=BLADES[t]*pf;w=h*(t==='knife6'?2:t==='trowel'||t==='curved'?.42:1);ax=0;ay=h/2;a=0;ra=t==='trowel'||t==='curved'?Math.PI/2:-.12;if(T){x=wx+T.x*pf;y=wy+T.y*pf;a=T.a}}
+  else if(t==='roller'){const k=1.5*pf/172;w=200*k;h=260*k;ax=92*k;ay=36*k;a=0;ra=-Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;const to=Math.abs(Math.cos(T.ta))>.8?-Math.PI/2:0;T.ro=T.ro==null?to:T.ro+(to-T.ro)*.3;if(Math.abs(to-T.ro)>.01)need=true;a=T.ro}}
+  else if(t==='sprayer'){const k=1.75*pf/230;w=230*k;h=242*k;ax=4*k;ay=124*k;a=ra=0;if(T){x=wx+T.x*pf+.42*pf*turn;y=wy+T.y*pf+.12*pf}}
+  else if(t==='sander'){h=1.28*pf;w=h*.48;ax=w/2;ay=h/2;a=0;ra=Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;a=T.a}}
+  else{a=ra=0;if(t==='measure'){w=1.5*pf;h=w*.773;ax=w/2;ay=h/2}else{const k=.0072*pf;w=180*k;h=124*k;ax=90*k;ay=62*k;if(T){const s=W.seams.reduce((b,c)=>offSeam(c,T.x,T.y)<offSeam(b,T.x,T.y)?c:b);x=clamp(wx+T.x*pf,R.ax+w*.45,R.ax+R.aw-w*.45);y=wy+T.y*pf;a=s.h?0:-Math.PI/2}}}         // square to the seam, whichever way they're going
+  const co=Math.abs(Math.cos(ra)),si=Math.abs(Math.sin(ra)),big=clamp(Math.min(fh*.86/(w*si+h*co),R.aw*.42/(w*co+h*si)),.7,1.9),n=x==null?1:e,z=lerp(1,big,n),r=x==null?ra:lerp(a,ra,n);
+  const whole=HOLD[t]||t==='roller'||t==='sprayer',f=Math.abs(turn)<.05?.05:turn,f1=whole?1:f,f2=whole?f:1;
+  const ox=(w/2-ax)*big*f1,oy=(h/2-ay)*big,rx=R.ax+R.aw*.5-f2*(ox*Math.cos(ra)-oy*Math.sin(ra)),ry=fy+fh*.52-(ox*Math.sin(ra)+oy*Math.cos(ra));
+  const X=x==null?rx:lerp(x,rx,n),Y=y==null?ry:lerp(y,ry,n),up=Math.max(n,HOLD[t]||P&&P.grab?.7:0);      // how far off the wall it is
+  if(gunAt&&gunAt.out>0&&n<.5)drawFastener();
+  const put=(c,sx,sy,k,pad,al)=>{ctx.save();ctx.globalAlpha=al;ctx.translate(X+sx,Y+sy);if(whole)ctx.scale(f,1);ctx.rotate(r);if(!whole)ctx.scale(f,1);ctx.scale(z,z);typeof c==='function'?c():ctx.drawImage(c,-ax-pad,-ay-pad,w*k+2*pad,h+2*pad);ctx.restore()};
+  const show=(id,k,al)=>{const o=pic(id,w*k/size,h/size,Math.max(big,grow()));if(o){put(o.b,2+4*up,3+6*up,k,PAD*size,al*(.55-.13*up));put(o.a,0,0,k,PAD*size,al)}};
+  if(t==='tape'&&up>0)show('tail',244/180,Math.min(1,up*1.4));
+  show(t==='roller'&&loaded()?'roller'+S.hue:t,1,1);const u=w/(t==='roller'?200:180);
+  if(t==='tape'&&T)put(()=>{const q=T.run/.576;ctx.translate(0,-18*u);ctx.scale(1,.425);ctx.strokeStyle='#7a5529';ctx.lineWidth=5*u;for(const e of [0,2.1,4.2]){ctx.beginPath();ctx.moveTo(Math.cos(q+e)*29*u,Math.sin(q+e)*29*u);ctx.lineTo(Math.cos(q+e)*35*u,Math.sin(q+e)*35*u);ctx.stroke()}},0,0,1,0,1);
+  if(blade&&T&&T.mud&&n<1)put(()=>{ctx.globalAlpha=1-n;ctx.translate(0,-ay);ctx.beginPath();ctx.moveTo(0,h*.03);for(let i=0;i<=12;i++)ctx.lineTo(h*(t==='knife6'?.1:.075)*(.62+.38*Math.sin(i*2.3+1)*Math.sin(i*.9)+.25*Math.sin(i/12*Math.PI)),h*(.05+.9*i/12));ctx.lineTo(0,h*.97);ctx.closePath();ctx.lineJoin='round';ctx.fillStyle='#e9dcbc';ctx.strokeStyle='#c3b083';ctx.lineWidth=Math.max(1,.012*pf);ctx.fill();ctx.stroke()},0,0,1,0,1);     // the mud they're spreading or scraping off
+  if(t==='roller')put(()=>{const o=((T?T.run*pf/u:0)%60+60)%60;ctx.translate(-ax,-ay);ctx.strokeStyle=loaded()?'rgba(0,0,0,.2)':'#cbc5b5';ctx.lineWidth=2*u;ctx.lineCap='round';for(const [i,j] of nap){const q=(j+o)%60;if(q<3||q>54)continue;ctx.beginPath();ctx.moveTo(i*u,(7+q)*u);ctx.lineTo((i+4)*u,(9.5+q)*u);ctx.stroke()}},0,0,1,0,1);
+}
+function drawMeasure(){
+  if(!M)return;const {pf,wx,wy}=R,x0=wx+M.x0*pf,y0=wy+M.y0*pf,x1=wx+M.x1*pf,y1=wy+M.y1*pf,L=Math.hypot(x1-x0,y1-y0),ft=L/pf,b=Math.max(10,.16*pf);if(L<4)return;
+  ctx.save();ctx.translate(x0,y0);ctx.rotate(Math.atan2(y1-y0,x1-x0));ctx.shadowColor='rgba(20,12,4,.4)';ctx.shadowBlur=8;ctx.shadowOffsetY=5;ctx.fillStyle='#ffd83a';ctx.fillRect(0,-b/2,L,b);ctx.shadowColor='transparent';ctx.fillStyle='#22262a';
+  for(let i=0;i<=ft*4;i++)ctx.fillRect(i/4*pf-.8,-b/2,i%4?1.6:3,i%4?b*.45:b);ctx.fillStyle='#8d959b';ctx.fillRect(-4,-b*.75,5,b*1.5);ctx.restore();
+  let inch=Math.round(ft*12);const f=Math.floor(inch/12);inch%=12;const t=(f?f+' ft':'')+(f&&inch?' ':'')+(inch||!f?inch+' in':''),z=clamp(.5*pf,24,50);
+  ctx.font=`700 ${z}px "Segoe UI",system-ui,sans-serif`;const w=ctx.measureText(t).width+z,cx=clamp((x0+x1)/2,wx+w/2,wx+FW*pf-w/2),cy=Math.max(wy+z,(y0+y1)/2-b-z*1.1);
+  ctx.fillStyle='#23282b';ctx.beginPath();ctx.roundRect(cx-w/2,cy-z*.8,w,z*1.6,z*.4);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,cx,cy+z*.04);
+}
+const near=(list,p)=>p&&list.length?list.reduce((a,b)=>Math.hypot(b.x-p.x,b.y-p.y)<Math.hypot(a.x-p.x,a.y-p.y)?b:a):list[0];
+function nextMark(){                                            // carries on the way they're going: along a row, or down a stud
+  const m=openMarks(),n=W.screws.length,b=W.screws[n-1],a=W.screws[n-2];if(!m.length||!b)return m[0];
+  const on=a&&Math.hypot(b.x-a.x,b.y-a.y)<2.6?{x:2*b.x-a.x,y:2*b.y-a.y}:b,c=q=>Math.hypot(q.x-b.x,q.y-b.y)+.6*Math.hypot(q.x-on.x,q.y-on.y);
+  return m.reduce((p,q)=>c(q)<c(p)-.01?q:p)}
+const nextGap=()=>{const g=gaps(),d=([s,a,b])=>{const u=s.h?T.x:T.y;return Math.max(a-u,u-b,0)+Math.abs((s.h?T.y:T.x)-s.at)};return g.length&&T?g.reduce((p,q)=>d(q)<d(p)?q:p):g[0]};
+let handAt=null;                                                // where the hand is pointing, when it's showing
+const wait=()=>!helping()?0:!G()?+opts.hint*1000:S.lead&&!needNow()&&!S.full&&(st().id==='screw'||st().id==='spots')?2500:450;   // they're picking their own spots: stay out of their way until they stop
+function drawHand(showIt,id,want){
+  const h=$('hand'),tip=$('tip');handAt=null;if(!showIt){h.style.opacity=tip.style.opacity=0;return}
+  const {pf,wx,wy}=R,u=(now%2800)/2800,F=(x,y)=>[wx+x*pf,wy+y*pf];let x,y,way=null,from=0,press=1,o=clamp(Math.min(u*8,(1-u)*6),0,1),over=false;
+  const slide=(a,b)=>{const t=ease(clamp((u-.15)/.65,0,1));x=lerp(a[0],b[0],t);y=lerp(a[1],b[1],t)},tap=p=>{[x,y]=p;press=1-.14*Math.max(0,Math.sin(u*Math.PI*4))};
+  const el=want?document.querySelector(`#bar [data-t="${want[0]}"]`):id==='done'?document.querySelector('#bar .next'):null;
+  if(el){const r=el.getBoundingClientRect();from=G()&&id!=='done'&&!R.tall?opts.side==='left'?-1:1:0;tap(from?[r.left+r.width*(.5-from*.3),r.top+r.height*.5]:[r.left+r.width*.5,id==='done'?r.top+10:r.top+r.height*.5])}      // beside the tools or above them, so it doesn't cover any
+  else if(S.full){h.style.opacity=tip.style.opacity=0;return}
+  else if(id==='hang'){const s=nextSheet();if(!s)return;const p=pileSpot();if(G()&&!mine())tap(F(p.x,p.y-.1));else{if(G())way=F(s.x+s.w/2,s.y+s.h/2);slide(F(p.x,p.y),F(s.x+s.w/2,s.y+s.h/2))}}
+  else if(id==='screw'){const q=nextMark();if(!q)return;tap(F(q.x,q.y))}
+  else if(id==='spots'){const l0=spotsLeft(key());if(!l0.length)return;const c=near(l0,T);if(G())tap(F(c.x,c.y));else{const l=l0.filter(q=>Math.abs(q.x-c.x)<.1).map(q=>q.y);slide(F(c.x,Math.min(...l)),F(c.x,Math.max(...l)+.2))}}
+  else if(AREA.has(id)||id==='scrape'){const g=id==='sand'?sandRun(T):id==='scrape'?strayRun(T):primeRun(T);if(!g)return;way=F((g.x0+g.x1)/2,(g.y0+g.y1)/2);over=g.x0===g.x1;slide(F(g.x0,g.y0),F(g.x1,g.y1))}
+  else{const g=nextGap();if(!g)return;const [s,a,b0]=g,b=Math.min(b0,a+6);way=F((a+b)/2,s.at);slide(s.h?F(a,s.at):F(s.at,a),s.h?F(b,s.at):F(s.at,b))}
+  const flip=G()&&!way&&!from&&y+128>R.fb;                       // no room under it: point down from above
+  h.style.opacity=o;h.style.transform=`translate(${x-38}px,${y-6}px) scale(${press*(G()?1.2:1)}) rotate(${from?from*90:flip?180:0}deg)`;h.style.transformOrigin='38px 6px';
+  handAt={x,y};if(!G()){tip.style.opacity=0;return}
+  h.style.opacity=way?o:1;tip.textContent=way?'Slide this way':'Touch here';const tw=tip.offsetWidth,th=tip.offsetHeight,[ax,ay]=way||[x,y],below=!way&&!flip;
+  tip.style.opacity=1;tip.style.transform=`translate(${from?from>0?ax-tw-140:ax+140:clamp(ax-tw/2,10,R.w-tw-10)}px,${from?ay-th/2:over?Math.max(R.band+6,R.wy-th-12):below?ay+128:ay-th-(way?.42*pf:flip?134:26)}px)`;
+}
+
+// ==== the clock ====
+let prev=0,panelOpen=false;
+function frame(t){
+  const gap=t-prev,dt=clamp(gap,1,50);prev=t;now=t;
+  if(P&&P.moved&&gap<400){slow=clamp(slow+(gap>42?1:-1),0,30);if(slow===30&&detail>.45){slow=0;detail*=.72;layout()}}   // a slow computer gets a softer picture, not a laggy one
+  if(!panelOpen&&S.started){
+    for(const l of later.filter(l=>l.t<=now)){later.splice(later.indexOf(l),1);l.f()}
+    turnTo=sideFor();if(rest===1)turn=turnTo;else if(turn!==turnTo){turn+=(turnTo-turn)*(1-Math.pow(.72,dt/16));if(Math.abs(turn-turnTo)<.02)turn=turnTo;need=true}
+    const z=P&&P.grab?grow():1;if(size!==z){size+=(z-size)*(1-Math.pow(.8,dt/16));if(Math.abs(size-z)<.01)size=z;need=true}
+    speed=0;stepFinger(dt);stepAuto(dt);stepDrive(dt);stepSheet(dt);rub(speed,S.tool);duck();
+    if(sgLook&&now>sgNext&&AREA.has(st().id))lookOver();
+    if(drying&&now>dryNext){dryNext=now+110;dryStep()}
+    if(T&&Math.abs(T.ta-T.a)>.01){T.a+=(T.ta-T.a)*(1-Math.pow(.8,dt/16));need=true}
+    const used=S.tool==='gun'||S.tool==='hammer'?gunAt&&gunAt.t:T&&T.t,to=used&&(auto.length||drive.length||(P&&(P.moved||P.grab)&&!P.m)||now-used<650)?0:1;
+    if(rest!==to){rest=to>rest?Math.min(1,rest+dt/420):Math.max(0,rest-dt/110);need=true}
+    const o=own();if(S.wasOwn&&!o&&!P)sayNeed(false,helping());S.wasOwn=o;
+    if(S.off&&!S.pick&&!P&&!H&&!S.full&&!S.demo&&!auto.length&&!drive.length&&now-S.last>700)settle();
+    const idle=now-S.act,h=wait();
+    if(h&&idle>h){need=true;if(S.said<3&&idle>[18e3,50e3,110e3][S.said]){S.said++;if(!P)speak(S.line)}}
+    if(helping()&&G()&&!S.full&&!S.demo&&!own()&&!needNow()&&st().id!=='done'&&!P&&S.redo<3&&now-S.last>2.5e4){S.redo++;if(spare()&&!mine())demo();else{S.last=now;speak(S.line)}}
+  }
+  if(t>keepAt){keepAt=t+1500;keepWall()}
+  light();if(need){need=false;draw()}
+  requestAnimationFrame(frame);
+}
+
+// ==== buttons, settings, and keeping the browser out of the way ====
+addEventListener('pointerdown',down);addEventListener('click',e=>{if(slipped&&e.target.closest('.room,#xbtn'))e.stopPropagation()},true);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+$('bar').addEventListener('pointerdown',e=>{const b=e.target.closest('.tool');if(b&&S.started&&e.width<=110){e.preventDefault();takeTool(b.dataset.t);need=true}});
+for(const n of ['contextmenu','dragstart','selectstart','gesturestart'])addEventListener(n,e=>e.preventDefault());
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+addEventListener('resize',layout);
+const goFull=()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})};
+function wake(mode){opts.mode=mode;saveOpts();S.started=true;$('intro').remove();soundOn();goFull();stayOn();setWide();layout()}
+function startUp(mode){wake(mode);if(back&&back.i!=null){const d=back;back=null;carryOn(d)}else begin(back?back.next:0)}
+function paintIntro(){const on=back&&back.i!=null,q=$('intro').children;$('intro').classList.toggle('back',!!on);q[0].textContent=on?'Your wall is right where you left it.':'Let’s put up some drywall.';q[1].textContent=on?'Keep going':'Start';q[2].textContent=on?'Start a new wall':'Start a bigger wall on your own'}
+$('intro').onclick=e=>{if(e.target.id==='start3')return openPanel('extras');const small=e.target.id==='start2';
+  if(back&&back.i!=null){if(!small)return startUp(opts.mode);back={next:back.n+1};S.st=0;S.tool=null;S.box=null;S.have=new Set();newWall(back.next);paintIntro();return}
+  startUp(!small?'guide':G()?'all':opts.mode)};                 // touching anywhere starts it, not only the button
+let hold=0;const hb=$('helper');
+hb.addEventListener('pointerdown',()=>{hb.classList.add('holding');hold=setTimeout(()=>{hb.classList.remove('holding');openPanel()},2500)});
+for(const n of ['pointerup','pointerleave','pointercancel'])hb.addEventListener(n,()=>{clearTimeout(hold);hb.classList.remove('holding')});
+// The button turns everything off at once, and back on to whatever was on before. Settings can still turn off just the voice or just the tools.
+const loud=()=>opts.sound==='1'||opts.voice==='1';
+function paintMute(){const on=loud(),b=$('mute');b.classList.toggle('off',!on);b.lastChild.textContent=on?'Sound on':'Sound off';b.setAttribute('aria-label',on?'Sound is on. Touch to turn it off.':'Sound is off. Touch to turn it on.')}
+function helpSet(){const on=helping(),b=$('help');b.classList.toggle('off',!on);b.lastChild.textContent=on?'Help on':'Help off';b.setAttribute('aria-label',on?'Help is on. Touch to turn it off.':'Help is off. Touch to turn it on.');
+  $('colors').classList.toggle('glow',on);need=true;if(!S.started||panelOpen)return;if(!on&&S.demo){S.demo=false;say(lineFor(),false)}if(on){S.act=now-1e4;S.said=0}}
+$('help').onclick=()=>{opts.help=helping()?'0':'1';saveOpts();helpSet()};
+function soundSet(){paintRadio();if(opts.voice!=='1'&&window.speechSynthesis)speechSynthesis.cancel();if(AC){rub(0);opts.sound==='1'?AC.resume():AC.suspend()}paintMute()}
+$('mute').onclick=()=>{if(loud()){opts.had=opts.voice+opts.sound;opts.voice=opts.sound='0'}else{const h=/1/.test(opts.had||'')?opts.had:'11';opts.voice=h[0];opts.sound=h[1]}saveOpts();soundSet();if(loud()&&S.started&&!panelOpen)speak(S.line)};
+let keepAt=0;
+let panelT=0;const panelWait=()=>{clearTimeout(panelT);panelT=setTimeout(()=>{if(panelOpen&&S.started)closePanel()},45e3)};   // opened by accident, it goes away by itself
+function openPanel(which='panel'){for(const p of document.querySelectorAll('.panel'))p.classList.toggle('open',p.id===which);panelOpen=true;panelWait();if(AC)rub(0);if(window.speechSynthesis)speechSynthesis.cancel();$('hand').style.opacity=$('tip').style.opacity=0;paintPanel()}
+function closePanel(){panelOpen=false;for(const p of document.querySelectorAll('.panel'))p.classList.remove('open');act();if(S.started)extrasSet();layout();if(S.started)drawBench()}
+function paintPanel(){for(const g of document.querySelectorAll('.panel .set'))for(const b of g.children)b.classList.toggle('on',b.dataset.v===opts[g.dataset.set])}
+// An extra was turned on or off: put away what's gone, and go to whatever's left to do now.
+function extrasSet(){
+  if(!xt('radio'))radioSet(false);if(!xt('light')&&lamp)lampSet(false);paintRadio();
+  if(mine()&&S.demo){S.demo=false;auto=[];if(H&&H.own)H=null;S.last=now;S.act=now-1e4;sayNeed()}else if(st().id==='hang'&&!S.full&&!H&&!S.demo)sayNeed(false,false);
+  if(S.tool&&!there(S.tool)){flush();S.tool=S.chose=null}if(!xt('paint')){if(S.pick)pickDone();if(S.can==='paint'){flush();S.can='primer'}}
+  if(H||P||st().id==='hang')return;const i=nextUp();if(i!==S.st&&!(S.full&&st().id!=='done')){flush();carryOn()}}
+function lampSet(v){lamp=v;$('lamp').classList.toggle('on',v);$('lamp').lastChild.textContent=v?'Light on':'Light off';touch(0,0,MW,MH);need=true}
+$('lamp').innerHTML=svg(200,136,`<path d="M40 128L84 74M160 128L116 74M56 108H144" stroke="#1b1e20" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M40 128L84 74M160 128L116 74M56 108H144" stroke="#f0b010" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M30 10H170q8 0 8 8V72q0 8-8 8H30q-8 0-8-8V18q0-8 8-8z" fill="url(#y)" stroke="#8a6408" stroke-width="2"/><path d="M36 20H164V70H36z" fill="#5c5a50"/><path d="M42 26H158V64H42z" fill="#8f8b7c"/><path d="M54 45H146" stroke="#c9c4b0" stroke-width="7" stroke-linecap="round"/><g class="lit"><path d="M36 20H164V70H36z" fill="#ffe9a6"/><path d="M42 26H158V64H42z" fill="#fffbe8"/></g><path d="M58 20V70M80 20V70M102 20V70M124 20V70M146 20V70" stroke="#1b1e20" stroke-width="2.5"/><path d="M72 10Q100-8 128 10" fill="none" stroke="#1b1e20" stroke-width="6" stroke-linecap="round"/>`)+'<span>Light off</span>';
+$('lamp').addEventListener('click',()=>{if(!S.started||panelOpen)return;act();sfx.pick();lampSet(!lamp)});
+$('radio').innerHTML=svg(200,136,`<path d="M58 30V12H142V30" fill="none" stroke="#1b1e20" stroke-width="8" stroke-linejoin="round"/><path d="M24 26H176q12 0 12 12V118q0 12-12 12H24q-12 0-12-12V38q0-12 12-12z" fill="url(#k)"/><path d="M32 34H168q8 0 8 8V114q0 8-8 8H32q-8 0-8-8V42q0-8 8-8z" fill="url(#y)"/><circle cx="58" cy="82" r="28" fill="url(#d)"/><circle cx="142" cy="82" r="28" fill="url(#d)"/><g fill="none" stroke="#8b9399" stroke-width="2" stroke-opacity=".7"><circle cx="58" cy="82" r="20"/><circle cx="58" cy="82" r="11"/><circle cx="142" cy="82" r="20"/><circle cx="142" cy="82" r="11"/></g><path d="M82 42H118V62H82z" fill="#20302a"/><path class="lit" d="M82 42H118V62H82z" fill="#9dffb4"/><path d="M87 57V47M94 57V51M101 57V47M108 57V51M114 57V47" stroke="#0d1a13" stroke-width="2"/><circle cx="100" cy="96" r="10" fill="url(#m)" stroke="#5d656a"/><path d="M100 88V95" stroke="#c9302c" stroke-width="3"/><g class="notes" fill="#fff" stroke="#1d2124" stroke-width="1.5"><path d="M164 28V4l18-4V20a6 5 0 1 1-4-4V8l-10 2V30a6 5 0 1 1-4-4z"/><path d="M26 24V2h4q8 4 6 12q-3-4-6-4V24a6 5 0 1 1-4-4z"/></g>`)+'<span>Radio off</span>';
+$('radio').addEventListener('click',()=>{if(!S.started||panelOpen)return;act();const v=!(radio.on&&xt('sound'));if(v&&!xt('sound')){opts.sound='1';saveOpts()}radio.want=v;soundSet();radioSet(v)});
+$('xbtn').addEventListener('click',()=>{if(S.started&&!panelOpen)openPanel('extras')});$('more').onclick=()=>openPanel('extras');$('xback').onclick=closePanel;
+// Straight to it, on a wall with everything before it already done.
+$('extras').addEventListener('click',e=>{
+  const k=e.target.dataset.try;if(!k)return;opts[k]='1';if(k==='radio')opts.sound='1';if(opts.job==='hang')opts.job='all';saveOpts();const first=!S.started;if(first)wake(opts.mode);
+  if(k==='radio'){if(first)if(back&&back.i!=null){const d=back;back=null;carryOn(d)}else begin(back?back.next:0);closePanel();soundSet();radioSet(true);return}
+  back=null;begin(S.wallN);later=[];S.demo=false;auto=[];drive=[];const all='1'.repeat(FW*FH*4);
+  putBack({n:S.wallN,up:W.sheets.map(()=>1),scr:W.marks.map(m=>[m.x,m.y,0,1,1]),sm:W.seams.map(s=>Object.fromEntries(Object.entries(s.k).map(([k,v])=>[k,'1'.repeat(v.length)]))),have:['screws','mud','primer'],box:'screws',by:{bed:'knife6',coat:'knife6',spots:'knife6',spots2:'knife6',wide:'knife12',final:'knife12'},snd:k==='light'?'':all,spr:k==='paint'&&xt('texture')?all:'',prm:k==='paint'?all:''});
+  closePanel();if(st().id!=='done')carryOn();if(k==='light')lampSet(true)});
+for(const p of document.querySelectorAll('.panel')){p.addEventListener('pointerdown',panelWait);p.addEventListener('click',e=>{const b=e.target.closest('.set button');if(!b)return;const k=b.parentNode.dataset.set,was=opts[k];opts[k]=b.dataset.v;saveOpts();paintPanel();soundSet();helpSet();if((k==='job'||k==='mode')&&was!==opts[k]){S.shown.clear();setWide();if(S.started){closePanel();begin(S.wallN)}else{newWall(0);layout()}}})}
+$('back').onclick=closePanel;$('full').onclick=()=>{goFull();closePanel()};
+$('fresh').onclick=()=>{closePanel();if(S.started)begin(S.wallN+1)};
+$('skip').onclick=()=>{closePanel();if(!S.started)return;S.demo=false;pickDone();if(st().id==='done')return begin(S.wallN+1);if(S.full)return;
+  S.chose=null;let w,n=6;while((w=wanting(S.st))&&n--)pickUp(w[0]);finished(true)};
+if(opts.hint==='0'){opts.hint='2';opts.help='0'}paintMute();setWide();newWall(0);layout();back=findWall();if(back&&back.i!=null)try{putBack(back)}catch(e){back=null;S.st=0;S.tool=null;newWall(0)}paintIntro();helpSet();$('band').textContent='';drawBench();requestAnimationFrame(frame);
+// Coming back to the page after another app or a dark screen: the sound and the screen lock both have to be asked for again.
+const stayOn=()=>{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})},soundBack=()=>{if(AC&&AC.state!=='running'&&opts.sound==='1')AC.resume().catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(!S.started)return;if(document.hidden){keepWall();rub(0);if(window.speechSynthesis)speechSynthesis.cancel();if(AC)AC.suspend().catch(()=>{})}else{stayOn();soundBack();act()}});
+addEventListener('pagehide',keepWall);addEventListener('pointerdown',soundBack,true);
+</script>
+</body>
+</html>
