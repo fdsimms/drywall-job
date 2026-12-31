@@ -17,11 +17,15 @@ async function play(screen, settings, what) {
     await page.waitForTimeout(200);
     const at = (x, y) => page.evaluate(([x, y]) => [R.wx + x * R.pf, R.wy + y * R.pf], [x, y]);      // feet on the wall to a point on the screen
     const tap = async (x, y) => page.touchscreen.tap(...await at(x, y));
+    const cdp = await page.context().newCDPSession(page), spot = { x: 0, y: 0, on: false }, touch = (type, points) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: points ? [{ x: spot.x, y: spot.y, id: 1 }] : [] });
+    const finger = {                                                 // the same calls as page.mouse. A mouse works the game in its own way (mouse.test.js)
+      move: async (x, y) => { spot.x = x; spot.y = y; if (spot.on) await touch('touchMove', 1); }, down: async () => { spot.on = true; await touch('touchStart', 1); }, up: async () => { spot.on = false; await touch('touchEnd'); },
+    };
     const slide = async (from, to, steps = 10) => {
       const a = await at(...from), b = await at(...to);
-      await page.mouse.move(...a); await page.mouse.down();
-      for (let i = 1; i <= steps; i++) { await page.mouse.move(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps); await page.waitForTimeout(14); }
-      await page.waitForTimeout(100); await page.mouse.up();
+      await finger.move(...a); await finger.down();
+      for (let i = 1; i <= steps; i++) { await finger.move(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps); await page.waitForTimeout(14); }
+      await page.waitForTimeout(100); await finger.up();
     };
     const pick = async id => {                                      // opening its toolbox first, if it's in one
       const box = await page.evaluate(id => via([id])[0], id);
@@ -29,7 +33,7 @@ async function play(screen, settings, what) {
       return page.tap(`#bar [data-t="${id}"]`);
     };
     const wait = ms => page.waitForTimeout(ms);
-    const result = await what({ page, at, tap, slide, pick, wait, ready: step => ready(page, step) });
+    const result = await what({ page, at, tap, slide, finger, pick, wait, ready: step => ready(page, step) });
     if (errors.length) throw new Error(errors.join('\n'));
     return result;
   } finally { await browser.close(); }

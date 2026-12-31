@@ -20,6 +20,8 @@ npm start      # then http://localhost:5173
 **Start** shows each step first ("Watch first"), then a hand points at the one thing to touch next. **Start a bigger wall on your own** has more sheets and every tool and
 supply to pick from. Any tool works at any time in both.
 
+With a mouse, the tool stays at the pointer. Click to put in a screw or a nail, and hold the button down to spread, sand or paint.
+
 The tools are in two toolboxes, one for drywall and one for painting. Touch one to open it. The vacuum stands by itself.
 
 What's done is kept in the browser for 12 hours, so a wall can be left and gone back to.
@@ -47,11 +49,13 @@ script has every setting and how it starts.
 
 ```bash
 npm install && npx playwright install chromium   # once, for the tests
-npm test       # plays the game in a browser: every tool at every step, whole walls, every edge of the wall. About 10 minutes
+npm test       # plays the game in a browser: every tool at every step, whole walls, every edge of the wall. About 12 minutes
 ```
 
 - **The game never finishes a step for anyone.** Every screw and every stretch that's lit is left for the person to do.
 - **The screw gun and the hammer only work where they're put**: on a circle that's touched, or where they stop. Sliding past circles used to drive all of them (`test/gun.test.js`).
+- **A stroke of mud is one shape.** Each spot keeps how near the middle of the blade came to it, so a curve has no corners in it (`under1()`, `test/mud.test.js`).
+- **The tests drag with a real touch**, because a mouse works the game in its own way (`hover()`, `test/mouse.test.js`).
 - **The roller leaves a strip bare along each edge while the brush is on** (`EDGE`), and only the brush does it. Every bit of the wall has to be reached by one or the other
   (`test/cleanup.test.js`).
 - **A tool that's asked for can be in a toolbox that's shut.** `via()` says which one to open first (`test/toolboxes.test.js`).
