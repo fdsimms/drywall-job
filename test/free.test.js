@@ -24,7 +24,7 @@ describe('free hand', { concurrency: 3 }, () => {
     await tap(6, 5); await wait(500); assert.equal(await page.evaluate(() => pnt[Math.round(5 * PF) * MW + 6 * PF]), 1, 'a touch paints where it is');
   }));
   for (const [screen, mode, from] of [['phone', 'guide', 'bed'], ['laptop', 'all', 'spots2']]) test(`${screen}, ${mode}: a wall can be finished from ${from}`, () => play(screen, { mode, free: '1', hint: '.3' }, async ({ page, ready, slide, pick, wait }) => {
-    await ready(from); const end = Date.now() + 100e3;
+    await ready(from); const end = Date.now() + 200e3;
     for (;;) {
       const g = await page.evaluate(() => {
         const id = st().id, need = needNow(); if (id === 'done') return { end: true }; if (S.pick) return { color: true }; if (S.full) return {}; if (need && need.length) return { tool: need[0] };

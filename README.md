@@ -65,6 +65,7 @@ npm test       # plays the game in a browser: every tool at every step, whole wa
 - **The screw gun and the hammer only work where they're put**: on a circle that's touched, or where they stop. Sliding past circles used to drive all of them (`test/gun.test.js`).
 - **Once a piece of trim is up, the wall behind it counts as gone** (`place()`), so nothing left to sand or paint is ever hidden (`test/trim.test.js`).
 - **The older tests play on a wall with no door, window or baseboard** (`test/game.js`). A test that needs them turns them on.
+- **Two passes of the roller or the brush that all but meet are joined** (`THIN`, `test/edges.test.js`). Their edges are rough, so they left a dotted line that was too thin to count as unpainted.
 - **A stroke of mud is one shape.** Each spot keeps how near the middle of the blade came to it, so a curve has no corners in it (`under1()`, `test/mud.test.js`).
 - **The tests drag with a real touch**, because a mouse works the game in its own way (`hover()`, `test/mouse.test.js`).
 - **The roller leaves a strip bare along each edge while the brush is on** (`EDGE`), and only the brush does it. Every bit of the wall has to be reached by one or the other

@@ -22,7 +22,7 @@ for (const [screen, mode] of [['phone', 'guide'], ['laptop', 'all']]) for (let p
       if (await page.evaluate(() => S.pick)) { assert.ok(t === 'paint' || t === 'roller' || t === 'brush', `${t} opened the colors during ${step}`); await page.tap('#colors button:nth-child(5)'); await wait(80); }
       if (t === 'vac') await page.evaluate(() => { for (let x = 1; x < 7; x += .3) fall(x, .3); if (st().id === 'done') enter(nextUp(), true); });
       const held = t !== 'paint' ? t : step === 'paint' || step === 'done' ? 'roller' : 'brush', floor = t === 'vac' && await page.evaluate(() => FH + (R.fb - floorTop()) * .3 / R.pf), a = await look(page); assert.equal(a.tool, held, `picked up ${t} during ${step}`);
-      if (t === 'gun' || t === 'hammer') { await tap(3.1, 4.85); await wait(750); } else if (floor) { await slide([2, floor], [6, floor], 8); await wait(200); } else { await slide(...(t === 'tape' || t.startsWith('knife') || t === 'trowel' || t === 'curved' ? [[1, 4.05], [5, 3.95]] : [[2, 3.8], [5, 4.3]]), 8); await wait(200); }
+      if (t === 'gun' || t === 'hammer') { await tap(3.1, 4.85); await wait(300); for (let i = 0; i < 60 && await page.evaluate(() => drive.length > 0); i++) await wait(50); await wait(50); } else if (floor) { await slide([2, floor], [6, floor], 8); await wait(200); } else { await slide(...(t === 'tape' || t.startsWith('knife') || t === 'trowel' || t === 'curved' ? [[1, 4.05], [5, 3.95]] : [[2, 3.8], [5, 4.3]]), 8); await wait(200); }
       const b = await look(page); assert.ok(did(t, a, b, step), `${t} did nothing during ${step}`); assert.equal(b.tool, held, `${t} was taken away during ${step}`);
     }
   }));
