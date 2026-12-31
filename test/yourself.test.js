@@ -13,7 +13,7 @@ for (const screen of ['phone', 'laptop']) {
     await start(); await tap(...await page.evaluate(() => [W.marks[4].x, W.marks[4].y])); await wait(600); assert.equal(await screws(), 1, 'touched a circle');
   }));
   test(`${screen}: one touch only changes what's under the tool`, () => play(screen, ON, async ({ page, ready, tap, pick, wait }) => {
-    for (const [step, tool, x, y] of [['bed', 'knife6', 3, 1.5], ['tape', 'tape', 3, 1], ['coat', 'knife6', 5, 4], ['spots', 'knife6', 3, 1.5], ['wide', 'knife12', 3, 4], ['sand', 'sander', 3, 4], ['texture', 'sprayer', 3, 2], ['prime', 'roller', 3, 2], ['paint', 'roller', 3, 2]]) {
+    for (const [step, tool, x, y] of [['bed', 'knife6', 3, 1.5], ['tape', 'tape', 3, 1], ['coat', 'knife6', 5, 4], ['spots', 'knife6', 3, 1.5], ['wide', 'knife12', 3, 4], ['sand', 'sander', 3, 4], ['texture', 'sprayer', 3, 2], ['prime', 'roller', 3, 2], ['edges', 'brush', 3, .3], ['paint', 'roller', 3, 2]]) {
       await ready(step); await page.evaluate(() => { S.hue = 3; }); await pick(tool); await wait(80);
       await page.evaluate(() => { newStroke(); window.before = [mud, snd, prm, pnt, spr].map(a => a.slice()); window.tapeBefore = W.seams.map(s => s.k.tape.join()).join(); });
       await tap(x, y); await wait(1200);
@@ -32,7 +32,7 @@ for (const [screen, mode, from] of [['phone', 'guide', 'screw'], ['laptop', 'gui
         const id = st().id, need = needNow(); if (id === 'done') return { end: true }; if (S.pick) return { color: true }; if (S.full) return {}; if (need && need.length) return { tool: need[0] };
         if (id === 'screw') { const m = openMarks()[0]; return m ? { tap: [m.x, m.y] } : {}; }
         if (id === 'spots') { const c = spotsLeft(key())[0]; return c ? { from: [c.x, Math.max(.05, c.y - .6)], to: [c.x, Math.min(7.95, c.y + .6)] } : {}; }
-        if (AREA.has(id) || id === 'scrape') { const r = id === 'sand' ? sandRun(T) : id === 'scrape' ? strayRun(T) : primeRun(T); return r ? { from: [r.x0, r.y0], to: [r.x1, r.y1] } : {}; }
+        if (AREA.has(id) || ['scrape', 'edges', 'vacuum'].includes(id)) { const r = id === 'sand' ? sandRun(T) : id === 'edges' ? edgeRun(T) : id === 'vacuum' ? vacRun() : id === 'scrape' ? strayRun(T) : primeRun(T); return r ? { from: [r.x0, r.y0], to: [r.x1, r.y1] } : {}; }
         const q = nextGap(); if (!q) return {}; const [s, a, b] = q; return s.h ? { from: [a, s.at], to: [b, s.at] } : { from: [s.at, a], to: [s.at, b] };
       });
       if (g.end) break; assert.ok(Date.now() < end, 'stuck during ' + await page.evaluate(() => key()));

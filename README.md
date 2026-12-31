@@ -1,6 +1,6 @@
 # Drywall job
 
-A hands-on drywall game for a touch screen: hang the sheets, screw them off, tape and mud the seams, sand, prime and paint. There's no score, no timer and no way to
+A hands-on drywall game for a touch screen: hang the sheets, screw them off, tape and mud the seams, sand, vacuum up the dust, prime and paint. There's no score, no timer and no way to
 get it wrong. It works on a touch-screen laptop, a tablet or a phone, and with a mouse.
 
 It's one HTML file, with nothing to install and nothing to build.
@@ -20,6 +20,8 @@ npm start      # then http://localhost:5173
 **Start** shows each step first ("Watch first"), then a hand points at the one thing to touch next. **Start a bigger wall on your own** has more sheets and every tool and
 supply to pick from. Any tool works at any time in both.
 
+The tools are in two toolboxes, one for drywall and one for painting. Touch one to open it. The vacuum stands by itself.
+
 What's done is kept in the browser for 12 hours, so a wall can be left and gone back to.
 
 **Extras** has things to try, each with its own switch:
@@ -27,7 +29,10 @@ What's done is kept in the browser for 12 hours, so a wall can be left and gone 
 | | |
 |---|---|
 | Do all the work yourself | The tools only work right where they're put, and there's no "Watch first". Off to start |
-| Painting | Pick a color and roll it on after the primer |
+| Painting | Pick a color and paint the wall after the primer |
+| Brush for the edges | Paint along the ceiling, down the corners and along the bottom with a brush. The roller does the rest. When it's off, the roller does all of it |
+| Dust and vacuum | Sanding leaves dust on the floor, to vacuum up before the primer |
+| Toolboxes | When it's off, every tool is out at once |
 | Work light | Shines across the wall from the side, so the bumps show |
 | Radio | Plays old songs, once it's touched |
 | Spray texture | Goes on after the sanding, and a knife flattens it. Off to start |
@@ -42,11 +47,14 @@ script has every setting and how it starts.
 
 ```bash
 npm install && npx playwright install chromium   # once, for the tests
-npm test       # plays the game in a browser: every tool at every step, whole walls, every edge of the wall. A few minutes
+npm test       # plays the game in a browser: every tool at every step, whole walls, every edge of the wall. About 10 minutes
 ```
 
 - **The game never finishes a step for anyone.** Every screw and every stretch that's lit is left for the person to do.
 - **The screw gun and the hammer only work where they're put**: on a circle that's touched, or where they stop. Sliding past circles used to drive all of them (`test/gun.test.js`).
+- **The roller leaves a strip bare along each edge while the brush is on** (`EDGE`), and only the brush does it. Every bit of the wall has to be reached by one or the other
+  (`test/cleanup.test.js`).
+- **A tool that's asked for can be in a toolbox that's shut.** `via()` says which one to open first (`test/toolboxes.test.js`).
 - **The buttons in the room are close to the wall**, and a phone gives a touch to the nearest button. `down()` gives it back to the wall (`test/edges.test.js`).
 - **Don't draw an SVG on the canvas with a shadow.** iPhones cut the shadow off or draw it twice. `pic()` turns each tool into a picture first.
 - The songs on the radio are in the public domain, and the game plays them itself. There are no sound files.

@@ -23,7 +23,11 @@ async function play(screen, settings, what) {
       for (let i = 1; i <= steps; i++) { await page.mouse.move(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps); await page.waitForTimeout(14); }
       await page.waitForTimeout(100); await page.mouse.up();
     };
-    const pick = id => page.tap(`#bar [data-t="${id}"]`);
+    const pick = async id => {                                      // opening its toolbox first, if it's in one
+      const box = await page.evaluate(id => via([id])[0], id);
+      if (box !== id) await page.tap(`#bar [data-t="${box}"]`);
+      return page.tap(`#bar [data-t="${id}"]`);
+    };
     const wait = ms => page.waitForTimeout(ms);
     const result = await what({ page, at, tap, slide, pick, wait, ready: step => ready(page, step) });
     if (errors.length) throw new Error(errors.join('\n'));
@@ -35,13 +39,15 @@ async function play(screen, settings, what) {
 const ready = (page, step) => page.evaluate(step => {
   later = []; auto = []; drive = []; H = P = null; S.demo = S.full = false; S.chose = S.tool = null; pickDone(); S.hue = null; S.can = 'primer';
   S.shown = new Set(STAGES.map(s => s.id)); S.st = 0; newWall(0); for (const s of W.sheets) putUp(s); S.have = new Set(SUPPLIES);
-  const order = ['screw', 'bed', 'tape', 'coat', 'spots', 'wide', 'spots2', 'final', 'sand', 'texture', 'prime', 'paint'], n = order.indexOf(step);
+  const order = ['screw', 'bed', 'tape', 'coat', 'spots', 'wide', 'spots2', 'final', 'sand', 'vacuum', 'texture', 'prime', 'edges', 'paint'], n = order.indexOf(step);
   for (const q of order.slice(0, n < 0 ? 99 : n)) {
     if (q === 'screw') { for (const m of [...W.marks]) if (!m.done) setScrew(m.x, m.y); S.st = 2; }
     else if (q === 'tape') for (const s of W.seams) { layTape(s, s.a, s.b); s.k.tape.fill(1); }
-    else if (q === 'sand') smoothAll();
+    else if (q === 'sand') { smoothAll(); if (xt('vac')) for (let x = .1; x < FW; x += .2) for (let i = 0; i < 7; i++) fall(x, .22); }
+    else if (q === 'vacuum') noDust();
     else if (q === 'texture') { if (xt(q)) { texOn = true; for (let i = 0; i < N; i++) sprayCell(i, i % MW, i / MW | 0, 1); } }
     else if (q === 'prime') prm.fill(1);
+    else if (q === 'edges') { if (there('brush')) { S.hue = 3; S.can = 'paint'; S.tool = 'brush'; for (const g of edgeGaps()) { const l = edgeLine(g, g.a, g.b); primeAt(l.x0, l.y0, l.x1, l.y1, true, true); } } }
     else if (q === 'paint') { if (xt(q)) { S.hue = 3; S.can = 'paint'; pnt.fill(1); hue.fill(3); } }
     else if (q.startsWith('spots')) { S.tool = 'knife6'; for (const c of [...W.screws]) if (!c.near) { newStroke(); pull(c.x * PF, (c.y - .34) * PF, c.x * PF, (c.y + .34) * PF, { ...blade(q), own: true }); coverUp(c, q); } }
     else { S.tool = 'knife12'; for (const s of W.seams) { newStroke(); s.h ? pull(s.a * PF, s.at * PF, s.b * PF, s.at * PF, blade(q)) : pull(s.at * PF, s.a * PF, s.at * PF, s.b * PF, blade(q)); s.k[q].fill(1); } }
