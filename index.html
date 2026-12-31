@@ -127,6 +127,7 @@
     <button data-v="guide">Show each step</button><button data-v="all">Bigger wall, on your own</button><button data-v="few">Bigger wall, only the tools for that step</button></div></div>
   <div class="row"><label>Help: the pointing hand and “Watch first”</label><div class="set" data-set="help"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="row"><label>Do all the work yourself<small>The tools only work right where you put them. No “Watch first.”</small></label><div class="set" data-set="self"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row"><label>Free hand<small>The knives, the tape and the brush go right where your finger does. They don’t pull over to the lines.</small></label><div class="set" data-set="free"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="row"><label>Show a hint after</label><div class="set" data-set="hint">
     <button data-v="2">2 seconds</button><button data-v="4">4 seconds</button><button data-v="8">8 seconds</button></div></div>
   <div class="row"><label>Spoken directions</label><div class="set" data-set="voice"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
@@ -137,6 +138,7 @@
 <div id="extras" class="panel"><div>
   <h2>Extras to try</h2>
   <div class="row"><label>Do all the work yourself<small>The tools only work right where you put them. No “Watch first.”</small></label><div class="set" data-set="self"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row"><label>Free hand<small>The knives, the tape and the brush go right where your finger does. They don’t pull over to the lines.</small></label><div class="set" data-set="free"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="row"><label>Painting<small>Pick a color and roll it on after the primer.</small></label><div class="set" data-set="paint"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="paint">Try it now</button></div>
   <div class="row"><label>Brush for the edges<small>Brush the paint along the ceiling, the corners and the bottom. Then roll the rest.</small></label><div class="set" data-set="brush"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="brush">Try it now</button></div>
   <div class="row"><label>Dust and vacuum<small>Sanding leaves dust on the floor. Vacuum it up when you’re done.</small></label><div class="set" data-set="vac"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="vac">Try it now</button></div>
@@ -157,9 +159,10 @@
    "Do all the work yourself" (mine()) takes the help out of that: the tools only do what's right under them. */
 
 // ==== settings ====
-const opts={job:'all',mode:'guide',help:'1',hint:'2',voice:'1',sound:'1',side:'right',paint:'1',light:'1',radio:'1',texture:'0',extras:'1',self:'0',vac:'1',brush:'1',boxes:'1'};       // texture is off until it's asked for: a finished wall is meant to be smooth
+const opts={job:'all',mode:'guide',help:'1',hint:'2',voice:'1',sound:'1',side:'right',paint:'1',light:'1',radio:'1',texture:'0',extras:'1',self:'0',free:'0',vac:'1',brush:'1',boxes:'1'};       // texture is off until it's asked for: a finished wall is meant to be smooth
 try{Object.assign(opts,JSON.parse(localStorage.getItem('drywall-job')||'{}'))}catch(e){}
 const mine=()=>opts.self==='1';                                    // do all the work yourself: the tools only do what's right under them, and the game never does any of it
+const free=()=>opts.free==='1';                                    // free hand: the knives, the tape and the brush go where the finger goes, not along the nearest line
 const helping=()=>opts.help==='1';                                 // the hand, the glow, Watch first, and saying it again. The words at the top stay
 const xt=k=>opts[k]==='1';                                        // the extras: paint, light, radio, texture, vac, brush, boxes
 const G=()=>opts.mode==='guide';                                   // one thing to touch at a time, shown first
@@ -582,6 +585,12 @@ function layTape(s,a,b){
   readUnder(x0-1,y0-1,x1+1,y1+1);
 }
 
+function layStrip(x0,y0,x1,y1){                                  // the same, at whatever angle they put it
+  const X0=x0*PF,Y0=y0*PF,L=Math.hypot(x1-x0,y1-y0)*PF||1,dx=(x1-x0)*PF/L,dy=(y1-y0)*PF/L,w=TW*PF,m=w+2,bx0=Math.max(0,Math.min(X0,x1*PF)-m|0),bx1=Math.min(FW*PF-1,Math.max(X0,x1*PF)+m|0),by0=Math.max(0,Math.min(Y0,y1*PF)-m|0),by1=Math.min(MH-1,Math.max(Y0,y1*PF)+m|0);
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const q=(x-X0)*dx+(y-Y0)*dy,v=Math.abs((y-Y0)*dx-(x-X0)*dy)/w,i=y*MW+x;if(q<0||q>L||v>1||!on[i]||base[i]>.5)continue;base[i]=1-(v<.1?.3:0);mud[i]=wet[i]=smo[i]=snd[i]=prm[i]=pnt[i]=tex[i]=spr[i]=0}
+  uctx.save();uctx.globalCompositeOperation='source-atop';uctx.translate(X0,Y0);uctx.rotate(Math.atan2(dy,dx));paperStrip(uctx,L,w);uctx.restore();readUnder(bx0-1,by0-1,bx1+2,by1+2)}
+const paperStrip=(c,L,w)=>{c.fillStyle='#faf7ef';c.fillRect(0,-w,L,2*w);c.fillStyle='rgba(96,86,66,.5)';c.fillRect(0,-w*.05,L,w*.1);c.fillRect(0,-w,L,w*.09);c.fillRect(0,w*.91,L,w*.09)};
+
 // ==== the job ====
 const STAGES=[
   {id:'hang',line:'Pick up a sheet and hang it.'},
@@ -630,7 +639,7 @@ const after=(ms,f)=>later.push({t:now+ms,f});
 const act=()=>{S.act=S.last=now;S.said=0};
 
 function begin(n){                                               // a new wall
-  later=[];auto=[];drive=[];H=null;P=null;M=null;S.wallN=n;S.miss=0;S.st=0;S.tool=S.chose=S.praise=null;S.have=new Set(G()?['screws','nails','mud','primer']:[]);S.box=S.got=S.open=null;S.peek=0;S.by={};S.kept=S.off=false;S.demo=false;S.can='primer';S.hue=null;lampSet(false);pickDone();setWide();newWall(n);if(detail<1){detail=Math.min(1,detail/.72);layout()}
+  later=[];auto=[];drive=[];H=null;P=null;M=strip=null;S.wallN=n;S.miss=0;S.st=0;S.tool=S.chose=S.praise=null;S.have=new Set(G()?['screws','nails','mud','primer']:[]);S.box=S.got=S.open=null;S.peek=0;S.by={};S.kept=S.off=false;S.demo=false;S.can='primer';S.hue=null;lampSet(false);pickDone();setWide();newWall(n);if(detail<1){detail=Math.min(1,detail/.72);layout()}
   if(opts.job==='mud'){for(const s of W.sheets)putUp(s);for(const m of [...W.marks])if(!m.done)setScrew(m.x,m.y);enter(2)}
   else enter(0);
 }
@@ -871,6 +880,7 @@ function work(x0,y0,x1,y1,s,sc,as){                              // the tool on 
   if(j!=='mud')return;if(once('flat',canFlatten)){flatten(x0,y0,x1,y1,BLADES[S.tool]);return}
   if(sc){pull(x0*PF,y0*PF,x1*PF,y1*PF,{...blade('scrape'),scrape:1});if(st().id==='scrape'&&!S.full&&now-strayT>90){strayT=now;S.strayNow=strayArea();if(S.strayNow<Math.max(.05,S.stray0*.02))finished()}return}
   const k=blade(as==='spots'?spotKey():s?coatAt(s,binAt(s,(a+b)/2)):SEAM.includes(key())?key():openCoat());k.own=as==='spots'&&Math.abs(x1-x0)<Math.abs(y1-y0)*.6&&STUDS.some(q=>Math.abs(q-x1)<.45);pull(x0*PF,y0*PF,x1*PF,y1*PF,k);
+  if(free()&&P&&P.moved&&!s){cover(x0,y0,x1,y1,Math.max(.3,k.w/PF*.4));overSeams(x0,y0,x1,y1,Math.max(.2,k.w/PF*.42));return}
   if(as==='spots')cover(x0,y0,x1,y1,.3);else if(s){cover(x0,y0,x1,y1,.37);mark(s,a,b)}
 }
 const reach=()=>G()?clamp(60/R.pf,.8,1.3):.8;                      // how near a touch has to be to a circle, in feet: about a thumb's width off
@@ -882,16 +892,16 @@ function tapHere(x,y){                                           // doing it all
   const j=doing(),d=240,arm=Math.max(.45,24/R.pf),dab=(ax,ay,o)=>auto.push({x0:clamp(x-ax,0,FW),y0:clamp(y-ay,0,FH),x1:clamp(x+ax,0,FW),y1:clamp(y+ay,0,FH),d,...o});
   if(j==='screw'){if(screwAt(x,y,arm))return;const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);if(Math.abs(sx-x)>.3||openMarks().length&&G())return say(own()?toolLine():lineFor());const q=sheetAt(sx,y);
     drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:!q||!q.up||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22),nail:S.tool==='hammer'});return}
-  newStroke();if(S.tool==='brush'){const s=sideAt(x,y,null,arm),[a,b]=s?toSide(s,x,y):[x,y];x=a;y=b;return s==='left'||s==='right'?dab(0,.3):dab(.3,0)}if(j==='prime'||j==='paint'||j==='spray'||j==='mud'&&canFlatten())return dab(0,.3);
+  newStroke();if(S.tool==='brush'){const s=free()?null:sideAt(x,y,null,arm),[a,b]=s?toSide(s,x,y):[x,y];x=a;y=b;return s==='left'||s==='right'?dab(0,.3):dab(.3,0)}if(j==='prime'||j==='paint'||j==='spray'||j==='mud'&&canFlatten())return dab(0,.3);
   if(j==='sand')return dab(.3,0);
   if(j==='mud'&&(st().id==='scrape'||messAt(x,y)))return dab(.35,0,{sc:true});
   if(j==='mud'&&mudJob(x,y)==='spots'){const l=spotsLeft(spotKey()),c=l.length?near(l,{x,y}):null;if(c&&Math.hypot(c.x-x,c.y-y)<arm){auto.push({x0:c.x,y0:toEnd(c.y-.34,0,FH),x1:c.x,y1:toEnd(c.y+.34,0,FH),d:320,as:'spots'});return}return dab(0,.3,{as:'spots'})}
-  const s=seamFor(x,y,0,0,null,.6);if(s){const u=s.h?x:y;along(s,u-.3,u+.3,d)}else if(j==='tape')say(own()?toolLine():lineFor());else dab(.3,0)
+  const s=seamFor(x,y,0,0,null,free()?j==='tape'?STICKS:.12:.6);if(s){const u=s.h?x:y;along(s,u-.3,u+.3,d)}else if(j==='tape')say(own()?toolLine():lineFor());else dab(.3,0)
 }
 const EDGE_AT=()=>mine()?.45:Math.max(1,34/R.pf);                 // how near an edge the brush goes along it, in feet: about a finger's width off
 function tapWall(x,y){
   if(S.tool==='vac')return tapFloor(x,y);
-  x=clamp(x,0,FW);y=clamp(y,0,FH);if(mine())return tapHere(x,y);const j=doing(),id=st().id;
+  x=clamp(x,0,FW);y=clamp(y,0,FH);if(mine()||free()&&doing()!=='screw')return tapHere(x,y);const j=doing(),id=st().id;
   if(S.tool==='brush'){let s=sideAt(x,y,null,id==='edges'?99:EDGE_AT()),l=1.7;if(id==='edges'){const e=edgeGaps();if(e.length&&!e.some(g=>g.side===s))s=edgeSide(e).reduce((a,b)=>offEdge(b,{x,y})<offEdge(a,{x,y})?b:a).side;const g=e.filter(g=>g.side===s).sort((a,b)=>offEdge(a,{x,y})-offEdge(b,{x,y}))[0];if(g){let u=s==='top'||s==='bottom'?x:y;if(G())u=clamp(u,Math.min(g.a+1.4,g.b),Math.max(g.b-1.4,g.a));else l=.9;auto.push({...edgeLine(g,toEnd(u-l,0,s==='top'||s==='bottom'?FW:FH),toEnd(u+l,0,s==='top'||s==='bottom'?FW:FH)),d:G()?950:520});return}}
     const [a,b]=s?toSide(s,x,y):[x,y],w=.5;auto.push(s==='left'||s==='right'?{x0:a,y0:clamp(b-w,0,FH),x1:a,y1:clamp(b+w,0,FH),d:360}:{x0:clamp(a-w,0,FW),y0:b,x1:clamp(a+w,0,FW),y1:b,d:360});return}
   if(j==='prime'||j==='paint'||j==='spray'){const a=id===STEP[j]?primeRun({x,y}):null;auto.push({...(a||{x0:x,y0:0,x1:x,y1:FH}),d:1300});return}
@@ -989,9 +999,9 @@ function up(e){
   if(!P||e.pointerId!==P.id)return;const p=P;P=null;act();
   if(H&&H.mode==='carry'){H.back=mine()&&Math.hypot(H.x-H.s.x-H.s.w/2,H.y-H.s.y-H.s.h/2)>1.7;fly();return}         // not on the studs yet: back on the stack
   if(p.m){if(!p.moved)M={x0:0,y0:p.y,x1:clamp(p.x,.1,FW),y1:p.y};need=true;after(3500,()=>{if(S.tool==='measure'&&!P)sayNeed()});return}
-  if(p.idle||!S.tool)return;S.off=true;if(p.click){if(p.moved&&!p.hit&&doing()==='screw')screwAt(p.x,p.y,mine()?.45:reach());return}if(p.grab)return letGo(p);
+  if(p.idle||!S.tool)return;S.off=true;if(p.click){if(p.moved&&!p.hit&&doing()==='screw')screwAt(p.x,p.y,mine()?.45:reach());return}if(p.grab)return letGo(p);if(strip)stickTape();
   if(p.moved&&!S.told&&!S.full&&isBlade(S.tool)&&st().id!=='scrape'&&st().id!=='done'&&strayArea()>.35){S.told=true;const t='Slide over extra mud to scrape it off.';say(t);after(7000,()=>{if(S.line===t)say(own()?toolLine():lineFor(),false)})}
-  if(!p.moved&&!p.used||p.moved&&G()&&!mine()&&!S.full&&p.as==='spots'&&!p.sc&&p.far<.9&&spotsLeft(p.sk||key()).length===p.left)tapWall(p.x,p.y);
+  if(!p.moved&&!p.used||p.moved&&G()&&!mine()&&!free()&&!S.full&&p.as==='spots'&&!p.sc&&p.far<.9&&spotsLeft(p.sk||key()).length===p.left)tapWall(p.x,p.y);
 }
 function fly(){H.mode='fly';H.t=0;H.fx=H.x;H.fy=H.y;H.fl=H.lift}
 const toEnd=(v,a,b)=>v<a+.34?a:v>b-.34?b:v;                        // near an end counts as the end
@@ -1006,11 +1016,11 @@ function stepFinger(dt){
   const mx=P.sx-ox,my=P.sy-oy,ml=Math.hypot(mx,my);if(ml>.002){const q=Math.min(1,ml*6);P.dx=lerp(P.dx,mx/ml,q);P.dy=lerp(P.dy,my/ml,q)}
   if(S.tool==='vac'||S.tool==='brush'){                          // the vacuum stays on the floor, just above their finger so they can see it. The brush goes along an edge they're close to
     const up=P.mouse?0:OVER/R.pf;let a,b;if(S.tool==='vac'){const q=onFloor(P.sx,P.sy-up);a=q.x;b=q.y;if(P.lx==null){const q=onFloor(P.fx,P.fy-up);P.lx=q.x;P.ly=q.y}}
-    else{const x=clamp(P.sx,0,FW),y=clamp(P.sy,0,FH);P.side=sideAt(x,y,P.side,EDGE_AT());[a,b]=toSide(P.side,x,y);if(P.lx==null)[P.lx,P.ly]=toSide(P.side,clamp(P.fx,0,FW),clamp(P.fy,0,FH))}
+    else{const x=clamp(P.sx,0,FW),y=clamp(P.sy,0,FH);P.side=free()?null:sideAt(x,y,P.side,EDGE_AT());[a,b]=toSide(P.side,x,y);if(P.lx==null)[P.lx,P.ly]=toSide(P.side,clamp(P.fx,0,FW),clamp(P.fy,0,FH))}
     const d=Math.hypot(a-P.lx,b-P.ly);if(d>.01){work(P.lx,P.ly,a,b);aim(a,b,a-P.lx,b-P.ly,d);speed=Math.max(speed,d/dt*1000);P.lx=a;P.ly=b}return}
   const x=clamp(P.sx,0,FW),y=clamp(P.sy,0,FH);let tx=x,ty=y,lock=null,snap=0;
   if(j==='mud'&&P.sc==null&&!once('flat',canFlatten))P.sc=st().id==='scrape'||messAt(P.fx,P.fy);
-  if(j==='mud'&&!P.as){const L=Math.hypot(P.x-P.fx,P.y-P.fy)||1;P.as=mudJob(P.fx,P.fy,{x:(P.x-P.fx)/L,y:(P.y-P.fy)/L})}const spots=j==='mud'&&P.as==='spots';
+  if(j==='mud'&&!P.as){const L=Math.hypot(P.x-P.fx,P.y-P.fy)||1;P.as=mudJob(P.fx,P.fy,{x:(P.x-P.fx)/L,y:(P.y-P.fy)/L})}const spots=j==='mud'&&P.as==='spots';if(free())return stepFree(x,y,j,d2=>speed=Math.max(speed,d2/dt*1000));
   if(spots&&G()&&!mine()&&st().id==='spots'&&!P.sc&&Math.abs(P.dy)<=.5){                    // sideways over a row of screws: a dab on each one they pass
     if(P.lx!=null){P.fx=P.sx;P.fy=P.sy;P.lx=null}const dx=x-ox,dy=y-oy,L=Math.hypot(dx,dy)||1e-6;
     const k=spotKey();for(const c of spotsLeft(k)){const u=clamp(((c.x-ox)*dx+(c.y-oy)*dy)/L,0,L);if(Math.hypot(c.x-ox-u*dx/L,c.y-oy-u*dy/L)<.42){coverUp(c,k);auto.push({x0:c.x,y0:toEnd(c.y-.3,0,FH),x1:c.x,y1:toEnd(c.y+.3,0,FH),d:170,as:'spots'})}}
@@ -1032,6 +1042,21 @@ function stepFinger(dt){
   const u=lock?(lock.h?tx-P.lx:ty-P.ly):0;if(lock&&Math.abs(u)>.03){const g=Math.sign(u);if(P.sg&&g!==P.sg)newStroke();P.sg=g}
   const d=Math.hypot(tx-P.lx,ty-P.ly);if(d>.02){if(j==='mud'&&!lock)bend(tx,ty,d);else{work(P.lx,P.ly,tx,ty,lock,P.sc,P.as);P.tx=(tx-P.lx)/d;P.ty=(ty-P.ly)/d}aim(tx,ty,tx-P.lx,ty-P.ly,d);speed=Math.max(speed,d/dt*1000);P.lx=tx;P.ly=ty}
 }
+// Free hand. A seam or a screw counts once a tool has gone over it, wherever the stroke started.
+let strip=null;                                                  // the tape they're holding: one end is stuck, the other goes with their finger
+function stepFree(x,y,j,fast){
+  if(P.lx==null){P.lx=clamp(P.fx,0,FW);P.ly=clamp(P.fy,0,FH)}
+  if(j==='tape'){const L=Math.hypot(x-P.fx,y-P.fy);if(L>.05){strip={x0:clamp(P.fx,0,FW),y0:clamp(P.fy,0,FH),x1:x,y1:y};aim(x,y,x-P.lx,y-P.ly,L);T.ta=T.a=Math.atan2(y-strip.y0,x-strip.x0)}const d=Math.hypot(x-P.lx,y-P.ly);if(d>.02)fast(d);P.lx=x;P.ly=y;return}
+  if(j==='mud'&&!P.sc&&!P.flat&&!(P.laid>.9)&&messAt(x+P.dx*.2,y+P.dy*.2)){P.sc=true;if(P.as!=='spots'&&!P.seam)takeBack();newStroke()}
+  const d=Math.hypot(x-P.lx,y-P.ly);if(d<=.02)return;const a=P.lx,b=P.ly;if(j==='mud')bend(x,y,d);else work(a,b,x,y,null,P.sc,P.as);aim(x,y,x-a,y-b,d);fast(d);P.lx=x;P.ly=y}
+function overSeams(x0,y0,x1,y1,w){                               // the seams under the blade, an inch and a half at a time
+  const dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy||1e-9;for(const s of live())for(let q=0;q<s.k.bed.length;q++){const u=s.a+(q+.5)/8,x=s.h?u:s.at,y=s.h?s.at:u,k=clamp(((x-x0)*dx+(y-y0)*dy)/L,0,1);if(Math.hypot(x-x0-k*dx,y-y0-k*dy)<w){if(P)P.seam=true;mark(s,u-.05,u+.05)}}}
+const STICKS=.34;                                                // how far off the seam a piece of tape can be, in feet. Past that there's no mud under it, so it doesn't stick
+function stickTape(){                                            // they let go: it's stuck down where it runs over a seam
+  const q=strip;strip=null;need=true;if(!q)return;const dx=q.x1-q.x0,dy=q.y1-q.y0,L=Math.hypot(dx,dy);if(L<.2)return;let any=false;
+  for(const s of live()){let a=1e9,b=-1e9;for(let i=0;i<=L*24;i++){const u=i/(L*24),x=q.x0+dx*u,y=q.y0+dy*u,v=s.h?x:y;if(Math.abs((s.h?y:x)-s.at)<STICKS&&v>s.a-.06&&v<s.b+.06){a=Math.min(a,u);b=Math.max(b,u)}}
+    if(b-a<.02||(b-a)*L<Math.abs(s.h?dy:dx)/L*.8)continue;any=true;const x0=q.x0+dx*a,y0=q.y0+dy*a,x1=q.x0+dx*b,y1=q.y0+dy*b;layStrip(x0,y0,x1,y1);mark(s,s.h?x0:y0,s.h?x1:y1)}
+  if(any)sfx.pick();else say(gaps('tape').length?'The tape has to go over the seam.':toolLine())}
 function bend(x,y,d){                                            // a quick hand only reports a few points on a curve. Between them the knife carries on the way it was going and comes round, so it isn't a row of straight cuts
   const n=P.tx!=null&&(x-P.lx)*P.tx+(y-P.ly)*P.ty>d*.1?Math.min(8,Math.ceil(d/.07)):1,cx=P.lx+(P.tx||0)*d*.4,cy=P.ly+(P.ty||0)*d*.4;let a=P.lx,b=P.ly;
   for(let i=1;i<=n;i++){const u=i/n,v=1-u,p=n>1?v*v*P.lx+2*u*v*cx+u*u*x:x,q=n>1?v*v*P.ly+2*u*v*cy+u*u*y:y;work(a,b,p,q,null,P.sc,P.as);if(i===n){const l=Math.hypot(p-a,q-b)||1;P.tx=(p-a)/l;P.ty=(q-b)/l}a=p;b=q}
@@ -1174,6 +1199,7 @@ function draw(){
       if(G())for(const [s,a,b] of gaps()){const n=Math.max(1,Math.round((b-a)/1.6)),q=.13*pf;ctx.strokeStyle='#1d2124';ctx.lineWidth=Math.max(3,.06*pf);ctx.lineJoin=ctx.lineCap='round';for(let i=0;i<n;i++){const x=wx+(a+(b-a)*(i+.5)/n)*pf,y=wy+s.at*pf;ctx.beginPath();ctx.moveTo(x-q*.6,y-q);ctx.lineTo(x+q*.6,y);ctx.lineTo(x-q*.6,y+q);ctx.stroke()}ctx.lineCap='butt';ctx.lineJoin='miter'}}
   }
   drawDust();
+  if(strip){ctx.save();ctx.translate(wx+strip.x0*pf,wy+strip.y0*pf);ctx.rotate(Math.atan2(strip.y1-strip.y0,strip.x1-strip.x0));paperStrip(ctx,Math.hypot(strip.x1-strip.x0,strip.y1-strip.y0)*pf,TW*pf);ctx.restore()}
   drawTool(id);
   if(G()&&show&&want){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,R.w,R.h)}
   for(const e of document.querySelectorAll('#bar .tool')){const t=e.dataset.t;e.classList.toggle('glow',!!show&&(t==='next'||!!want&&(G()?want[0]===t:want.includes(t))))}
@@ -1203,7 +1229,7 @@ function drawTool(id){
   else if(t==='vac'){const k=HEAD()[0]*2/160;w=160*k;h=142*k;ax=80*k;ay=124*k;a=ra=0;if(T){x=wx+T.x*pf;y=wy+T.y*pf+HEAD()[1]*.35}}
   else if(t==='sprayer'){const k=1.75*pf/230;w=230*k;h=242*k;ax=4*k;ay=124*k;a=ra=0;if(T){x=wx+T.x*pf+.42*pf*turn;y=wy+T.y*pf+.12*pf}}
   else if(t==='sander'){h=1.28*pf;w=h*.48;ax=w/2;ay=h/2;a=0;ra=Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;a=T.a}}
-  else{a=ra=0;if(MATE[t]){h=1.25*pf;w=t==='mud'||t==='primer'?h:h*200/170;ax=w/2;ay=h/2}else if(t==='measure'){w=1.5*pf;h=w*.773;ax=w/2;ay=h/2}else{const k=.0072*pf;w=180*k;h=124*k;ax=90*k;ay=62*k;if(T){const s=W.seams.reduce((b,c)=>offSeam(c,T.x,T.y)<offSeam(b,T.x,T.y)?c:b);x=clamp(wx+T.x*pf,R.ax+w*.45,R.ax+R.aw-w*.45);y=wy+T.y*pf;a=s.h?0:-Math.PI/2}}}         // square to the seam, whichever way they're going
+  else{a=ra=0;if(MATE[t]){h=1.25*pf;w=t==='mud'||t==='primer'?h:h*200/170;ax=w/2;ay=h/2}else if(t==='measure'){w=1.5*pf;h=w*.773;ax=w/2;ay=h/2}else{const k=.0072*pf;w=180*k;h=124*k;ax=90*k;ay=62*k;if(T){const s=W.seams.reduce((b,c)=>offSeam(c,T.x,T.y)<offSeam(b,T.x,T.y)?c:b);x=clamp(wx+T.x*pf,R.ax+w*.45,R.ax+R.aw-w*.45);y=wy+T.y*pf;a=strip?Math.atan(Math.tan(T.a)):s.h?0:-Math.PI/2}}}         // square to the seam, whichever way they're going
   const co=Math.abs(Math.cos(ra)),si=Math.abs(Math.sin(ra)),big=clamp(Math.min(fh*.86/(w*si+h*co),R.aw*.42/(w*co+h*si)),.7,1.9),n=x==null?1:e,z=lerp(1,big,n),r=x==null?ra:lerp(a,ra,n);
   const whole=HOLD[t]||t==='roller'||t==='sprayer'||t==='brush'||t==='vac',f=MATE[t]?1:Math.abs(turn)<.05?.05:turn,f1=whole?1:f,f2=whole?f:1;
   const ox=(w/2-ax)*big*f1,oy=(h/2-ay)*big,rx=R.ax+R.aw*.5-f2*(ox*Math.cos(ra)-oy*Math.sin(ra)),ry=fy+fh*.52-(ox*Math.sin(ra)+oy*Math.cos(ra));

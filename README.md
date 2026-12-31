@@ -20,6 +20,8 @@ npm start      # then http://localhost:5173
 **Start** shows each step first ("Watch first"), then a hand points at the one thing to touch next. **Start a bigger wall on your own** has more sheets and every tool and
 supply to pick from. Any tool works at any time in both.
 
+**Free hand** (in Extras) stops the knives, the tape and the brush from pulling over to the nearest line. Tape is stuck down where they let go of it.
+
 With a mouse, the tool stays at the pointer. Click to put in a screw or a nail, and hold the button down to spread, sand or paint.
 
 The tools are in two toolboxes, one for drywall and one for painting. Touch one to open it. The vacuum stands by itself.
@@ -49,7 +51,7 @@ script has every setting and how it starts.
 
 ```bash
 npm install && npx playwright install chromium   # once, for the tests
-npm test       # plays the game in a browser: every tool at every step, whole walls, every edge of the wall. About 12 minutes
+npm test       # plays the game in a browser: every tool at every step, whole walls, every edge of the wall. About 15 minutes
 ```
 
 - **The game never finishes a step for anyone.** Every screw and every stretch that's lit is left for the person to do.
