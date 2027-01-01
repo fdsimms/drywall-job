@@ -55,7 +55,7 @@ describe('the window, the door and the trim', { concurrency: 3 }, () => {
     assert.deepEqual(await set('win', '1'), ['window', 'win', 8]); assert.deepEqual(await set('door', '1'), ['window', 'door,win', 12]); assert.deepEqual(await set('win', '0'), ['hang', 'door', 8]);
     await page.evaluate(() => { putUp(W.sheets[0]); }); assert.deepEqual(await set('door', '0'), ['hang', 'door', 8]); await page.evaluate(() => begin(S.wallN + 1)); assert.equal(await page.evaluate(() => W.ops.length), 0);
     for (const [k, id] of [['door', 'door'], ['win', 'casing'], ['board', 'board']]) { await page.evaluate(k => { openPanel('extras'); document.querySelector(`[data-try="${k}"]`).click(); }, k); await wait(100); assert.equal(await page.evaluate(() => st().id), id, 'Try it now, ' + k);
-      assert.equal(await page.evaluate(() => { later = []; S.demo = false; for (const p of W.parts) place(p); W.nails[0].done = false; enter(nextUp()); takeTool('hammer'); return needNow(); }), null, 'the nails are in hand already'); }
+      assert.equal(await page.evaluate(() => { later = []; S.demo = false; for (const p of W.parts) place(p); W.nails[0].done = false; enter(nextUp()); takeTool('hammer'); const q = needNow(); takeTool('finish'); return [q && q.join(), S.tool, needNow()].join('|'); }), 'finish|hammer|', 'the hammer asks for the trim nails once, and stays in hand'); }
     await page.evaluate(() => { openPanel('extras'); document.querySelector('[data-try="board"]').click(); });
     assert.equal((await set('board', '0'))[0], 'done', 'the casing on that wall is already nailed'); assert.equal((await set('board', '1'))[0], 'board');
   }));

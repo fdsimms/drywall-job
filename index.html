@@ -48,12 +48,13 @@
   #start2{background:none;color:#fff;font-size:clamp(17px,1.6vw,24px);padding:12px;text-decoration:underline;text-underline-offset:5px;margin-top:3vh}
   #tip{position:fixed;left:0;top:0;z-index:5;pointer-events:none;opacity:0;background:#ffc62e;color:#1d2124;font-weight:800;font-size:clamp(24px,2.7vw,42px);line-height:1.1;padding:.32em .7em;border-radius:14px;white-space:nowrap;box-shadow:0 5px 18px rgba(0,0,0,.45)}
   .guide #shelf,.boxed #shelf,.shut #bench,body:not(.boxed) #boxes{display:none}
-  .dry #bench{background:#8c3a31}.wet #bench{background:#33618f}
-  #bar .box.open{color:#fff;border-radius:14px 14px 0 0;margin-bottom:-9px;background:#8c3a31}#bar .box.paint.open{background:#33618f}
+  .dry #bench{background:#8c3a31}.wet #bench{background:#33618f}.fin #bench{background:#4b5157}
+  #bar .box.open{color:#fff;border-radius:14px 14px 0 0;margin-bottom:-9px;background:#8c3a31}#bar .box.paint.open{background:#33618f}#bar .box.trim.open{background:#4b5157}
   .shut #boxes .tool{font-size:clamp(16px,1.8vw,27px)}
+  #boxes .tool i{font-style:normal}body:not(.shut) #boxes .tool i{display:none}
   .boxed:not(.shut) #bench .tool{background-color:#fbf1de}.boxed:not(.shut) #bench .tool.held{background-color:#1f6f43}
   body:not(.shut) #boxes .tool{padding:3px 3px 4px;gap:1px;line-height:1.05}
-  @media (orientation:portrait){.boxed:not(.shut) #boxes,.boxed #bench{gap:7px;padding:7px}body:not(.shut) #boxes .tool{flex-direction:row;gap:5px;padding:3px 6px;text-align:left}body:not(.shut) #boxes .tool svg{flex:0 1 44%}
+  @media (orientation:portrait){.boxed:not(.shut) #boxes,.boxed #bench{gap:7px;padding:7px}body:not(.shut) #boxes .tool{flex-direction:row;gap:5px;padding:3px 6px;text-align:left}body:not(.shut) #boxes .tool svg{flex:0 1 44%;min-width:22px}
     .boxed #bench .tool{padding:4px 2px;gap:2px;line-height:1.04}#bar .box.open{margin-bottom:-7px}body:not(.shut) #boxes .tool.held::after{right:-4px;top:-4px;font-size:10px}}
   @media (max-height:520px){body:not(.shut) #boxes .tool,body:not(.shut) #shelf .tool,body:not(.shut) #bench .tool{font-size:11px;padding:3px 2px;gap:1px;line-height:1.04}}
   #end{position:fixed;display:grid;z-index:3}#end:empty{display:none}
@@ -142,10 +143,14 @@
   <div class="row"><label>Door<small>It goes in after the painting. Then you put the casing up around it, a piece at a time.</small></label><div class="set" data-set="door"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="door">Try it now</button></div>
   <div class="row"><label>Window<small>It goes in first, and the drywall goes around it. The casing goes up after the painting.</small></label><div class="set" data-set="win"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="win">Try it now</button></div>
   <div class="row"><label>Baseboard<small>Put it along the bottom of the wall when the painting’s done.</small></label><div class="set" data-set="board"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="board">Try it now</button></div>
+  <div class="row"><label>Air nailer<small>Nails the trim on, one touch for each nail. You can use the hammer instead.</small></label><div class="set" data-set="nailer"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="nailer">Try it now</button></div>
+  <div class="row"><label>Nail holes and caulk<small>Set the nails if you used the hammer. Fill the holes with putty, sand them, and caulk around the trim.</small></label><div class="set" data-set="fill"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="fill">Try it now</button></div>
+  <div class="row"><label>Painting the trim<small>Paint the window, the casing and the baseboard with a 2-inch brush. Then pick a color for the door.</small></label><div class="set" data-set="trim"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="trim">Try it now</button></div>
+  <div class="row"><label>Hawk and mud pan<small>Hold one while you put on the joint compound. When it’s empty, fill it again.</small></label><div class="set" data-set="hawk"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="hawk">Try it now</button></div>
   <div class="row"><label>Painting<small>Pick a color and roll it on after the primer.</small></label><div class="set" data-set="paint"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="paint">Try it now</button></div>
   <div class="row"><label>Brush for the edges<small>Brush the paint along the ceiling, the corners and the bottom. Then roll the rest.</small></label><div class="set" data-set="brush"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="brush">Try it now</button></div>
   <div class="row"><label>Dust and vacuum<small>Sanding leaves dust on the floor. Vacuum it up when you’re done.</small></label><div class="set" data-set="vac"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="vac">Try it now</button></div>
-  <div class="row"><label>Toolboxes<small>One for drywall and one for painting. Open the one you need. Off puts every tool out at once.</small></label><div class="set" data-set="boxes"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+  <div class="row"><label>Toolboxes<small>One for drywall, one for finish carpentry and one for painting. Open the one you need. Off puts every tool out at once.</small></label><div class="set" data-set="boxes"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
   <div class="row"><label>Work light<small>Shines across the wall from the side, so the bumps show.</small></label><div class="set" data-set="light"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="light">Try it now</button></div>
   <div class="row"><label>Radio<small>Plays old songs while you work.</small></label><div class="set" data-set="radio"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="radio">Try it now</button></div>
   <div class="row"><label>Spray texture<small>Sprays texture on after the sanding. Slide a knife over it to flatten it.</small></label><div class="set" data-set="texture"><button data-v="1">On</button><button data-v="0">Off</button></div><button class="try" data-try="texture">Try it now</button></div>
@@ -157,18 +162,18 @@
 <script>
 'use strict';
 /* One wall: hang it, screw it off, bed the seam, tape, coat, spot the screws, wide coat, both again, sand, vacuum, prime.
-   The window, the door, their casing, the baseboard, painting (the brush for the edges, then the roller), the dust and the vacuum, spray texture, the work light, the radio and the toolboxes are extras, each with its own switch. With all of them off, the job ends at the primer.
+   The window, the door, their casing, the baseboard, the air nailer, the nail holes and the caulk, painting the trim, the hawk and the pan, painting (the brush for the edges, then the roller), the dust and the vacuum, spray texture, the work light, the radio and the toolboxes are extras, each with its own switch. With all of them off, the job ends at the primer.
    Two rules run through all of it: every touch does something useful or says what to do, and nothing can be done wrong.
    A tap, a long press and a drag all work in every step.
    "Do all the work yourself" (mine()) takes the help out of that: the tools only do what's right under them. */
 
 // ==== settings ====
-const opts={job:'all',mode:'guide',help:'1',hint:'2',voice:'1',sound:'1',side:'right',paint:'1',light:'1',radio:'1',texture:'0',extras:'1',self:'0',free:'0',vac:'1',brush:'1',boxes:'1',door:'1',win:'1',board:'1'};       // texture is off until it's asked for: a finished wall is meant to be smooth
+const opts={job:'all',mode:'guide',help:'1',hint:'2',voice:'1',sound:'1',side:'right',paint:'1',light:'1',radio:'1',texture:'0',extras:'1',self:'0',free:'0',vac:'1',brush:'1',boxes:'1',door:'1',win:'1',board:'1',nailer:'1',fill:'1',trim:'1',hawk:'1'};       // texture is off until it's asked for: a finished wall is meant to be smooth
 try{Object.assign(opts,JSON.parse(localStorage.getItem('drywall-job')||'{}'))}catch(e){}
 const mine=()=>opts.self==='1';                                    // do all the work yourself: the tools only do what's right under them, and the game never does any of it
 const free=()=>opts.free==='1';                                    // free hand: the knives, the tape and the brush go where the finger goes, not along the nearest line
 const helping=()=>opts.help==='1';                                 // the hand, the glow, Watch first, and saying it again. The words at the top stay
-const xt=k=>opts[k]==='1';                                        // the extras: paint, light, radio, texture, vac, brush, boxes, door, win, board
+const xt=k=>opts[k]==='1';                                        // the extras: paint, light, radio, texture, vac, brush, boxes, door, win, board, nailer, fill (nail holes and caulk), trim (painting it), hawk (and the pan)
 const G=()=>opts.mode==='guide';                                   // one thing to touch at a time, shown first
 const saveOpts=()=>{try{localStorage.setItem('drywall-job',JSON.stringify(opts))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -223,8 +228,8 @@ const boxArt=(c,d,pic,heap)=>svg(200,170,`<path d="M30 44L48 16H152L170 44z" fil
 const rollerArt=`<path d="M178 36h12q8 0 8 8v48q0 9-9 9h-80q-9 0-9 9v26" fill="none" stroke="#5d656a" stroke-width="9" stroke-linejoin="round"/><path d="M178 35h12q9 0 9 9v48q0 9-9 9h-80q-10 0-10 9v26" fill="none" stroke="#c9d0d4" stroke-width="4" stroke-linejoin="round"/>
 <path d="M90 130h20q3 0 3 4l4 110q0 12-17 12t-17-12l4-110q0-4 3-4z" fill="url(#g)"/><path d="M95 140l-2 98" stroke="#fff" stroke-opacity=".4" stroke-width="5" stroke-linecap="round"/><path d="M87 134h26" stroke="#0d2036" stroke-opacity=".5" stroke-width="5"/>
 <rect x="170" y="14" width="12" height="44" rx="5" fill="url(#m)" stroke="#5d656a"/><rect x="6" y="6" width="168" height="60" rx="11" fill="url(#n)" stroke="#b3ae9f" stroke-width="1.6"/>`;
-// The paints. No white: on white primer nobody could see where they'd been.
-const PAINTS=[['Cream',236,218,172],['Yellow',240,206,106],['Green',143,173,134],['Blue',122,166,200],['Red',178,84,70],['Gray',160,167,171]],rgb=n=>`rgb(${PAINTS[n].slice(1)})`;
+// The paints. No white for the walls: on white primer nobody could see where they'd been. The trim is bare wood, so there white shows.
+const PAINTS=[['Cream',236,218,172],['Yellow',240,206,106],['Green',143,173,134],['Blue',122,166,200],['Red',178,84,70],['Gray',160,167,171],['White',253,252,247]],WALL_PAINT=[0,1,2,3,4,5],TRIM_PAINT=[6,0,2,3,4,5],rgb=n=>`rgb(${PAINTS[n].slice(1)})`;
 const wetRoller=n=>rollerArt.replace(/<rect x="6"[^>]*>/,`<rect x="6" y="6" width="168" height="60" rx="11" fill="${rgb(n)}" stroke="#4d4a42" stroke-opacity=".55" stroke-width="1.6"/><rect x="6" y="6" width="168" height="60" rx="11" fill="url(#q)"/>`);
 const canArt=n=>svg(190,190,`<path d="M30 40V170q0 10 65 10t65-10V40z" fill="url(#s)" stroke="#7f878c" stroke-width="2"/>${n==null?[0,2,3,4].map((c,i)=>`<path d="M${31+i*32} ${72+[0,7,8,7][i]}q16 ${[7,3,-3,-7][i]} 32 ${[7,1,-1,-7][i]}v76q-16 ${[6,1,-1,-6][i]} -32 0z" fill="${rgb(c)}"/>`).join(''):`<path d="M31 72q64 12 128 0v76q-64 12-128 0z" fill="${rgb(n)}"/>`}
 <path d="M27 56Q95-32 163 56" fill="none" stroke="#7f878c" stroke-width="4"/><ellipse cx="95" cy="40" rx="65" ry="13" fill="#cfd5d9" stroke="#7f878c" stroke-width="2"/><ellipse cx="95" cy="41" rx="56" ry="9" fill="${n==null?'#f4f1e6':rgb(n)}"/><path d="M118 47q1 28 7 28t6-30z" fill="${n==null?'#f4f1e6':rgb(n)}"/><rect x="50" y="98" width="90" height="34" rx="8" fill="#fff" fill-opacity=".92"/><text x="95" y="124" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#1d2124">PAINT</text>`);
@@ -237,7 +242,7 @@ const wandArt=`<path d="M70 96L128 4l16 9L90 104z" fill="url(#m)" stroke="#5d656
 const vacBody=`<g fill="#1b1e20"><circle cx="42" cy="172" r="13"/><circle cx="118" cy="172" r="13"/></g><g fill="#8b9399"><circle cx="42" cy="172" r="5"/><circle cx="118" cy="172" r="5"/></g>
 <path d="M18 80H142L136 160q-1 8-9 8H33q-8 0-9-8z" fill="url(#s)" stroke="#7f878c" stroke-width="2"/><path d="M20 104H140L138 128H22z" fill="#c9302c"/><path d="M14 66H146V84H14z" fill="url(#k)"/><path d="M26 66Q26 26 58 26H102Q134 26 134 66z" fill="#c9302c" stroke="#7c1a17" stroke-width="2"/><path d="M40 56Q42 38 60 36" stroke="#fff" stroke-opacity=".55" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M54 26V14q0-6 6-6h40q6 0 6 6v12" fill="none" stroke="#1b1e20" stroke-width="8"/><circle cx="118" cy="46" r="9" fill="url(#k)"/><path d="M26 74v18M134 74v18" stroke="#c5ccd0" stroke-width="7" stroke-linecap="round"/>`,vacArt=`<path d="M136 34Q196 20 190 76T160 138" fill="none" stroke="#17191b" stroke-width="15" stroke-linecap="round"/><path d="M136 34Q196 20 190 76T160 138" fill="none" stroke="#565c60" stroke-width="13" stroke-dasharray="3 6"/>${vacBody}`;                 // the vacuum itself, and with its hose hung on it, for its button
 const standArt=`<g transform="translate(-10 -4)">${vacBody}<circle cx="80" cy="116" r="15" fill="#17191b" stroke="#4c5256" stroke-width="3"/></g>`;
-// The two toolboxes, shut and open.
+// The toolboxes, shut and open.
 const boxTool=(c,d,mark,open,peek)=>svg(200,160,`${open?`<path d="M30 12H170L184 66H16z" fill="${d}"/><path d="M38 20H162L172 62H28z" fill="#000" fill-opacity=".34"/>${peek}`:`<path d="M66 44V28q0-10 10-10h48q10 0 10 10v16" fill="none" stroke="#1b1e20" stroke-width="10"/><path d="M20 66L36 40H164L180 66z" fill="${c}"/><path d="M36 40H164L168 47H32z" fill="#fff" fill-opacity=".28"/>`}
 <path d="M12 66H188V146q0 9-9 9H21q-9 0-9-9z" fill="${c}"/><path d="M12 66H188V80H12z" fill="${d}"/><path d="M12 140H188V146q0 9-9 9H21q-9 0-9-9z" fill="#000" fill-opacity=".2"/><g fill="url(#m)" stroke="#5d656a" stroke-width="1.4"><path d="M34 ${open?70:58}h16v ${open?20:30}H34zM150 ${open?70:58}h16v ${open?20:30}h-16z"/></g><rect x="62" y="88" width="76" height="48" rx="7" fill="#f8f5ec"/>${mark}`);
 const dryMark=`<g transform="translate(70 95) scale(.31 .34)">${knife6}</g>`;
@@ -245,6 +250,28 @@ const dryMark=`<g transform="translate(70 95) scale(.31 .34)">${knife6}</g>`;
 const sprayArt=`<path d="M92 8H214L176 96H128z" fill="url(#p)" stroke="#8f8468" stroke-width="2" stroke-linejoin="round"/><path d="M104 22H202L198 32H108z" fill="#e9dcbc"/><path d="M88 2H218q5 0 5 5t-5 5H88q-5 0-5-5t5-5z" fill="#d6cfbd" stroke="#8f8468" stroke-width="1.6"/><path d="M112 20l22 70" stroke="#fff" stroke-width="5" stroke-opacity=".7" stroke-linecap="round"/>
 <path d="M126 94h52v14h-52z" fill="url(#m)" stroke="#5d656a"/><path d="M60 106h140q14 0 14 14v8q0 14-14 14H60z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6"/><path d="M62 108L30 114v20l32 6z" fill="url(#k)"/><path d="M30 113H8q-4 0-4 4v14q0 4 4 4h22z" fill="url(#y)" stroke="#8a6408"/>
 <path d="M150 140h44l16 80q1 10-9 10h-30q-9 0-10-9z" fill="url(#g)"/><path d="M158 150l12 68" stroke="#9fc3e8" stroke-width="5" stroke-opacity=".55" stroke-linecap="round"/><path d="M146 142q-14 20 2 42l9-3-4-39z" fill="#c9302c"/><path d="M176 228h20v10h-20z" fill="url(#m)" stroke="#5d656a"/>`;
+// The finish carpentry tools, and what goes in the other hand while they're mudding. The ones that point at the wall have their tip at the left.
+const nailerArt=`<path d="M40 76L66 62L184 190L168 210Q158 218 148 208z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6"/><path d="M62 80L156 192" stroke="#3a4044" stroke-width="7" stroke-linecap="round"/><path d="M62 80L156 192" stroke="#d9b25a" stroke-width="3.4" stroke-dasharray="2.4 1.6"/>
+<path d="M164 90h52l10 104q0 8-8 8h-36q-8 0-9-8z" fill="url(#k)"/><g stroke="#000" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"><path d="M176 124h36M177 138h37M178 152h37M180 166h37"/></g><path d="M148 184h78q8 0 8 8v10q0 8-8 8h-70q-8 0-8-8z" fill="url(#k)"/>
+<path d="M148 98q-9 18 4 33l11-3-3-30z" fill="#e0641c" stroke="#8a3a0c" stroke-width="1.2"/><path d="M204 208h16v10h-16z" fill="#d9ad48" stroke="#7a5d1e" stroke-width="1.2"/><path d="M200 216h24v10h-24z" fill="url(#k)"/>
+<path d="M74 32H226q24 2 24 32t-24 32H74z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6"/><path d="M220 31h8q26 3 26 33t-26 33h-8z" fill="url(#k)"/><path d="M84 32h18v64H84z" fill="url(#k)"/><path d="M116 52h88v24h-88z" fill="#e0641c"/><path d="M122 64h76" stroke="#fff" stroke-width="5" stroke-opacity=".85"/>
+<path d="M112 40h96" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/><path d="M76 38L44 50v30l32 12z" fill="url(#k)"/><path d="M46 52L20 56v16l26 6z" fill="url(#s)" stroke="#5d656a"/><path d="M22 58H2q-2 0-2 2v8q0 2 2 2h20z" fill="#3a4044"/>`;
+const caulkArt=`<path d="M186 30h20v46h-20z" fill="url(#k)"/><path d="M204 35h54v8h-54z" fill="url(#m)" stroke="#5d656a"/><path d="M250 35h8q8 0 8 9v22h-8V47h-8z" fill="url(#m)" stroke="#5d656a"/><path d="M62 70H196v8H62z" fill="url(#m)" stroke="#5d656a"/>
+<path d="M176 76L160 140q-1 6 5 7l5 1q4 0 5-5l17-66z" fill="url(#m)" stroke="#5d656a" stroke-width="1.4"/><path d="M190 62h22q8 2 9 12l9 74q0 8-8 8h-13q-7 0-8-7z" fill="url(#k)"/><path d="M200 82l10 64" stroke="#fff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>
+<path d="M66 12H188V68H66z" fill="url(#n)" stroke="#8f8a7c" stroke-width="1.6"/><path d="M88 13H172V67H88z" fill="#2f7d6b"/><path d="M88 20H172" stroke="#fff" stroke-opacity=".4" stroke-width="5"/><text x="130" y="48" text-anchor="middle" font-family="Arial,sans-serif" font-size="21" font-weight="700" fill="#fff">CAULK</text>
+<path d="M66 20L52 30v20L66 60z" fill="#e9e5d9" stroke="#8f8a7c" stroke-width="1.4"/><path d="M54 31L0 37v6L54 49z" fill="url(#n)" stroke="#8f8a7c" stroke-width="1.4"/><path d="M0 36.500h7v7H0z" fill="#fffdf6"/><path d="M58 8h9v66h-9zM184 8h9v70h-9z" fill="url(#m)" stroke="#5d656a"/>`;
+const puttyKnife=`<path d="M2 10L2 54L74 46V18z" fill="url(#s)" stroke="#7d858a" stroke-width="1"/><path d="M70 17h20v30H70z" fill="url(#m)" stroke="#6f777c"/><path d="M86 15q46-8 92 1q9 16 0 32q-46 9-92 1z" fill="#a5342a"/><path d="M94 22q38-6 76 0" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M176 20h9q6 12 0 24h-9z" fill="url(#m)" stroke="#6f777c"/>`;
+const puttyArt=puttyKnife+`<path d="M0 16Q12 4 24 15q11 2 9 14 5 9-5 17-9 9-28 4z" fill="#e6cf9c" stroke="#a98c52" stroke-width="1.6"/><path d="M6 20q8-6 16 0" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const paperArt=`<path d="M4 16L146 4l6 74L14 96z" fill="#7a4f28" stroke="#4f3116" stroke-width="1.4"/><path d="M2 12Q0 6 6 6L142 2q7 0 7 6l3 58q0 7-7 7L12 82q-6 0-7-6z" fill="#b98a52" stroke="#7b5426" stroke-width="1.6"/><path d="M10 14L140 9" stroke="#fff" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/><path d="M14 84L152 76" stroke="#5b3716" stroke-width="5"/><text x="78" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="700" fill="#5b3716" fill-opacity=".8" transform="rotate(-3 78 44)">150</text>`;
+const punchArt=`<path d="M0 9.500L34 5h6v14h-6L0 14.500z" fill="url(#m)" stroke="#4b5257" stroke-width="1.2"/><path d="M38 2h62q3 0 3 3v14q0 3-3 3H38z" fill="url(#j)"/><g stroke="#9aa2a7" stroke-opacity=".8" stroke-width="1.5"><path d="M44 3v18M50 3v18M56 3v18M62 3v18M68 3v18M74 3v18M80 3v18M86 3v18M92 3v18"/></g><path d="M102 4h20q3 0 3 3v10q0 3-3 3h-20z" fill="url(#m)" stroke="#4b5257" stroke-width="1.2"/>`;
+const brush2Art=c=>`<path d="M25 108h22l4 30q2 14-3 30-4 20-2 66 0 11-10 11t-10-11q2-46-2-66-5-16-3-30z" fill="url(#v)" stroke="#7b5426" stroke-width="1.4"/><path d="M33 118q-4 16-1 36 3 24 2 74" stroke="#fff" stroke-opacity=".4" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="36" cy="232" r="3.600" fill="#5b3d18"/>
+<path d="M9 74Q8 38 10 20L62 4Q66 38 63 74z" fill="#d9c79c" stroke="#8a7448" stroke-width="1.4"/><g stroke="#a48a55" stroke-width="1.6"><path d="M18 70Q17 42 19 22M28 70Q28 42 29 18M38 70Q39 40 39 15M49 70Q51 40 51 11"/></g>${c?`<path d="M9 48Q9 30 10 20L62 4Q65 22 64.500 42 58 52 50 45T34 51T9 48z" fill="${c}" stroke="#4d4a42" stroke-opacity=".45" stroke-width="1.4"/><path d="M15 25L57 12" stroke="#fff" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"/>`:''}
+<path d="M7 72H65V110H7z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6"/><path d="M7 80H65M7 102H65" stroke="#6f777c" stroke-width="2.2"/><g fill="#5f676c"><circle cx="18" cy="91" r="2.500"/><circle cx="54" cy="91" r="2.500"/></g>`;
+// The mud in them is drawn apart, so there can be less of it.
+const panBack=`<path d="M10 22L30 8H210L230 22V34H10z" fill="#8b9399" stroke="#5d656a" stroke-width="1.6"/>`,panMud=`<path d="M18 60V30Q34 8 62 16Q86 0 118 10Q150 -4 176 14Q206 8 222 30V60z" fill="#efe3c4" stroke="#b9a87c" stroke-width="1.6"/><path d="M44 26q20-12 40-4M112 22q26-14 50-2" stroke="#fff" stroke-opacity=".85" stroke-width="5" fill="none" stroke-linecap="round"/>`,panFront=`<path d="M6 24H234L212 106q-2 8-10 8H38q-8 0-10-8z" fill="url(#m)" stroke="#5d656a" stroke-width="1.8"/><path d="M3 18H237V30H3z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6"/><path d="M30 44L42 98" stroke="#fff" stroke-opacity=".6" stroke-width="6" stroke-linecap="round"/>`;
+const hawkMud=`<path d="M36 64Q40 34 72 32Q84 8 116 12Q150 2 166 30Q196 34 196 64Q116 84 36 64z" fill="#efe3c4" stroke="#b9a87c" stroke-width="1.6"/><path d="M70 42q10-14 30-14M128 24q18 0 24 14" stroke="#fff" stroke-opacity=".85" stroke-width="5" fill="none" stroke-linecap="round"/>`,hawkPlate=`<path d="M98 82h36l-3 22h-30z" fill="url(#k)"/><path d="M101 100h30l5 64q0 9-20 9t-20-9z" fill="url(#v)" stroke="#7b5426" stroke-width="1.4"/><path d="M108 108l-2 54" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><path d="M4 62L34 46H198L228 62V72L214 88H18L4 72z" fill="#7f878c" stroke="#5d656a" stroke-width="1.6"/><path d="M34 46H198L228 63H4z" fill="url(#s)" stroke="#7d858a"/>`,hawkLip=`<path d="M4 63H228V72L214 88H18L4 72z" fill="url(#m)" stroke="#5d656a" stroke-width="1.6"/>`;
+const panArt=panBack+panMud+panFront,hawkArt=hawkPlate+hawkMud+hawkLip;
+const trimPic=`<path d="M9 0H19V7H17.500L16 66L14 73L12 66L10.500 7H9z" fill="#8b949a" stroke="#4b5257"/>`,stripPic=`<g fill="#8b949a" stroke="#4b5257" stroke-width="1">${[0,1,2,3,4,5].map(i=>`<path d="M${-2+i*5.200} 2h4.600v54l-2.300 8-2.300-8z"/>`).join('')}</g><path d="M-3 24H31v5H-3z" fill="#e6cf9c"/>`;
 const nap=[...Array(26)].map((_,i)=>[14+i*6,(i*37)%60]);              // specks in the roller's cover, which go round as it rolls
 const TOOLS={
   gun:{name:'Screw gun',ask:'Grab your screw gun.',art:svg(260,226,gunBody)},
@@ -258,25 +285,38 @@ const TOOLS={
   sander:{name:'Sander',ask:'Grab your sander.',art:svg(220,120,`<g transform="translate(212 8) rotate(90)">${sanderArt}</g>`)},
   sprayer:{name:'Sprayer',ask:'Grab your texture sprayer.',art:svg(230,242,sprayArt)},
   roller:{name:'Paint roller',ask:'Grab your roller.',art:svg(208,264,`<g transform="translate(2 2)">${rollerArt}<g stroke="#d5d0c1" stroke-width="2" stroke-linecap="round">${nap.map(([x,y])=>`<path d="M${x} ${8+y*.85|0}l4 3"/>`).join('')}</g></g>`)},
-  brush:{name:'Paint brush',ask:'Grab your paint brush.',art:svg(200,200,`<g transform="translate(100 104) rotate(38) scale(.86) translate(-52 -126)">${brushArt()}</g>`)},
+  brush:{name:'4-inch brush',ask:'Grab your 4-inch brush.',art:svg(200,200,`<g transform="translate(100 104) rotate(38) scale(.86) translate(-52 -126)">${brushArt()}</g>`)},
   vac:{name:'Vacuum',ask:'Get your vacuum.',art:svg(204,188,vacArt)},
+  nailer:{name:'Air nailer',ask:'Get your air nailer.',art:svg(250,230,nailerArt)},
+  nailset:{name:'Nail set',ask:'Get your nail set.',art:svg(150,120,`<g transform="translate(8 104) rotate(-38) scale(1.32 1.5)">${punchArt}</g>`)},
+  putty:{name:'Putty',ask:'Get your putty.',art:svg(200,190,`<path d="M30 78h124v88q0 12-62 12t-62-12z" fill="#f2f0ea" stroke="#a9a595" stroke-width="2"/><path d="M31 100q61 12 122 0v46q-61 12-122 0z" fill="#a5342a"/><ellipse cx="92" cy="78" rx="62" ry="17" fill="#d9d6cb" stroke="#a9a595" stroke-width="2"/><ellipse cx="92" cy="79" rx="53" ry="12" fill="#e6cf9c"/><path d="M62 78q12-9 26-3t30-2" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/><text x="92" y="136" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" font-weight="700" fill="#fff">PUTTY</text><g transform="translate(92 84) rotate(-44) scale(.66)">${puttyKnife}</g>`)},
+  paper:{name:'Sandpaper',ask:'Get your sandpaper.',art:svg(156,104,`<g transform="translate(0 4)">${paperArt}</g>`)},
+  caulk:{name:'Caulk',ask:'Get your caulk.',art:svg(270,160,caulkArt)},
+  brush2:{name:'2-inch brush',ask:'Get your 2-inch brush.',art:svg(200,200,`<g transform="translate(100 104) rotate(38) scale(.86) translate(-36 -124)">${brush2Art()}</g>`)},
+  pan:{name:'Mud pan',ask:'Get your mud pan or your hawk.',art:svg(240,142,`<g transform="translate(0 23)">${panBack}<g transform="translate(0 -21) scale(1 1.35)">${panMud}</g>${panFront}</g>`)},
+  hawk:{name:'Hawk',ask:'Get your hawk.',art:svg(232,176,hawkArt)},
   'box-dry':{name:'Drywall toolbox',ask:'Open your drywall toolbox.',art:open=>boxTool('#b3392f','#7c241d',dryMark,open,`<g transform="translate(50 74) rotate(-82) scale(.42)">${knife6}</g><g transform="translate(92 -2) scale(.44)">${hammerArt}</g><path d="M66 66V30h8v36z" fill="url(#v)"/>`)},
   'box-paint':{name:'Painting toolbox',ask:'Open your painting toolbox.',art:open=>boxTool('#3a6ea5','#234a75',`<g transform="translate(76 91) scale(.24 .17)">${rollerArt}</g>`,open,`<g transform="translate(52 6) scale(.36)">${brushArt()}</g><g transform="translate(98 8) scale(.34)">${rollerArt}</g>`)},
+  'box-trim':{name:'Finish carpentry toolbox',ask:'Open your finish carpentry toolbox.',art:open=>boxTool('#596068','#363b41',`<g transform="translate(74 90) scale(.215 .2)">${nailerArt}</g>`,open,`<g transform="translate(28 14) scale(.3)">${nailerArt}</g><g transform="translate(112 2) scale(.4)">${hammerArt}</g>`)},
   primer:{name:'Primer',ask:'Get your primer.',art:svg(190,190,`<path d="M30 40V170q0 10 65 10t65-10V40z" fill="url(#s)" stroke="#7f878c" stroke-width="2"/><path d="M31 72q64 12 128 0v76q-64 12-128 0z" fill="#2b5f97"/><path d="M27 56Q95-32 163 56" fill="none" stroke="#7f878c" stroke-width="4"/><ellipse cx="95" cy="40" rx="65" ry="13" fill="#cfd5d9" stroke="#7f878c" stroke-width="2"/><ellipse cx="95" cy="41" rx="56" ry="9" fill="#fff"/><path d="M118 47q1 28 7 28t6-30z" fill="#fff"/><text x="95" y="124" text-anchor="middle" font-family="Arial,sans-serif" font-size="28" font-weight="700" fill="#fff">PRIMER</text>`)},
-  paint:{name:'Paint',ask:'Get your paint.',get art(){return canArt(S.hue)}},
+  paint:{name:'Paint',ask:'Get your paint.',get art(){return canArt(hueOf(pickFor()))}},
   screws:{name:'Screws',ask:'Get your screws.',many:true,art:boxArt('#d8a21a','#b07f08',screwPic,screwPic)},
   nails:{name:'Nails',ask:'Get your nails.',many:true,art:boxArt('#2f64a0','#1f4674',nailPic,nailPic)},
+  brads:{name:'Air nailer nails',ask:'Get the nails for your air nailer.',many:true,art:boxArt('#c8641e','#8f430d',stripPic,trimPic)},
+  finish:{name:'Trim nails',ask:'Get your trim nails.',many:true,art:boxArt('#5a7f3a','#3d5a25',trimPic,trimPic)},
   mud:{name:'Joint compound',ask:'Get your joint compound.',art:svg(190,190,`<path d="M20 34L34 178q1 8 10 8h102q9 0 10-8L170 34z" fill="#f2f0ea" stroke="#a9a595" stroke-width="2"/><path d="M26 80H164L157 150H33z" fill="#2c7a4b"/><path d="M28 60Q95 128 162 60" fill="none" stroke="#7f878c" stroke-width="4"/><ellipse cx="95" cy="34" rx="78" ry="24" fill="#d9d6cb" stroke="#a9a595" stroke-width="2"/><ellipse cx="95" cy="35" rx="68" ry="18" fill="#fbf8ef"/><path d="M52 36q18-16 40-4t44-4" fill="none" stroke="#ddd6c2" stroke-width="5" stroke-linecap="round"/><text x="95" y="112" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="23" fill="#fff">JOINT</text><text x="95" y="135" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="19" fill="#fff">COMPOUND</text>`)},
   tape:{name:'Drywall tape',ask:'Grab your drywall tape.',art:svg(244,124,tailArt+rollArt)}
 };
-const SUPPLIES=['screws','nails','mud','tape','primer','paint'],KIT=['gun','hammer','measure','knife6','knife10','knife12','trowel','curved','sander','sprayer','vac','brush','roller'],there=t=>t==='sprayer'?xt('texture'):t==='vac'?xt('vac'):t==='brush'?xt('paint')&&xt('brush'):t!=='paint'||xt('paint');   // always in the same places
+const SUPPLIES=['screws','nails','mud','tape','brads','finish','primer','paint'],KIT=['gun','hammer','measure','pan','hawk','knife6','knife10','knife12','trowel','curved','sander','sprayer','vac','nailer','nailset','putty','paper','caulk','brush','roller','brush2'],
+  NEEDS={sprayer:()=>xt('texture'),vac:()=>xt('vac'),brush:()=>xt('paint')&&xt('brush'),paint:()=>xt('paint')||xt('trim')&&trimmed(),pan:()=>xt('hawk'),hawk:()=>xt('hawk'),nailer:()=>xt('nailer')&&trimmed(),brads:()=>xt('nailer')&&trimmed(),finish:()=>trimmed(),brush2:()=>xt('trim')&&trimmed()},there=t=>['nailset','putty','paper','caulk'].includes(t)?xt('fill')&&trimmed():!NEEDS[t]||NEEDS[t]();   // always in the same places
 const BLADES={knife6:.8,knife10:1.15,knife12:1.42,trowel:1.3,curved:1.45};                                          // how wide each one is, in feet on the wall
 const isBlade=t=>t in BLADES;
 const here=t=>`The ${TOOLS[t].name.toLowerCase()} ${TOOLS[t].many?'are':'is'} right here.`;
 const img=(w,h,b,scale)=>{const i=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(svg(w,h,b).replace(`width="${w}" height="${h}"`,`width="${w*scale}" height="${h*scale}"`));i.onload=()=>{need=true};return i};      // `scale` only matters to a browser that won't draw it sharper than its own size
 const inHand={roller:img(200,260,rollerArt,2),sander:img(100,200,sanderArt,2),gun:img(260,226,gunBody,2),tail:img(244,124,tailArt,2),knife6:img(200,100,knife6,2),knife12:img(200,200,knife12,2),tape:img(180,124,rollArt,2),hammer:img(200,200,hammerArt,2),trowel:img(100,200,trowelArt('url(#w)'),2),curved:img(100,200,trowelArt('#a5342a',true),2),measure:img(220,170,TOOLS.measure.art.replace(/^.*?<\/defs>|<\/svg>$/gs,''),2)};
-const bare=t=>TOOLS[t].art.replace(/^.*?<\/defs>|<\/svg>$/gs,'');for(const [t,w,h] of [['screws',200,170],['nails',200,170],['mud',190,190],['primer',190,190]])inHand[t]=img(w,h,bare(t),2);
+const bare=t=>TOOLS[t].art.replace(/^.*?<\/defs>|<\/svg>$/gs,'');for(const [t,w,h] of [['screws',200,170],['nails',200,170],['brads',200,170],['finish',200,170],['pan',240,118],['hawk',232,176],['mud',190,190],['primer',190,190]])inHand[t]=img(w,h,bare(t),2);
 inHand.knife10=inHand.knife12;inHand.sprayer=img(230,242,sprayArt,2);PAINTS.forEach((p,n)=>{inHand['roller'+n]=img(200,260,wetRoller(n),2);inHand['brush'+n]=img(104,250,brushArt(rgb(n)),2)});inHand.brush=img(104,250,brushArt(),2);inHand.vac=img(160,142,wandArt,2);inHand.stand=img(140,184,standArt,2);
+for(const [t,w,h,a] of [['nailer',250,230,nailerArt],['caulk',270,160,caulkArt],['putty',190,64,puttyArt],['paper',156,100,paperArt],['punch',126,24,punchArt],['brush2',72,250,brush2Art()],['panBack',240,118,panBack],['panMud',240,118,panMud],['panFront',240,118,panFront],['hawkPlate',232,176,hawkPlate],['hawkMud',232,176,hawkMud],['hawkLip',232,176,hawkLip]])inHand[t]=img(w,h,a,2);PAINTS.forEach((p,n)=>inHand['brush2'+n]=img(72,250,brush2Art(rgb(n)),2));
 // Each tool is made into a picture once, at the size it's drawn on this screen, with one soft shadow from its whole outline. An iPhone given the drawing itself gives every
 // part of it a shadow of its own and cuts them all off in a box, and draws it all over again for every frame.
 const PAD=16,pics={};
@@ -313,6 +353,10 @@ function hiss(t0,dur,vol,type,freq){
 const sfx={
   drive(d){if(quiet())return;tone('sawtooth',110,300,0,d,.13,1500);tone('square',220,610,0,d,.036,2600);hiss(0,d,.075,'bandpass',3200);for(let i=0;i<3;i++)hiss(d+i*.022,.02,.26,'highpass',1600)},
   hammer(v){if(quiet())return;tone('sine',190,85,0,.09,.3*v,900);tone('triangle',2100,1700,0,.05,.07*v);hiss(0,.07,.27*v,'lowpass',1300)},
+  air(){if(quiet())return;hiss(0,.045,.3,'bandpass',1500);tone('sine',170,62,0,.08,.3,700);hiss(.05,.17,.1,'highpass',2600)},      // the air nailer: a thump, then the air going out
+  tink(v){if(quiet())return;tone('triangle',2500,2250,0,.07,.09*v);tone('sine',230,110,0,.07,.2*v,900);hiss(0,.035,.14*v,'highpass',1800)},
+  dab(){if(quiet())return;hiss(0,.09,.2,'lowpass',900)},
+  plop(){if(quiet())return;hiss(0,.14,.24,'lowpass',620);tone('sine',150,70,.02,.14,.16,400)},
   thud(){if(quiet())return;tone('sine',120,46,0,.24,.32,400);hiss(0,.16,.2,'lowpass',500)},
   lift(){if(quiet())return;hiss(0,.22,.25,'bandpass',900)},
   box(){if(quiet())return;hiss(0,.03,.2,'highpass',1700);hiss(.07,.05,.16,'bandpass',900);tone('triangle',420,300,.06,.1,.05,1500)},
@@ -320,7 +364,7 @@ const sfx={
 };
 function rub(v,tool){if(!scrape)return;const t=AC.currentTime,vac=tool==='vac',runs=vac&&!quiet()&&(v>0||auto.length>0||!!P&&!P.idle);hum.gain.setTargetAtTime(runs?.045:0,t,.2);
   if(vac){scrape.f.frequency.setTargetAtTime(640,t,.1);scrape.g.gain.setTargetAtTime(runs?.13:0,t,.2);return}           // comes on and goes off gently, so it doesn't startle anyone
-  const tape=tool==='tape'||tool==='sander';scrape.f.frequency.setTargetAtTime(tape?3800:tool==='roller'?460+v*50:tool==='sprayer'?2300:700+v*110,t,.05);scrape.g.gain.setTargetAtTime(quiet()?0:tool==='sprayer'?(v>0?.2:0):Math.min(tape?.16:.27,v*.05),t,.05)}
+  const tape=tool==='tape'||tool==='sander'||tool==='paper';if(tool==='putty')v=0;scrape.f.frequency.setTargetAtTime(tape?3800:tool==='roller'?460+v*50:tool==='sprayer'?2300:700+v*110,t,.05);scrape.g.gain.setTargetAtTime(quiet()?0:tool==='sprayer'?(v>0?.2:0):Math.min(tape?.16:.27,v*.05),t,.05)}
 let voice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/en.US/i.test(x.lang)&&x.localService&&/natural|david|mark|alex|guy/i.test(x.name))||v.find(x=>/en.US/i.test(x.lang)&&x.localService)||v[0]||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
@@ -566,7 +610,7 @@ function newWall(n){
   for(const s of sheets)for(const x0 of STUDS){if(x0<s.x-.1||x0>s.x+s.w+.1)continue;const x=clamp(x0,s.x+.15,s.x+s.w-.15);for(const r of G()?[.3,2,3.7]:[.2,1.4,2.6,3.8])if(!ops.some(o=>x>o.x-.12&&x<o.x+o.w+.12&&s.y+r>o.y-.12&&s.y+r<o.y+o.h+.12))marks.push({x,y:s.y+r,done:false,s})}
   for(const q of seams){q.k={};for(const k of ['bed','tape','coat','wide','final'])q.k[k]=new Uint8Array(Math.round((q.b-q.a)*8));q.by=sheets.filter(c=>q.h?c.x<q.b&&c.x+c.w>q.a:(c.x===q.at||c.x+c.w===q.at)&&c.y<q.b&&c.y+c.h>q.a)}
   W={n,sheets,seams,marks,screws:[],ops,...trims(ops)};
-  setZone();if(R.pf)R.fw===FW?drawRoom():layout();need=true;
+  setZone();if(R.pf)layout();need=true;
 }
 function sheetPath(c,s,X,Y,kx,ky){                              // the outline of a sheet, with what's cut out of its top or its bottom
   const at=(x,y)=>[X+(x-s.x)*kx,Y+(y-s.y)*ky],e=s.y+s.h,r=s.x+s.w,l=W.ops.filter(o=>o.x>=s.x&&o.x+o.w<=r&&o.y<e&&o.y+o.h>s.y).sort((a,b)=>a.x-b.x),p=[at(s.x,s.y)];
@@ -618,11 +662,12 @@ const paperStrip=(c,L,w)=>{c.fillStyle='#faf7ef';c.fillRect(0,-w,L,2*w);c.fillSt
 const CW=.32,LAP=.07,BOARD=.45;                                  // how wide the casing is, how much of it is over the hole, and how tall the baseboard is, in feet
 const has=p=>p.kind!=='board'||xt('board');
 function trims(ops){
-  const parts=[],nails=[],add=(kind,x,y,w,h,side,o)=>parts.push({kind,x,y,w,h,side,o,up:false}),q=CW-LAP;for(const o of ops)add(o.k,o.x,o.y,o.w,o.h,null,o);
+  const parts=[],nails=[],beads=[],add=(kind,x,y,w,h,side,o)=>parts.push({kind,x,y,w,h,side,o,up:false}),q=CW-LAP;for(const o of ops)add(o.k,o.x,o.y,o.w,o.h,null,o);
   for(const o of ops){const x=o.x-q,y=o.y-q,w=o.w+2*q,win=o.k==='win',h=o.h+q*(win?2:1);add('case',x,y,CW,h,'left',o);add('case',x,y,w,CW,'top',o);add('case',x+w-CW,y,CW,h,'right',o);if(win)add('case',x,y+h-CW,w,CW,'bottom',o)}
   let l=[[0,FW]];for(const o of ops)if(o.k==='door')l=around(l,[{x:o.x-q,w:o.w+2*q}]);for(const [a,b] of l.sort((p,q)=>q[1]-q[0]-p[1]+p[0])){const n=b-a>8.5?2:1;for(let i=0;i<n;i++)add('board',a+(b-a)*i/n,FH-BOARD,(b-a)/n,BOARD)}
-  for(const p of parts)if(p.kind==='case'||p.kind==='board'){const tall=p.h>p.w,L=tall?p.h:p.w,n=L<1?1:L>7?4:L>5?3:2,e=p.side?.85:.35;for(let i=0;i<n;i++){const u=n>1?e+(L-2*e)*i/(n-1):L/2;nails.push({x:p.x+(tall?CW*.5:u),y:p.y+(tall?u:p.h*.5),done:false,p})}}
-  return{parts,nails}}
+  for(const p of parts)if(p.nailed=p.kind==='case'||p.kind==='board'){const tall=p.h>p.w,L=tall?p.h:p.w,n=L<1?1:L>7?4:L>5?3:2,e=p.side?.85:.35;for(let i=0;i<n;i++){const u=n>1?e+(L-2*e)*i/(n-1):L/2;nails.push({x:p.x+(tall?CW*.5:u),y:p.y+(tall?u:p.h*.5),done:false,p})}}
+  for(const p of parts)if(p.nailed){const {side,x,y,w,h}=p,flat=p.kind==='board'||side==='top'||side==='bottom',b={p,h:flat,at:flat?y+(side==='bottom'?h:0):x+(side==='right'?w:0),a:flat?x:y,b:flat?x+w:Math.min(y+h,FH-BOARD)};b.k=new Uint8Array(Math.round((b.b-b.a)*8));beads.push(b)}      // where each piece meets the wall, to caulk
+  return{parts,nails,beads}}
 const CARRY={window:'win',hang:'sheet',door:'door',casing:'case',board:'board'};       // the steps where something's carried from the floor to the wall
 const pieces=()=>st().id==='hang'?W.sheets:W.parts.filter(p=>p.kind===CARRY[st().id]&&has(p));
 const trimLeft=()=>W.nails.filter(m=>!m.done&&!m.q&&m.p.up&&has(m.p));
@@ -633,29 +678,32 @@ function place(p){                                               // it's up. Wha
   for(let y=Math.ceil((p.y+m)*PF);y<Math.min(MH,(p.y+p.h-(s?m:0))*PF);y++)for(let x=Math.max(0,Math.ceil((p.x+(s?m:0))*PF));x<Math.min(FW*PF,(p.x+p.w-(s?m:0))*PF);x++){
     const u=x/PF-p.x,v=y/PF-p.y,r=p.w-u,d=p.h-v;if(s==='left'?v<u+m||b&&d<u+m:s==='right'?v<r+m||b&&d<r+m:s==='top'?u<v+m||r<v+m:s==='bottom'?u<d+m||r<d+m:false)continue;on[y*MW+x]=0}
   touch(p.x*PF-1,p.y*PF-1,(p.x+p.w)*PF+1,(p.y+p.h)*PF+1)}
-function drawTrim(c,p){                                          // white, with a rounded edge. `c` is in feet
+function drawTrim(c,p,t){                                        // with a rounded edge, in the color `t`. `c` is in feet
   const {side,w,h}=p,tall=side==='left'||side==='right',back=side==='right'||side==='bottom',g=tall?c.createLinearGradient(0,0,w,0):c.createLinearGradient(0,0,0,h),l=p.kind==='board'?[[0,'#cbc5b5'],[.06,'#fffefa'],[.17,'#f1eee4'],[.2,'#bdb6a4'],[.25,'#fbf9f2'],[.9,'#f0ede3'],[1,'#c4beae']]:[[0,'#c9c3b3'],[.09,'#fffefa'],[.3,'#f7f5ed'],[.38,'#c8c2b1'],[.47,'#fbf9f3'],[.86,'#ece8dd'],[1,'#b9b2a0']];
-  for(const [a,q] of l)g.addColorStop(back?1-a:a,q);shape(c,p,0,0,1);c.fillStyle=g;c.fill();c.strokeStyle='rgba(84,74,54,.7)';c.lineWidth=.018;c.stroke()}
-function drawDoor(c,w,h){
+  for(const [a,q] of l)g.addColorStop(back?1-a:a,shade(q,t));shape(c,p,0,0,1);c.fillStyle=g;c.fill();
+  if(t===PINE){c.save();shape(c,p,0,0,1);c.clip();c.strokeStyle='rgba(132,84,30,.3)';c.lineWidth=.011;const W=tall?w:h,L=tall?h:w;for(let i=0;i<6;i++){const o=W*(i+.5)/6;c.beginPath();for(let q=0;q<=L+.4;q+=.4){const v=o+Math.sin(q*1.1+i*2.3)*W*.05;tall?c.lineTo(v,q):c.lineTo(q,v)}c.stroke()}c.restore()}
+  shape(c,p,0,0,1);c.strokeStyle='rgba(84,74,54,.7)';c.lineWidth=.018;c.stroke()}
+function drawDoor(c,w,h,t,jamb){                                // bare wood, or painted the color `t`
   const box=(x,y,a,b,f)=>{c.fillStyle=f;c.fillRect(x,y,a,b)};box(0,0,w,h,'#2a2118');for(const [x,y] of [[0,.7],[0,3.3],[0,6],[w-.05,.7],[w-.05,3.3],[w-.05,6]])box(x,y,.05,.3,'#caa064');
-  box(.05,.05,w-.1,h-.05,'#f3f0e7');c.strokeStyle='rgba(84,74,54,.55)';c.lineWidth=.014;c.strokeRect(.05,.05,w-.1,h);box(.15,.15,w-.3,h-.15,'#2f2418');
-  const x=.17,y=.17,a=w-.34,b=h-.2;let g=c.createLinearGradient(x,0,x+a,0);g.addColorStop(0,'#b77f42');g.addColorStop(.2,'#cf9a5b');g.addColorStop(.75,'#c68f50');g.addColorStop(1,'#a87238');box(x,y,a,b,g);
-  c.save();c.beginPath();c.rect(x,y,a,b);c.clip();c.strokeStyle='rgba(104,62,22,.2)';c.lineWidth=.012;for(let i=0;i<22;i++){const u=x+a*(i+.5)/22,j=Math.sin(i*2.1)*.03;c.beginPath();c.moveTo(u,y);c.bezierCurveTo(u+j,y+b*.3,u-j*1.6,y+b*.65,u+j,y+b);c.stroke()}c.restore();
-  const pw=(a-.33*2-.26)/2;for(const [v,q] of [[.32,.95],[1.55,1.95],[3.86,2.2]])for(const u of [.33,.33+pw+.26]){const X=x+u,Y=y+v;box(X,Y,pw,q,'#8d5b28');box(X+.05,Y+.05,pw-.05,q-.05,'#dcab6e');g=c.createLinearGradient(X,Y,X+pw,Y+q);g.addColorStop(0,'#d3a062');g.addColorStop(1,'#b98345');box(X+.05,Y+.05,pw-.1,q-.1,g);c.strokeStyle='rgba(96,58,20,.5)';c.lineWidth=.014;c.strokeRect(X+.13,Y+.13,pw-.26,q-.26)}
+  box(.05,.05,w-.1,h-.05,shade('#f3f0e7',jamb));c.strokeStyle='rgba(84,74,54,.55)';c.lineWidth=.014;c.strokeRect(.05,.05,w-.1,h);box(.15,.15,w-.3,h-.15,'#2f2418');
+  const x=.17,y=.17,a=w-.34,b=h-.2;let g=c.createLinearGradient(x,0,x+a,0);const f=(wood,paint)=>t?shade(paint,t):wood;g.addColorStop(0,f('#b77f42','#e4e0d4'));g.addColorStop(.2,f('#cf9a5b','#fbf9f2'));g.addColorStop(.75,f('#c68f50','#f5f2e9'));g.addColorStop(1,f('#a87238','#dcd7c9'));box(x,y,a,b,g);
+  if(!t){c.save();c.beginPath();c.rect(x,y,a,b);c.clip();c.strokeStyle='rgba(104,62,22,.2)';c.lineWidth=.012;for(let i=0;i<22;i++){const u=x+a*(i+.5)/22,j=Math.sin(i*2.1)*.03;c.beginPath();c.moveTo(u,y);c.bezierCurveTo(u+j,y+b*.3,u-j*1.6,y+b*.65,u+j,y+b);c.stroke()}c.restore()}
+  const pw=(a-.33*2-.26)/2;for(const [v,q] of [[.32,.95],[1.55,1.95],[3.86,2.2]])for(const u of [.33,.33+pw+.26]){const X=x+u,Y=y+v;box(X,Y,pw,q,f('#8d5b28','#a9a393'));box(X+.05,Y+.05,pw-.05,q-.05,f('#dcab6e','#ffffff'));g=c.createLinearGradient(X,Y,X+pw,Y+q);g.addColorStop(0,f('#d3a062','#f8f6ee'));g.addColorStop(1,f('#b98345','#e3dfd2'));box(X+.05,Y+.05,pw-.1,q-.1,g);c.strokeStyle=t?'rgba(60,50,34,.32)':'rgba(96,58,20,.5)';c.lineWidth=.014;c.strokeRect(X+.13,Y+.13,pw-.26,q-.26)}
   for(const v of [.7,3.3,5.9]){box(.125,v,.075,.32,'#c9a24a');c.strokeStyle='#7a5d1e';c.lineWidth=.01;c.strokeRect(.125,v,.075,.32)}
   g=c.createRadialGradient(w-.37,3.58,.01,w-.33,3.63,.12);g.addColorStop(0,'#fff3c4');g.addColorStop(.45,'#d9ad48');g.addColorStop(1,'#8a6518');c.fillStyle='rgba(50,28,8,.4)';c.beginPath();c.arc(w-.31,3.67,.125,0,7);c.fill();c.fillStyle=g;c.beginPath();c.arc(w-.33,3.63,.115,0,7);c.fill()}
-function drawWindow(c,w,h,up){                                   // two sashes, one over the other. Once it's in, the glass is clear
+function drawWindow(c,w,h,up,t,frame){                            // two sashes, one over the other, in the color `t`. Once it's in, the glass is clear. `frame`: only the wood, for the paint
   const line=(x,y,a,b)=>{c.strokeStyle='rgba(84,74,54,.55)';c.lineWidth=.016;c.strokeRect(x,y,a,b)},ring=(x,y,a,b,t,f)=>{c.fillStyle=f;c.beginPath();c.rect(x,y,a,b);c.rect(x+t,y+t,a-2*t,b-2*t);c.fill('evenodd');line(x,y,a,b);line(x+t,y+t,a-2*t,b-2*t)};
-  ring(0,0,w,h,.05,'#2a2118');ring(.05,.05,w-.1,h-.1,.12,'#f4f2ea');const x=.17,a=w-.34,m=h/2;
-  for(const [y,b,f] of [[.17,m-.09,'#e6e3d9'],[m-.06,h-.11-m,'#fbfaf5']]){const q=.11;c.fillStyle=up?'rgba(214,234,244,.2)':'#b9d3e0';c.fillRect(x+q,y+q,a-2*q,b-2*q);
-    c.save();c.beginPath();c.rect(x+q,y+q,a-2*q,b-2*q);c.clip();c.fillStyle='rgba(255,255,255,.26)';for(const [u,k] of [[.25,.3],[.75,.12]]){c.beginPath();c.moveTo(x+a*u,y);c.lineTo(x+a*u+k,y);c.lineTo(x+a*u+k-.8,y+b);c.lineTo(x+a*u-.8,y+b);c.fill()}c.restore();
-    c.fillStyle=f;c.fillRect(w/2-.025,y+q,.05,b-2*q);c.fillRect(x+q,y+b/2-.025,a-2*q,.05);ring(x,y,a,b,q,f)}
+  ring(0,0,w,h,.05,'#2a2118');ring(.05,.05,w-.1,h-.1,.12,shade('#f4f2ea',t));const x=.17,a=w-.34,m=h/2;
+  for(let [y,b,f] of [[.17,m-.09,'#e6e3d9'],[m-.06,h-.11-m,'#fbfaf5']]){const q=.11;if(!frame){c.fillStyle=up?'rgba(214,234,244,.2)':'#b9d3e0';c.fillRect(x+q,y+q,a-2*q,b-2*q);
+    c.save();c.beginPath();c.rect(x+q,y+q,a-2*q,b-2*q);c.clip();c.fillStyle='rgba(255,255,255,.26)';for(const [u,k] of [[.25,.3],[.75,.12]]){c.beginPath();c.moveTo(x+a*u,y);c.lineTo(x+a*u+k,y);c.lineTo(x+a*u+k-.8,y+b);c.lineTo(x+a*u-.8,y+b);c.fill()}c.restore()}
+    f=shade(f,t);c.fillStyle=f;c.fillRect(w/2-.025,y+q,.05,b-2*q);c.fillRect(x+q,y+b/2-.025,a-2*q,.05);ring(x,y,a,b,q,f)}
   c.fillStyle='#b9bfc2';c.fillRect(w/2-.14,m-.05,.28,.07);line(w/2-.14,m-.05,.28,.07)}
-function partPic(p){                                             // drawn once, at the size it is on this screen
-  const k=R.pf*R.dpr;if(p.pic&&p.pic.k===k&&p.pic.up===p.up)return p.pic;const m=2,c=cv(Math.ceil(p.w*k)+2*m,Math.ceil(p.h*k)+2*m),x=c.getContext('2d');x.translate(m,m);x.scale(k,k);p.kind==='door'?drawDoor(x,p.w,p.h):p.kind==='win'?drawWindow(x,p.w,p.h,p.up):drawTrim(x,p);return p.pic={k,up:p.up,c,m:m/R.dpr,w:c.width/R.dpr,h:c.height/R.dpr}}
+function partPic(p,hue){                                         // drawn once, at the size it is on this screen: bare, or all painted
+  const k=R.pf*R.dpr,wood=xt('trim'),key=hue==null?wood?'wood':'white':hue,t=hue!=null?PAINTS[hue].slice(1):wood?PINE:WHITE;if(!p.pics||p.pics.k!==k||p.pics.up!==p.up)p.pics={k,up:p.up};if(p.pics[key])return p.pics[key];
+  const m=2,c=cv(Math.ceil(p.w*k)+2*m,Math.ceil(p.h*k)+2*m),x=c.getContext('2d');x.translate(m,m);x.scale(k,k);isDoor(p)?drawDoor(x,p.w,p.h,hue==null?null:t,t):p.kind==='win'?drawWindow(x,p.w,p.h,p.up,t,hue!=null):drawTrim(x,p,t);return p.pics[key]={c,m:m/R.dpr,w:c.width/R.dpr,h:c.height/R.dpr}}
 function drawParts(){                                            // what's up
-  const {pf,wx,wy}=R;for(const p of W.parts){if(!p.up||!has(p))continue;const o=partPic(p),x=wx+p.x*pf,y=wy+p.y*pf;if(p.side||p.kind==='board'){const d=clamp(.035*pf,1,3);shape(ctx,p,x+d,p.kind==='board'?y-d*.6:y+d,pf);ctx.fillStyle='rgba(40,28,12,.3)';ctx.fill()}ctx.drawImage(o.c,x-o.m,y-o.m,o.w,o.h)}
-  const q=Math.max(1.6,.028*pf);for(const m of W.nails)if(m.done&&m.p.up&&has(m.p)){const x=wx+m.x*pf,y=wy+m.y*pf;ctx.fillStyle='#5a554a';ctx.beginPath();ctx.arc(x,y,q,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(x-q*.3,y-q*.3,q*.35,0,7);ctx.fill()}}
+  const {pf,wx,wy}=R;for(const p of W.parts){if(!p.up||!has(p))continue;const o=partPic(p),x=wx+p.x*pf,y=wy+p.y*pf,q=coatPic(p);if(p.nailed){const d=clamp(.035*pf,1,3);shape(ctx,p,x+d,p.kind==='board'?y-d*.6:y+d,pf);ctx.fillStyle='rgba(40,28,12,.3)';ctx.fill()}ctx.drawImage(o.c,x-o.m,y-o.m,o.w,o.h);if(q)ctx.drawImage(q.c,x-o.m,y-o.m,o.w,o.h)}
+  if(xt('fill'))drawBeads();drawNails()}
 // On the floor the long ones lie on their side. The next one is in front, and it stands up as it's carried.
 const floorDeep=()=>R.fb-(R.wy+FH*R.pf),onSide=p=>p.h>p.w*1.5,depth=p=>{const d=(onSide(p)?p.w:p.h)*R.pf;return d*Math.min(p.kind==='door'||p.kind==='win'?.3:.8,floorDeep()*.42/d)};
 const stackStep=()=>{const l=pieces().filter(p=>!p.up);return l.length>1?Math.min(depth(l[0])*1.2,floorDeep()*.74/l.length):0};
@@ -674,6 +722,115 @@ function drawHoles(c,rnd,sw){                                    // the framing 
       c.fillStyle='#75563a';c.fillRect(x+w*.7,y+h*.56,w*.045,h*.26);for(const [a,b,k] of [[.72,.44,1],[.62,.5,.75],[.83,.5,.75],[.73,.35,.7]])e(a,b,.15*k,.12*k,'#5d8a4a');for(const [a,b,k] of [[.68,.4,.6],[.6,.47,.4],[.79,.46,.4]])e(a,b,.12*k,.09*k,'#74a05c')}
     else{g.addColorStop(0,'#8d8371');g.addColorStop(1,'#b3a88f');c.fillStyle=g;c.fillRect(x,y,w,h);const f=Math.min(.5*pf,h*.1);poly(c,[[x,y+h],[x+w,y+h],[x+w,y+h-f],[x,y+h-f]],'#8a6a40');g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(24,16,6,.55)');g.addColorStop(.35,'rgba(24,16,6,.08)');g.addColorStop(1,'rgba(24,16,6,.3)');c.fillStyle=g;c.fillRect(x,y,w,h)}
     g=c.createLinearGradient(0,y,0,y+.35*pf);g.addColorStop(0,'rgba(24,16,6,.45)');g.addColorStop(1,'rgba(24,16,6,0)');c.fillStyle=g;c.fillRect(x,y,w,.35*pf);c.restore()}}
+
+// ==== finishing the trim ====
+// Setting the nails, filling the holes, sanding the putty, caulking, then painting it all with the small brush. What's been done is kept with each nail, each joint and each piece, as it is for the wall.
+const trimmed=()=>!!W&&W.nails.some(m=>has(m.p));                 // there's trim to nail on this wall
+const upTrim=p=>p.up&&has(p),isDoor=p=>p.kind==='door',guiding=()=>G()&&!mine()&&!free();
+const proud=()=>W.nails.filter(m=>m.done&&!m.sunk&&!m.q&&upTrim(m.p)),nailHoles=()=>W.nails.filter(m=>m.sunk&&!m.full&&upTrim(m.p)),lumps=()=>W.nails.filter(m=>m.full&&!m.flat&&upTrim(m.p));       // standing out of the wood, sunk into it, and filled but still rough
+const beadGaps=()=>W.beads.filter(b=>upTrim(b.p)).flatMap(b=>runsIn(b,i=>!b.k[i],b.k.length,(b.b-b.a)/b.k.length));
+function runsIn(s,no,n,u,slack=0){const o=[];for(let i=0;i<n;i++)if(no(i)){let j=i+1,e=j;while(j<n&&(no(j)||j-e<slack)){if(no(j))e=j+1;j++}o.push([s,s.a+i*u,Math.min(s.b,s.a+e*u)]);i=e}return o}      // [the line, where a stretch of it that's still to do starts, where it ends]
+// The paint on a piece: a small map of it, 32 spots to a foot, with the color that's on each. What they see is drawn from the same map that says what's left.
+const RES=32;
+function runsOf(p){                                              // the lines the brush goes along to cover all of it
+  const l=[],add=(h,at,a,b,r)=>l.push({h,at,a,b,r,p}),{x,y,w,h}=p;
+  if(p.kind==='board')add(true,y+h/2,x,x+w,.27);else if(p.kind==='case')p.h>p.w?add(false,x+w/2,y,y+h,.21):add(true,y+h/2,x,x+w,.21);
+  else if(isDoor(p)){const n=5;for(let i=0;i<n;i++)add(false,x+(i+.5)*w/n,y,y+h,w/n/2+.05)}
+  else{const m=h/2,o=.17;add(false,x+o,y,y+h,.2);add(true,y+o,x,x+w,.2);add(false,x+w-o,y,y+h,.2);add(true,y+h-o,x,x+w,.2);add(true,y+m+.01,x,x+w,.16);add(false,x+w/2,y,y+h,.14);add(true,y+.17+(m-.09)/2,x,x+w,.14);add(true,y+m-.06+(h-.11-m)/2,x,x+w,.14)}
+  return l}
+function shows(p,u,v){                                           // there's wood there, and nothing over it
+  const {w,h}=p;if(p.kind==='board')return true;
+  if(p.kind==='case'){const d=h-v,r=w-u,b=p.o.k==='win';return p.side==='left'?v>=u&&(!b||d>=u):p.side==='right'?v>=r&&(!b||d>=r):p.side==='top'?u>=v&&r>=v:u>=d&&r>=d}
+  if(u<LAP||v<LAP||u>w-LAP||!isDoor(p)&&v>h-LAP)return false;if(isDoor(p))return true;
+  const m=h/2,q=.02,glass=(y,b)=>{const a=.28,c=w/2;return v>y+.11+q&&v<y+b-.11-q&&Math.abs(v-y-b/2)>.025+q&&(u>a+q&&u<c-.025-q||u>c+.025+q&&u<w-a-q)};return !glass(.17,m-.09)&&!glass(m-.06,h-.11-m)}
+function face(p){
+  if(p.g)return p;const w=p.gw=Math.ceil(p.w*RES-.01),h=p.gh=Math.ceil(p.h*RES-.01);p.g=new Uint8Array(w*h);p.at=new Uint16Array(w*h);p.runs=runsOf(p);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const u=(x+.5)/RES,v=(y+.5)/RES;if(!shows(p,u,v))continue;let b=0,bd=9;p.runs.forEach((s,j)=>{const d=Math.abs((s.h?p.y+v:p.x+u)-s.at)/s.r;if(d<bd){bd=d;b=j}});const s=p.runs[b];p.at[y*w+x]=1+b*100+clamp(((s.h?p.x+u:p.y+v)-s.a)*8|0,0,99)}      // which line covers it, and how far along
+  return count(p)}
+const painted=(p,i)=>isDoor(p)&&S.dhue!=null?p.g[i]===S.dhue+1:p.g[i]>0;         // a door that was partly done in another color isn't finished
+function count(p){let n=0;for(let i=0;i<p.g.length;i++)if(p.at[i]&&!painted(p,i))n++;p.left=n;p.gone=null;p.fresh=true;return p}
+function unpainted(p){                                           // the stretches of its lines that still have bare wood
+  face(p);if(p.gone)return p.gone;if(!p.left)return p.gone=[];const n=p.runs.map(()=>new Uint8Array(100));for(let i=0;i<p.g.length;i++)if(p.at[i]&&!painted(p,i))n[(p.at[i]-1)/100|0][(p.at[i]-1)%100]=1;
+  return p.gone=p.runs.flatMap((s,j)=>runsIn(s,i=>n[j][i],Math.ceil((s.b-s.a)*8),.125,3))}
+const coatParts=k=>W.parts.filter(p=>upTrim(p)&&(k==='pdoor')===isDoor(p)),coatGaps=k=>coatParts(k).flatMap(unpainted);
+const coated=k=>!xt('trim')||coatParts(k).every(p=>!face(p).left);
+const BARE=3;                                                    // the widest bare strip that gets shut, in spots, where there's paint on one side and paint or the end of the wood on the other. Under an inch: too thin to go back for
+function brushOn(p,x0,y0,x1,y1,r,c){
+  face(p);const {gw,gh,g,at}=p,X=(x0-p.x)*RES-.5,Y=(y0-p.y)*RES-.5,dx=(x1-x0)*RES,dy=(y1-y0)*RES,L=dx*dx+dy*dy||1,l=Math.sqrt(L),q=r*RES,bx0=Math.max(0,Math.min(X,X+dx)-q-1|0),bx1=Math.min(gw-1,Math.max(X,X+dx)+q+1|0),by0=Math.max(0,Math.min(Y,Y+dy)-q-1|0),by1=Math.min(gh-1,Math.max(Y,Y+dy)+q+1|0);
+  if(bx0>bx1||by0>by1)return false;let any=false;
+  for(let y=by0;y<=by1;y++)for(let x=bx0;x<=bx1;x++){const u=clamp(((x-X)*dx+(y-Y)*dy)/L,0,1),d=Math.hypot(x-X-u*dx,y-Y-u*dy),w=q*(.94+.06*Math.sin((Math.abs(dy)>Math.abs(dx)?y:x)*.7+(x+y)*.15));if(d<w&&g[y*gw+x]!==c+1){g[y*gw+x]=c+1;if(at[y*gw+x])any=true}}
+  if(!any)return false;const shut=[],look=(x,y,a,b)=>{for(let n=1;n<=BARE+1;n++){const u=x+a*n,v=y+b*n,i=v*gw+u;if(u<0||v<0||u>=gw||v>=gh||!at[i])return[n,0];if(g[i])return[n,1]}return[99,0]};
+  for(let y=Math.max(0,by0-4);y<=Math.min(gh-1,by1+4);y++)for(let x=Math.max(0,bx0-4);x<=Math.min(gw-1,bx1+4);x++){const i=y*gw+x;if(!at[i]||g[i])continue;for(const [a,b] of [[1,0],[0,1]]){const m=look(x,y,a,b),n=look(x,y,-a,-b);if(m[1]+n[1]&&m[0]+n[0]-1<=BARE){shut.push(i);break}}}
+  for(const i of shut)g[i]=c+1;count(p);need=true;return true}
+function bareAt(m){const p=m.p;need=true;if(!p.g)return;const q=.07*RES,X=(m.x-p.x)*RES,Y=(m.y-p.y)*RES;let any=false;for(let y=Math.max(0,Y-q|0);y<Math.min(p.gh,Y+q);y++)for(let x=Math.max(0,X-q|0);x<Math.min(p.gw,X+q);x++)if(p.g[y*p.gw+x]&&Math.hypot(x+.5-X,y+.5-Y)<q){p.g[y*p.gw+x]=0;any=true}if(any)count(p)}      // a nail, putty or sandpaper on a piece that's painted already: that spot needs paint again
+// What the tools do. Each of them only works on the trim.
+const FINE={putty:'putty',paper:'rub',caulk:'caulk',brush2:'trim'},fine=()=>FINE[S.tool]===doing();
+const passes=(q,x0,y0,x1,y1,r)=>{const dx=x1-x0,dy=y1-y0,u=clamp(((q.x-x0)*dx+(q.y-y0)*dy)/(dx*dx+dy*dy||1e-9),0,1);return Math.hypot(q.x-x0-u*dx,q.y-y0-u*dy)<r};
+function onDoor(x,y){const t=st().id;if(guiding()&&(t==='trim'||t==='pdoor'))return t==='pdoor';const d=W.parts.find(p=>isDoor(p)&&p.up);return !!d&&x>d.x+.12&&x<d.x+d.w-.12&&y>d.y+.12}         // the brush is on the door, and not on the casing around it. Each has its own color, so it only ever paints one of them
+function workTrim(j,x0,y0,x1,y1,s,as){
+  const L=Math.hypot(x1-x0,y1-y0),hit=()=>{if(P)P.did=true;need=true},r=mine()||free()?.24:.34;
+  if(j==='putty'){for(const m of nailHoles())if(as?m===as:passes(m,x0,y0,x1,y1,r)){m.full=true;m.rub=0;S.at=m;bareAt(m);sfx.dab();hit()}return check()}
+  if(j==='rub'){let on=false;for(const m of lumps())if(as?m===as:passes(m,x0,y0,x1,y1,r)){on=true;m.rub=(m.rub||0)+L;hit();if(m.rub>=.5){m.flat=true;S.at=m;bareAt(m)}}if(on)puffs(x1,y1);return check()}
+  if(j==='caulk'){for(const b of s?[s]:W.beads){if(!upTrim(b.p))continue;const n=b.k.length,u=(b.b-b.a)/n;for(let i=0;i<n;i++){const v=b.a+(i+.5)*u;if(!b.k[i]&&(s?v>Math.min(b.h?x0:y0,b.h?x1:y1)-u*.51&&v<Math.max(b.h?x0:y0,b.h?x1:y1)+u*.51:passes(b.h?{x:v,y:b.at}:{x:b.at,y:v},x0,y0,x1,y1,.2))){b.k[i]=1;S.on=pieceName(b);hit()}}}return check()}
+  if(S.dip==null)return;const d=s&&s.p?isDoor(s.p):onDoor(x1,y1);for(const p of W.parts)if(upTrim(p)&&isDoor(p)===d&&brushOn(p,x0,y0,x1,y1,s?s.r:d?.33:p.kind==='win'?.16:.22,S.dip)){S.on=pieceName(s&&s.p?s:{p});hit()}check()}
+function puffs(x,y){const q=Math.random;for(let i=0;i<2&&dust.length<420;i++)dust.push({x:x+(q()-.5)*.4,y:y+(q()-.5)*.2,dx:(q()-.5)*.25,v:.4+q()*.9,r:.01+q()*.016,t:now,ms:500+q()*400})}
+const offRun=(l,x,y)=>Math.max(0,offSeam(l[0],x,y))+Math.max(0,l[1]-(l[0].h?x:y),(l[0].h?x:y)-l[2]);
+function tapTrim(x,y){                                           // one touch. It goes to the nearest one, or with everything left to them, only to what's right there
+  const j=doing(),arm=mine()?Math.max(.4,24/R.pf):1.6,no=()=>{S.act=now-1e4;say(own()?toolLine():lineFor())};
+  if(j==='putty'||j==='rub'){const l=j==='putty'?nailHoles():lumps(),c=near(l,{x,y});if(!c||Math.hypot(c.x-x,c.y-y)>arm)return no();
+    if(j==='putty')auto.push({x0:c.x-.1,y0:c.y-.1,x1:c.x+.08,y1:c.y+.06,d:240,as:c});else for(const q of [1,-1,1])auto.push({x0:c.x-.24*q,y0:c.y,x1:c.x+.24*q,y1:c.y,d:170,as:c});return}
+  const all=j==='caulk'?beadGaps():coatParts(onDoor(x,y)?'pdoor':'trim').flatMap(unpainted),any=j==='caulk'?[]:coatParts(onDoor(x,y)?'pdoor':'trim').flatMap(p=>face(p).runs.map(s=>[s,s.a,s.b])),lim=guiding()?99:mine()?arm+.2:1.3;
+  const g=[all,any].map(l=>l.filter(q=>offRun(q,x,y)<lim).sort((p,q)=>offRun(p,x,y)-offRun(q,x,y))[0]).find(q=>q);if(!g)return no();const [s,a,b]=g,d=s.p&&isDoor(s.p)&&j!=='caulk',u=s.h?x:y;
+  if(mine()||free()){const w=.3;j==='caulk'&&!free()?along(s,u-w,u+w,240):auto.push(s.h?{x0:x-w,y0:y,x1:x+w,y1:y,d:240}:{x0:x,y0:y-w,x1:x,y1:y+w,d:240});return}
+  const l=d&&G()?9:G()?1.7:.75,c=G()?clamp(u,Math.min(a+1.7,b),Math.max(b-1.7,a)):u;along(s,c-l,c+l,d?1100:G()?900:420)}
+function lineNear(l,x,y,dx,dy,cur,reach){                        // the one they're going along
+  let best=null,bs=1e9;for(const s of l){const d=offSeam(s,x,y);if(d>reach)continue;const q=d+(1-Math.abs(s.h?dx:dy))*.9*(dx||dy?1:0)-(s===cur?.35:0);if(q<bs){bs=q;best=s}}return best}
+function slideTrim(dt){                                          // dragging one of them
+  const j=doing(),x=clamp(P.sx,0,FW),y=clamp(P.sy,0,FH);let s=null,a=x,b=y,fx=clamp(P.fx,0,FW),fy=clamp(P.fy,0,FH);const d=j==='trim'&&!mine()&&!free()&&onDoor(x,y);
+  if(j==='caulk'&&!free())s=lineNear(W.beads.filter(b=>upTrim(b.p)),x,y,P.dx,P.dy,P.lock,mine()?.5:G()?99:1.7);
+  else if(d){const p=W.parts.find(isDoor),to=(u,v)=>[clamp(u,p.x+.22,p.x+p.w-.22),clamp(v,p.y+.2,FH)];[a,b]=to(x,y);[fx,fy]=to(fx,fy)}
+  else if(j==='trim'&&!mine()&&!free())s=lineNear(coatParts('trim').flatMap(p=>face(p).runs),x,y,P.dx,P.dy,P.lock,guiding()?99:1.2);
+  if(s){const to=(u,v)=>s.h?[toEnd(clamp(u,s.a,s.b),s.a,s.b),s.at]:[s.at,toEnd(clamp(v,s.a,s.b),s.a,s.b)];[a,b]=to(x,y);[fx,fy]=to(fx,fy)}
+  if(P.lx==null||s!==P.lock){[P.lx,P.ly]=P.lx==null?[fx,fy]:[a,b];P.lock=s}
+  const q=Math.hypot(a-P.lx,b-P.ly);if(q<=.012)return;work(P.lx,P.ly,a,b,s);aim(a,b,a-P.lx,b-P.ly,q);speed=Math.max(speed,q/dt*1000);P.lx=a;P.ly=b}
+// Drawing it: the gap along the wall until it's caulked, what each nail looks like now, and the paint.
+const PINE=[232,192,134],WHITE=[255,255,255],shade=(q,t)=>{const v=parseInt(q.slice(1),16);return `rgb(${[16,8,0].map((s,i)=>Math.round((v>>s&255)*t[i]/255))})`};
+const spareCv=[cv(1,1),cv(1,1)],scratch=(n,w,h)=>{const c=spareCv[n];if(c.width!==w||c.height!==h){c.width=w;c.height=h}return c};      // the same two each time: an iPhone runs out of room for new ones
+function coatPic(p){                                             // the piece in its color, wherever there's paint on it
+  if(!p.g)return null;const k=R.pf*R.dpr;if(p.coat&&p.coat.k===k&&!p.fresh)return p.coat;const hues=[...new Set(p.g)].filter(v=>v);p.fresh=false;if(!hues.length)return p.coat=null;
+  const o=partPic(p),w=o.c.width,h=o.c.height,c=p.coat&&p.coat.c.width===w&&p.coat.c.height===h?p.coat.c:cv(w,h),x=c.getContext('2d'),m=scratch(0,p.gw,p.gh),y=m.getContext('2d'),t=scratch(1,w,h),z=t.getContext('2d');x.clearRect(0,0,w,h);
+  for(const v of hues){const d=y.createImageData(p.gw,p.gh);for(let i=0;i<p.g.length;i++)if(p.g[i]===v)d.data[i*4+3]=255;y.putImageData(d,0,0);
+    z.globalCompositeOperation='copy';z.drawImage(partPic(p,v-1).c,0,0);z.globalCompositeOperation='destination-in';z.imageSmoothingQuality='high';z.drawImage(m,1,1,p.gw/RES*k+2,p.gh/RES*k+2);x.drawImage(t,0,0)}
+  return p.coat={k,c}}
+const hueAt=(p,x,y)=>p.g?p.g[clamp((y-p.y)*RES|0,0,p.gh-1)*p.gw+clamp((x-p.x)*RES|0,0,p.gw-1)]:0;
+function drawBeads(){
+  const {pf,wx,wy}=R,dark='rgba(44,34,18,.62)';for(const b of W.beads){if(!upTrim(b.p))continue;const n=b.k.length,u=(b.b-b.a)/n,is=i=>{if(!b.k[i])return dark;const v=b.a+(i+.5)*u,s=.05,h=b.h?hueAt(b.p,v,b.p.side==='bottom'?b.at-s:b.at+s):hueAt(b.p,b.p.side==='right'?b.at-s:b.at+s,v);return h?rgb(h-1):'#fbf9f2'};
+    for(let i=0;i<n;){const c=is(i);let j=i+1;while(j<n&&is(j)===c)j++;const p=b.a+i*u,q=b.a+j*u,w=c===dark?clamp(.026*pf,1.3,3):clamp(.05*pf,2.2,5);ctx.fillStyle=c;const [X,Y,A,B]=b.h?[wx+p*pf,wy+b.at*pf-w/2,(q-p)*pf,w]:[wx+b.at*pf-w/2,wy+p*pf,w,(q-p)*pf];ctx.fillRect(X,Y,A,B);
+      if(c!==dark){ctx.fillStyle='rgba(70,58,36,.28)';b.h?ctx.fillRect(X,Y-.8,A,.9):ctx.fillRect(b.p.side==='right'?X+w-.1:X-.8,Y,.9,B)}i=j}}}
+function drawNails(){
+  const {pf,wx,wy}=R,q=clamp(.043*pf,2,5.5),dot=(x,y,r,f)=>{ctx.fillStyle=f;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+  for(const m of W.nails){if(!m.done||!upTrim(m.p))continue;const x=wx+m.x*pf,y=wy+m.y*pf,h=hueAt(m.p,m.x,m.y);
+    if(!xt('fill')&&!m.full){dot(x,y,q*.7,h?rgb(h-1):'#5a554a');dot(x-q*.2,y-q*.2,q*.25,'rgba(255,255,255,.55)');if(h){ctx.strokeStyle='rgba(40,28,12,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,q*.7,0,7);ctx.stroke()}}
+    else if(!m.sunk){dot(x+q*.3,y+q*.4,q*1.05,'rgba(30,20,8,.4)');dot(x,y,q,'#59626a');dot(x,y,q*.78,'#c3cacf');dot(x-q*.25,y-q*.25,q*.3,'#fff')}
+    else if(!m.full){dot(x,y,q*1.05,'rgba(255,255,255,.35)');dot(x,y,q*.85,'#2b2015')}
+    else if(!m.flat){const u=1-.35*Math.min(1,(m.rub||0)*2);dot(x+q*.35,y+q*.45,q*1.7*u,'rgba(50,34,10,.32)');ctx.fillStyle='#e6cf9c';ctx.strokeStyle='#a98c52';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<9;i++){const a=i/9*Math.PI*2,r=q*u*(1.55+.35*Math.sin(i*2.4+m.x*9));ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.stroke();dot(x-q*.4,y-q*.5,q*.4,'rgba(255,255,255,.6)')}
+    else if(!h)dot(x,y,q*.85,xt('trim')?'#f0dcae':'#f4efe0')}}
+function drawRings(){                                            // around what the tool in their hand, or this step, is for
+  if(S.full||S.demo&&!S.tool)return;const id=st().id,t=S.tool,l=t==='nailset'||id==='set'?proud():t==='putty'||id==='putty'?nailHoles():id==='rub'||t==='paper'&&fine()?lumps():[],{pf,wx,wy}=R,q=headPx();
+  for(const m of l){const x=wx+m.x*pf,y=wy+m.y*pf;if(P&&P.grab&&P.over===m){ctx.fillStyle='rgba(255,190,20,.6)';ctx.beginPath();ctx.arc(x,y,q*2,0,7);ctx.fill()}ctx.beginPath();ctx.arc(x,y,q*1.15,0,7);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(3.4,q*.62);ctx.stroke();ctx.strokeStyle='#1f62c4';ctx.lineWidth=Math.max(1.8,q*.34);ctx.stroke()}}
+// The pan or the hawk, in their other hand while they mud. There's less in it as they go, and the joint compound fills it again.
+let held2=null;const LOAD=18;                                    // where it is, and how many feet of seam it does. A screw takes a lot less
+const muddy=()=>fits(S.st,'mud');
+function stepHold(dt){
+  if(!S.hold)return;if(S.load<=0&&!P&&!auto.length&&!S.demo&&!S.full&&S.have.has('mud')&&muddy()){S.have.delete('mud');S.praise=null;if(!own())sayNeed();drawBench()}         // only in a step that needs mud, so an empty one never stops anything else
+  if(!isBlade(S.tool)){held2=null;return}
+  const w=holdSize()/R.pf,half=w/2,x=T&&rest<.5?T.x-half-.55:FW/2-Math.min(R.aw*.21/R.pf,BLADES[S.tool]*(S.tool==='knife6'?2:1))-half-.25,lo=(R.fl+14-R.wx)/R.pf+half,hi=(R.fr-14-R.wx)/R.pf-half,to=clamp(x,lo,Math.max(lo,hi));      // beside them as they go, between the radio and the light
+  if(!held2)held2={x:to,l:S.load};const d=to-held2.x,e=S.load-held2.l;if(Math.abs(d)>.01){held2.x+=d*(1-Math.exp(-dt/120));need=true}if(Math.abs(e)>.004){held2.l+=e*(1-Math.exp(-dt/140));need=true}}
+const holdSize=()=>Math.min(clamp(1.9*R.pf,74,200),floorDeep()*1.5);
+function drawHold(){
+  if(!S.hold||!held2||!isBlade(S.tool))return;const {pf,wx,wy,fb}=R,pan=S.hold==='pan',w=holdSize(),k=w/(pan?240:232),h=k*(pan?118:176),x=wx+held2.x*pf-w/2,fy=wy+FH*pf,y=pan?fy+(fb-fy-h)*.6:fy+(fb-fy)*.5-h*.42,l=clamp(held2.l,0,1),m=PAD;
+  const put=(id,sh)=>{const o=pic(id,w,h,1);if(!o)return;if(sh){ctx.globalAlpha=.42;ctx.drawImage(o.b,x-m+4,y-m+6,w+2*m,h+2*m);ctx.globalAlpha=1}ctx.drawImage(o.a,x-m,y-m,w+2*m,h+2*m)},base=(pan?60:66)*k;
+  put(pan?'panBack':'hawkPlate',true);if(l>.02){ctx.save();ctx.translate(0,y+base);ctx.scale(1,lerp(pan?.5:.25,pan?1.35:1,l));ctx.translate(0,-y-base);if(!pan){const c=x+w/2;ctx.translate(c,0);ctx.scale(lerp(.45,1,l),1);ctx.translate(-c,0)}put(pan?'panMud':'hawkMud');ctx.restore()}put(pan?'panFront':'hawkLip')}
 
 // ==== the job ====
 const STAGES=[
@@ -697,23 +854,30 @@ const STAGES=[
   {id:'door',line:'Put in the door.',good:'Good.'},
   {id:'casing',line:'Put up the casing.',good:'Looks good.'},
   {id:'board',line:'Put in the baseboard.',good:'Looks good.'},
-  {id:'nail',line:'Nail on the trim.',good:''},
+  {id:'nail',line:'Nail on the trim.',good:'That’s on there good.'},
+  {id:'set',line:'Set the nails.',good:'Good.'},                                                             // only the ones put in with the hammer
+  {id:'putty',line:'Putty the nail holes.',good:'Good.'},
+  {id:'rub',line:'Sand the putty smooth.',good:'Nice and smooth.'},
+  {id:'caulk',line:'Caulk around the trim.',good:'Nice and clean.'},
+  {id:'trim',line:'Paint the trim.',good:'Looks good.'},
+  {id:'pdoor',line:'Paint the door.',good:'Looks good.'},
   {id:'done',line:'That’s a good-looking wall.'}];
-const S={started:false,st:0,full:false,tool:null,chose:null,have:new Set(),box:null,kept:false,demo:false,shown:new Set(),last:0,redo:0,line:'',wallN:0,act:0,said:0,miss:0,by:{},can:'primer',hue:null,pick:false,got:null,open:null,peek:0};      // got: screws, nails, mud or primer picked up, and nothing to use it with yet. can: what's on the roller. hue: the paint they picked. pick: they're choosing one
+const S={started:false,st:0,full:false,tool:null,chose:null,have:new Set(),box:null,kept:false,demo:false,shown:new Set(),last:0,redo:0,line:'',wallN:0,act:0,said:0,miss:0,by:{},can:'primer',hue:null,tint:null,dhue:null,dip:null,on:null,hold:null,load:1,pick:false,got:null,open:null,peek:0};      // got: screws, nails, mud or primer picked up, and nothing to use it with yet. can: what's on the roller. hue: the paint they picked for the walls. tint, dhue: for the trim and the door. dip: what's on the small brush. on: the piece of trim they're doing. hold, load: the pan or the hawk, and how full it is. pick: they're choosing a color
 const st=()=>STAGES[S.st],key=()=>st().key||st().id,SPOTS=STAGES.findIndex(s=>s.id==='spots'),SPOTS2=STAGES.findIndex(s=>s.key==='spots2'),SEAM=['bed','coat','wide','final'];
 // Any tool works at any time. What the tool does is up to the tool (doing), what's been done is kept with the wall, and the
 // step is only the first thing still left to do, which is what the words at the top and the pointing hand go by.
-const JOB={gun:'screw',hammer:'screw',tape:'tape',sander:'sand',sprayer:'spray',vac:'vacuum'},wets=t=>t==='roller'||t==='brush',loaded=()=>S.can==='paint'&&S.hue!=null&&xt('paint');
-const doing=()=>isBlade(S.tool)?'mud':wets(S.tool)?loaded()?'paint':'prime':JOB[S.tool];
+const JOB={gun:'screw',hammer:'screw',nailer:'screw',nailset:'screw',...FINE,tape:'tape',sander:'sand',sprayer:'spray',vac:'vacuum'},wets=t=>t==='roller'||t==='brush',loaded=()=>S.can==='paint'&&S.hue!=null&&xt('paint');
+const doing=()=>isBlade(S.tool)?'mud':wets(S.tool)?loaded()?'paint':'prime':S.tool==='paper'&&S.st<=stepOf('sand')?'sand':JOB[S.tool];       // sandpaper does for the walls too, while there's mud to sand
 const STEP={sand:'sand',spray:'texture',prime:'prime',paint:'paint'};              // the work that goes over the whole wall, and the step it's for
 const binAt=(s,u)=>clamp((u-s.a)*8|0,0,s.k.bed.length-1);
 const live=()=>W.seams.filter(s=>s.by.every(c=>c.up));             // a seam is there once the sheets on both sides are
-const openMarks=()=>[...W.marks.filter(m=>!m.done&&!m.q&&m.s.up),...trimLeft()];
+const openMarks=()=>S.tool==='nailset'?proud():[...W.marks.filter(m=>!m.done&&!m.q&&m.s.up),...trimLeft()];
 const spotsLeft=k=>W.screws.filter(c=>!(k==='spots2'?c.cov2:c.cov));
-const gaps=(k=key())=>{const o=[];for(const s of live()){const v=s.k[k],n=v.length,no=i=>!v[i]&&!(k==='bed'&&s.k.tape[i]);for(let i=0;i<n;i++)if(no(i)){let j=i;while(j<n&&no(j))j++;o.push([s,s.a+i/8,s.a+j/8]);i=j}}return o};
+const gaps=(k=key())=>{if(k==='caulk')return beadGaps();if(k==='trim'||k==='pdoor')return coatGaps(k);const o=[];for(const s of live()){const v=s.k[k],n=v.length,no=i=>!v[i]&&!(k==='bed'&&s.k.tape[i]);for(let i=0;i<n;i++)if(no(i)){let j=i;while(j<n&&no(j))j++;o.push([s,s.a+i/8,s.a+j/8]);i=j}}return o};
 const holes=k=>gaps(k).some(g=>g[2]-g[1]>.3);                      // a stretch of seam over 3 inches long still to do
 function isDone(i){
-  const id=STAGES[i].id,k=STAGES[i].key||id;if(id==='hang')return W.sheets.every(s=>s.up);if(CARRY[id])return W.parts.every(p=>p.kind!==CARRY[id]||!has(p)||p.up);if(id==='nail')return W.nails.every(m=>!has(m.p)||m.done);if(id==='screw')return W.marks.every(m=>m.done);
+  const id=STAGES[i].id,k=STAGES[i].key||id;if(id==='hang')return W.sheets.every(s=>s.up);if(CARRY[id])return W.parts.every(p=>p.kind!==CARRY[id]||!has(p)||p.up);if(id==='nail')return W.nails.every(m=>!has(m.p)||m.done);
+  if(id==='set')return !xt('fill')||!proud().length;if(id==='putty')return !xt('fill')||!nailHoles().length;if(id==='rub')return !xt('fill')||!lumps().length;if(id==='caulk')return !xt('fill')||!holes(k);if(id==='trim'||id==='pdoor')return coated(id);if(id==='screw')return W.marks.every(m=>m.done);
   if(id==='spots')return !spotsLeft(k).length;if(id==='scrape')return strayArea()<.12;if(id==='vacuum')return !xt('vac')||!floorLeft().length;if(id==='edges')return !there('brush')||!edgeGaps().length;if(id==='texture'&&!xt('texture')||id==='paint'&&!xt('paint'))return true;if(AREA.has(id))return !squares(id).length;return id!=='done'&&!holes(k)}
 const stepOf=id=>STAGES.findIndex(s=>s.id===id);
 function nextUp(){for(let i=0;i<(opts.job==='hang'?stepOf('bed'):STAGES.length-1);i++)if(!isDone(i))return i;return STAGES.length-1}
@@ -728,7 +892,7 @@ const after=(ms,f)=>later.push({t:now+ms,f});
 const act=()=>{S.act=S.last=now;S.said=0};
 
 function begin(n){                                               // a new wall
-  later=[];auto=[];drive=[];H=null;P=null;M=strip=null;S.wallN=n;S.miss=0;S.st=0;S.tool=S.chose=S.praise=null;S.have=new Set(G()?['screws','nails','mud','primer']:[]);S.box=S.got=S.open=null;S.peek=0;S.by={};S.kept=S.off=false;S.demo=false;S.can='primer';S.hue=null;lampSet(false);pickDone();ADD=asked();setWide();newWall(n);if(detail<1){detail=Math.min(1,detail/.72);layout()}
+  later=[];auto=[];drive=[];H=null;P=null;M=strip=null;S.wallN=n;S.miss=0;S.st=0;S.tool=S.chose=S.praise=null;S.have=new Set(G()?['screws','nails','mud','primer']:[]);S.box=S.got=S.open=null;S.peek=0;S.by={};S.kept=S.off=false;S.demo=false;S.can='primer';S.hue=S.tint=S.dhue=S.dip=S.on=S.hold=null;S.load=1;lampSet(false);pickDone();ADD=asked();setWide();newWall(n);if(detail<1){detail=Math.min(1,detail/.72);layout()}
   if(opts.job==='mud'){for(const s of W.sheets)putUp(s);for(const m of [...W.marks])if(!m.done)setScrew(m.x,m.y);for(const p of W.parts)if(p.kind==='win')place(p)}
   enter(nextUp());
 }
@@ -741,8 +905,9 @@ function halfFeet(a){let t='';for(let y=0;y<FH*2;y++)for(let x=0;x<FW*2;x++){let
 const paintFeet=()=>{let t='';for(let y=0;y<FH*2;y++)for(let x=0;x<FW*2;x++){let n=0,m=0,h=0;for(let b=4;b<48;b+=8)for(let c=4;c<48;c+=8){const i=(y*48+b)*MW+x*48+c;if(on[i]){m++;if(pnt[i]>.5){n++;h=hue[i]+1}}}t+=n*2>=m?h:0}return t};
 function keepWall(){
   if(!S.started||!W||P)return;const d={v:2,n:S.wallN,mode:opts.mode,job:opts.job,done:st().id==='done',tool:S.tool,got:S.got,have:[...S.have],box:S.box,by:S.by,
-    add:ADD,put:W.parts.map((p,i)=>(p.up?1:0)+W.nails.filter(m=>m.p===p).map(m=>m.done?1:0).join('')),up:W.sheets.map(s=>s.up?1:0),scr:W.screws.map(c=>[+c.x.toFixed(3),+c.y.toFixed(3),c.nail?1:0,c.cov?1:0,c.cov2?1:0]),sm:W.seams.map(s=>Object.fromEntries(Object.entries(s.k).map(([k,v])=>[k,bits(v)]))),snd:halfFeet(snd),prm:halfFeet(prm),spr:texOn?halfFeet(spr):'',pnt:S.hue==null?'':paintFeet(),hue:S.hue,can:S.can,flr:dusty?keepDust():''},t=JSON.stringify(d);
+    add:ADD,put:W.parts.map((p,i)=>(p.up?1:0)+W.nails.filter(m=>m.p===p).map(m=>m.flat?4:m.full?3:m.sunk?2:m.done?1:0).join('')),bd:W.beads.map(b=>bits(b.k)),tp:W.parts.map(coatFeet),tint:S.tint,dhue:S.dhue,hold:S.hold,load:+S.load.toFixed(2),up:W.sheets.map(s=>s.up?1:0),scr:W.screws.map(c=>[+c.x.toFixed(3),+c.y.toFixed(3),c.nail?1:0,c.cov?1:0,c.cov2?1:0]),sm:W.seams.map(s=>Object.fromEntries(Object.entries(s.k).map(([k,v])=>[k,bits(v)]))),snd:halfFeet(snd),prm:halfFeet(prm),spr:texOn?halfFeet(spr):'',pnt:S.hue==null?'':paintFeet(),hue:S.hue,can:S.can,flr:dusty?keepDust():''},t=JSON.stringify(d);
   if(t===lastKept)return;lastKept=t;try{localStorage.setItem(KEEP,JSON.stringify({...d,when:Date.now()}))}catch(e){}}
+function coatFeet(p){if(!p.g||!p.g.some(v=>v))return '';let t='';for(let y=0;y<p.gh;y+=8)for(let x=0;x<p.gw;x+=8){const n={};let m=0;for(let b=y;b<Math.min(p.gh,y+8);b++)for(let a=x;a<Math.min(p.gw,x+8);a++)if(p.at[b*p.gw+a]){m++;const v=p.g[b*p.gw+a];if(v)n[v]=(n[v]||0)+1}const v=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];t+=v&&n[v]*2>=m?v:0}return t}       // the paint on a piece of trim, in quarter feet
 const keepDust=()=>{let t='';for(let y=0;y<12;y++)for(let x=0;x<48;x++){let s=0;for(let b=1;b<8;b+=2)for(let a=1;a<10;a+=2)s+=lying[(y*8+b)*DW+x*10+a];t+=Math.min(9,Math.round(s/20*9))}return t};
 function layDust(d){for(let y=0;y<DH;y++)for(let x=0;x<DW;x++)if(floorIn(x,y)){const i=clamp((y+speck[y*DW+x]*8-4)/8|0,0,11)*48+clamp((x+speck[(y*DW+x+77)%(DW*DH)]*10-5)/10|0,0,47);lying[y*DW+x]=(+d[i]||0)/9}dusty=redust=true}
 function findWall(){
@@ -763,7 +928,9 @@ function putBack(d){                                             // the same wal
   if(/1/.test(d.spr||'')){texOn=true;const p=Float32Array.from(prm);for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++)if(at(d.spr,x,y))sprayCell(y*MW+x,x,y,1);prm.set(p)}
   if(/[1-9]/.test(d.pnt||''))for(let y=0;y<MH;y++)for(let x=0;x<FW*PF;x++){const v=+d.pnt[(y/48|0)*FW*2+(x/48|0)];if(v&&PAINTS[v-1]){pnt[y*MW+x]=1;hue[y*MW+x]=v-1}}
   if(/[1-9]/.test(d.flr||''))layDust(d.flr);S.hue=PAINTS[d.hue]?d.hue:null;S.can=d.can==='paint'&&S.hue!=null?'paint':'primer';
-  W.parts.forEach((p,i)=>{const q=String((d.put||[])[i]||'');if(q[0]==='1'){place(p);W.nails.filter(m=>m.p===p).forEach((m,j)=>m.done=q[j+1]==='1')}});
+  W.parts.forEach((p,i)=>{const q=String((d.put||[])[i]||'');if(q[0]==='1'){place(p);W.nails.filter(m=>m.p===p).forEach((m,j)=>{const v=+q[j+1]||0;m.done=v>0;m.sunk=v>1;m.full=v>2;m.flat=v>3})}});
+  W.beads.forEach((b,i)=>[...String((d.bd||[])[i]||'')].forEach((v,n)=>{if(n<b.k.length)b.k[n]=+v}));const color=v=>TRIM_PAINT.includes(v)?v:null;S.tint=color(d.tint);S.dhue=color(d.dhue);S.dip=S.tint;S.hold=MUD_IN.includes(d.hold)&&there(d.hold)?d.hold:null;S.load=S.hold&&d.load>=0?+d.load:1;
+  W.parts.forEach((p,i)=>{const q=String((d.tp||[])[i]||'');if(!/[1-9]/.test(q))return;face(p);const w=Math.ceil(p.gw/8);for(let y=0;y<p.gh;y++)for(let x=0;x<p.gw;x++){const v=+q[(y>>3)*w+(x>>3)];if(v&&PAINTS[v-1])p.g[y*p.gw+x]=v}count(p)});
   wet.fill(0);touch(0,0,MW,MH);S.tool=TOOLS[d.tool]&&there(d.tool)?d.tool:null;S.got=!S.tool&&MATE[d.got]?d.got:null;S.open=S.tool||S.got?boxOf(S.tool||S.got):null;S.st=nextUp()}
 function carryOn(){S.demo=S.full=false;S.praise=S.chose=null;enter(nextUp())}
 
@@ -774,18 +941,18 @@ function enter(i,hush){                                          // the next thi
   if(id==='wide'||id==='sand')drying=9;if(i>=stepOf('edges'))drying=16;S.told=false;S.pokes=0;
   if(CARRY[id]&&!hush)S.tool=S.got=null;                          // their hands are free for it
   if(id==='scrape')S.stray0=S.strayNow=strayArea();if(AREA.has(id))makeGrid();
-  const color=id==='edges'||id==='paint';if(color&&G()&&S.hue!=null)S.can='paint';
+  const color=coatStep();if(color==='wall'&&G()&&S.hue!=null)S.can='paint';if(color==='trim'||color==='door'){if(hueOf(color)!=null)S.dip=hueOf(color);if(color==='door')for(const p of W.parts)if(isDoor(p)&&p.g)count(p)}if(!muddy())S.have[S.hold||G()?'add':'has']('mud');
   keepWall();drawBench();need=true;if(hush)return;
-  T=null;act();if(color&&G()&&S.hue==null)return pickPaint();
+  T=null;act();if(color&&G()&&hueOf(color)==null)return pickPaint();
   if(wanting(i)){sayNeed();if(G())S.act=now-1e4}else ready();
 }
 function ready(){                                                // they have what this step takes: show them, or tell them
-  const id=st().id;if(helping()&&G()&&!mine()&&id!=='done'&&(!CARRY[id]||id==='hang')&&id!=='nail'&&!S.shown.has(id)){S.shown.add(id);demo()}else{say(lineFor());if(G()&&id!=='done')S.act=now-1e4}
+  const id=st().id;if(helping()&&G()&&!mine()&&id!=='done'&&(!CARRY[id]||id==='hang')&&!['nail','set','pdoor'].includes(id)&&!S.shown.has(id)){S.shown.add(id);demo()}else{say(lineFor());if(G()&&id!=='done')S.act=now-1e4}
 }
 const offStep=()=>!!S.tool&&S.chose===S.tool&&!fits(S.st,S.tool);  // they picked this one themselves, and it isn't what the step is about
 const own=()=>offStep()&&(!!P||now-S.last<8000)&&(S.extra<14||!helping());      // and they're using it: leave them be until they've stopped for a while, or gone on for so long that they may have lost their place
 function settle(){                                               // they've put the tool down for a moment: see what's left now
-  S.off=false;const i=nextUp();if(i===S.st){if(AREA.has(st().id))makeGrid();if(i===stepOf('edges')&&!own()&&!needNow()&&S.line!==lineFor())say('Good. '+lineFor());return}if(isDone(S.st))tidy();S.praise=null;enter(i,own())}
+  S.off=false;const i=nextUp();if(i===S.st){if(AREA.has(st().id))makeGrid();if(['edges','caulk','trim'].includes(st().id)&&!own()&&!needNow()&&S.line!==lineFor())say('Good. '+lineFor());return}if(isDone(S.st))tidy();S.praise=null;enter(i,own())}
 // The first time a step comes up, and again if they're stuck, the game does a little of it by itself. Then it's their turn.
 function demo(){
   S.demo=true;const i=S.st;say('Watch first.');
@@ -793,18 +960,18 @@ function demo(){
     if(!S.demo||S.st!==i||S.full||wanting(i))return endDemo(i);const id=st().id;
     if(id==='hang'){const s=nextSheet();if(s&&!H){const p=nextSpot();H={s,x:p.x,y:p.y,lift:0,mode:'carry',own:true};sfx.lift()}}
     else if(id==='screw'){const m=openMarks()[0];if(m)tapWall(m.x,m.y)}
-    else if(id==='spots'){const c=spotsLeft(key())[0];if(c)tapWall(c.x,c.y)}
+    else if(id==='spots'||id==='putty'||id==='rub'){const c=(id==='spots'?spotsLeft(key()):id==='putty'?nailHoles():lumps())[0];if(c)tapWall(c.x,c.y)}
     else if(AREA.has(id)||id==='scrape')tapWall(.1,.5);
     else if(id==='edges'){const g=edgeSide(edgeGaps())[0];if(g)auto.push({...edgeLine(g,g.a,Math.min(g.b,g.a+2.2)),d:1500})}
     else if(id==='vacuum'){const g=vacRun();if(g)auto.push({...g,x1:lerp(g.x0,g.x1,.45),d:1300})}
     else{const g=gaps()[0];if(g){newStroke();along(g[0],g[1],Math.min(g[2],g[1]+2.2),1500)}}
     const wait=()=>auto.length||drive.length||H?after(120,wait):endDemo(i);after(350,wait)});
 }
-const spare=()=>{const id=st().id;return CARRY[id]&&id!=='hang'||id==='nail'?false:id==='hang'?W.sheets.filter(s=>!s.up).length>1:id==='screw'?W.marks.filter(m=>!m.done).length>3:id==='spots'?spotsLeft(key()).length>8:id==='scrape'?false:id==='vacuum'?floorLeft().length>24:id==='edges'?edgeGaps().reduce((n,g)=>n+g.b-g.a,0)>5:AREA.has(id)?sg.filter(c=>!c.done).length>(id==='sand'?16:sg.length*.4):gaps().reduce((n,g)=>n+g[2]-g[1],0)>4.5};   // enough left that showing it again won't finish it
+const spare=()=>{const id=st().id;return CARRY[id]&&id!=='hang'||['nail','set','pdoor'].includes(id)?false:id==='putty'?nailHoles().length>3:id==='rub'?lumps().length>3:id==='hang'?W.sheets.filter(s=>!s.up).length>1:id==='screw'?W.marks.filter(m=>!m.done).length>3:id==='spots'?spotsLeft(key()).length>8:id==='scrape'?false:id==='vacuum'?floorLeft().length>24:id==='edges'?edgeGaps().reduce((n,g)=>n+g.b-g.a,0)>5:AREA.has(id)?sg.filter(c=>!c.done).length>(id==='sand'?16:sg.length*.4):gaps().reduce((n,g)=>n+g[2]-g[1],0)>4.5};   // enough left that showing it again won't finish it
 function endDemo(i){if(!S.demo)return;S.demo=false;S.last=now;if(S.st===i&&!S.full){say(lineFor());S.act=now-1e4}}
-const TELL={screw:'Touch a blue circle to put in a screw.',bed:'Slide your finger along the seam to spread the mud.',tape:'Slide your finger along the seam to put on the tape.',coat:'Slide along the seam again to cover the tape.',spots:'Touch the screws to cover them with mud.',wide:'Slide along the seam to put on a wider coat.',spots2:'Cover the screws with mud one more time.',final:'Slide along the seam one last time.',scrape:'Slide the knife over the extra mud to scrape it off.',sand:'Rub the mud until it turns white.',vacuum:'Slide the vacuum over the dust on the floor.',texture:'Spray texture over the whole wall.',prime:'Roll primer over the whole wall.',nail:'Touch a blue circle to put in a nail.',done:'The wall is finished. Nice work.'};
+const TELL={screw:'Touch a blue circle to put in a screw.',bed:'Slide your finger along the seam to spread the mud.',tape:'Slide your finger along the seam to put on the tape.',coat:'Slide along the seam again to cover the tape.',spots:'Touch the screws to cover them with mud.',wide:'Slide along the seam to put on a wider coat.',spots2:'Cover the screws with mud one more time.',final:'Slide along the seam one last time.',scrape:'Slide the knife over the extra mud to scrape it off.',sand:'Rub the mud until it turns white.',vacuum:'Slide the vacuum over the dust on the floor.',texture:'Spray texture over the whole wall.',prime:'Roll primer over the whole wall.',nail:'Touch a blue circle to put in a nail.',set:'Touch a blue circle to set the nail.',putty:'Touch the nail holes to fill them with putty.',rub:'Rub the putty to sand it smooth.',caulk:'Slide along the edge of the trim to caulk it.',done:'The wall is finished. Nice work.'};
 function lineFor(){                                              // what to do in this step
-  const id=st().id,many=W.seams.length>1;if(S.pick&&(id==='paint'||id==='edges'))return 'Touch a color.';if(id==='edges')return {top:'Brush paint along the ceiling.',bottom:'Brush paint along the bottom.'}[(edgeSide(edgeGaps())[0]||{side:'top'}).side]||'Brush paint down the corners.';if(id==='paint')return `Roll the ${S.hue==null?'':PAINTS[S.hue][0].toLowerCase()+' '}paint over the whole wall.`;
+  const id=st().id,many=W.seams.length>1;if(S.pick&&coatStep())return pickLine();if(id==='trim'&&(G()||S.tint!=null))return `Brush the ${S.dip==null?'':PAINTS[S.dip][0].toLowerCase()+' '}paint on the ${pieceName((nextGap()||[])[0])}.`;if(id==='pdoor'&&(G()||S.dhue!=null))return `Brush the ${S.dip==null?'':PAINTS[S.dip][0].toLowerCase()+' '}paint on the door.`;if(id==='edges')return {top:'Brush paint along the ceiling.',bottom:'Brush paint along the bottom.'}[(edgeSide(edgeGaps())[0]||{side:'top'}).side]||'Brush paint down the corners.';if(id==='paint')return `Roll the ${S.hue==null?'':PAINTS[S.hue][0].toLowerCase()+' '}paint over the whole wall.`;
   if(G()){
     if(id==='window'||id==='door')return mine()?`Slide the ${id} up into the opening.`:`Touch the ${id} to put it in.`;
     if(id==='casing'||id==='board'){const l=pieces(),n=l.some(p=>p.up),w=id==='board'?'baseboard':'casing';return mine()?`Slide the ${n?'next piece of ':''}${w} up to where it goes.`:l.length<2?`Touch the ${w} to put it in.`:`Touch the ${w} to put ${id==='board'?'in':'up'} ${n?'the next':'a'} piece.`}
@@ -819,40 +986,51 @@ function lineFor(){                                              // what to do i
   return id==='done'&&opts.job==='hang'?'That wall is up.':st().line;
 }
 function toolLine(){                                             // what the tool they picked does
-  const j=doing();if(j==='vacuum')return floorLeft().length?TELL.vacuum:'The floor is clean.';if(!W.sheets.some(s=>s.up)||j==='tape'&&!live().length)return lineFor();
-  if(j==='screw')return `Touch the ${openMarks().length?'blue circles':'wall'} to put in ${S.tool==='hammer'?'nails':'screws'}.`;
+  const j=doing(),t=S.tool;if(t==='nailset')return proud().length?TELL.set:'The nail set is for the nails in the trim.';if(j==='putty')return nailHoles().length?TELL.putty:'The putty is for the nail holes in the trim.';if(j==='rub')return lumps().length?TELL.rub:'The sandpaper is for the putty in the nail holes.';
+  if(j==='caulk')return beadGaps().length?TELL.caulk:W.beads.some(b=>upTrim(b.p))?'The trim is already caulked.':'The caulk is for around the trim.';if(j==='trim')return W.parts.some(upTrim)?'Brush the paint on the trim.':'The 2-inch brush is for the trim.';
+  if(j==='vacuum')return floorLeft().length?TELL.vacuum:'The floor is clean.';if(!W.sheets.some(s=>s.up)||j==='tape'&&!live().length)return lineFor();
+  if(j==='screw')return `Touch the ${openMarks().length?'blue circles':'wall'} to put in ${S.tool==='gun'?'screws':'nails'}.`;
   if(j==='tape')return gaps('tape').length?TELL.tape:'The tape is already on.';
   if(j==='mud'&&canFlatten())return 'Slide the knife over the texture to flatten it.';
   if(S.tool==='brush')return `Brush the ${j==='paint'?'paint':'primer'} along the edges.`;
   return j==='sand'?'Rub the wall to sand it.':j==='prime'?'Roll the primer up and down.':j==='paint'?'Roll the paint up and down.':j==='spray'?'Spray texture on the wall.':'Slide along a seam or touch a screw to put on mud.'}
-const fits=(i,t)=>{const id=STAGES[i].id;return CARRY[id]?false:id==='screw'||id==='nail'?['gun','hammer','screws','nails'].includes(t):id==='tape'?t==='tape':id==='sand'?t==='sander':id==='vacuum'?t==='vac':id==='texture'?t==='sprayer':id==='edges'?t==='paint'||t==='brush'&&loaded():id==='prime'?t==='primer'||t==='roller'&&S.can!=='paint':id==='paint'?t==='paint'||t==='roller'&&loaded():id==='scrape'?isBlade(t):id!=='done'&&(t==='mud'||isBlade(t))};
+const fits=(i,t)=>{const id=STAGES[i].id;return CARRY[id]?false:id==='screw'?['gun','hammer','screws','nails','nailer'].includes(t):id==='nail'?['gun','hammer','nailer','brads','finish'].includes(t):id==='set'?t==='nailset':id==='putty'||id==='caulk'?t===id:id==='rub'?t==='paper':id==='trim'||id==='pdoor'?t==='brush2'||t==='paint':id==='tape'?t==='tape':id==='sand'?t==='sander'||t==='paper':id==='vacuum'?t==='vac':id==='texture'?t==='sprayer':id==='edges'?t==='paint'||t==='brush'&&loaded():id==='prime'?t==='primer'||t==='roller'&&S.can!=='paint':id==='paint'?t==='paint'||t==='roller'&&loaded():id==='scrape'?isBlade(t):id!=='done'&&(t==='mud'||MUD_IN.includes(t)||isBlade(t))};
 // What they still have to pick up before a step can be worked. The first is the one to point at; null means they're ready.
 // Anything that would do the job counts: a hammer and nails or a screw gun and screws, and any knife or trowel for mud.
 function wanting(i){
   const id=STAGES[i].id,t=S.tool,h=S.have;if(CARRY[id]||id==='done')return null;
   if(id==='tape')return t==='tape'?null:['tape'];
-  if(id==='screw')return t==='gun'?(h.has('screws')?null:['screws']):t==='hammer'?(h.has('nails')?null:['nails']):S.box==='nails'?['hammer']:S.box==='screws'?['gun']:['gun','hammer'];
-  if(id==='nail')return t==='gun'?(h.has('screws')?null:['screws']):t==='hammer'?(h.has('nails')?null:['nails']):['hammer'];
-  if(id==='sand')return t==='sander'?null:['sander'];if(id==='texture')return t==='sprayer'?null:['sprayer'];if(id==='vacuum')return t==='vac'?null:['vac'];
+  if(id==='screw')return t==='gun'?(h.has('screws')?null:['screws']):t==='hammer'?(h.has('nails')?null:['nails']):t==='nailer'?(h.has('brads')?null:['brads']):S.box==='nails'?['hammer']:S.box==='screws'?['gun']:['gun','hammer'];
+  if(id==='nail')return t==='gun'?(h.has('screws')?null:['screws']):t==='hammer'?(h.has('finish')?null:['finish']):t==='nailer'?(h.has('brads')?null:['brads']):S.got==='finish'||!there('nailer')?['hammer']:['nailer','hammer'];
+  if(id==='set')return t==='nailset'?null:['nailset'];if(id==='putty'||id==='caulk')return t===id?null:[id];if(id==='rub')return t==='paper'?null:['paper'];
+  if(id==='trim'||id==='pdoor')return hueOf(coatStep())==null?['paint']:t==='brush2'?null:['brush2'];
+  if(id==='sand')return t==='sander'||t==='paper'?null:['sander'];if(id==='texture')return t==='sprayer'?null:['sprayer'];if(id==='vacuum')return t==='vac'?null:['vac'];
   if(id==='prime')return !G()&&(!h.has('primer')||S.can!=='primer')?['primer']:t==='roller'&&S.can==='primer'?null:['roller'];
   if(id==='paint'||id==='edges'){const q=id==='edges'?'brush':'roller';return S.hue==null||!G()&&S.can!=='paint'?['paint']:t===q&&S.can==='paint'?null:[q]}
   if(id==='scrape')return isBlade(t)?null:['knife6'];
+  if(there('pan')&&!S.hold&&!isBlade(t))return ['pan','hawk'];            // a knife in hand is enough: nobody has to have one
   if(!h.has('mud'))return ['mud'];
   if(isBlade(t)&&!(STAGES[i].id==='wide'&&!STAGES[i].key&&t==='knife6'&&!S.kept))return null;
   return id==='wide'?['knife12','trowel']:['knife6'];
 }
-const GOES={gun:'screws',hammer:'nails'},MATE={screws:'gun',nails:'hammer',mud:'knife6',primer:'roller'};
-const goesWith=t=>t==='mud'?isBlade(S.tool):t==='primer'?wets(S.tool):S.tool===MATE[t];
+const MUD_IN=['pan','hawk'],MATE={screws:'gun',nails:'hammer',brads:'nailer',finish:'hammer',mud:'knife6',pan:'knife6',hawk:'knife6',primer:'roller'};
+const forTrim=()=>st().id==='nail'||trimLeft().length>0&&!W.marks.some(m=>!m.done&&m.s.up),goes=()=>S.tool==='gun'?'screws':S.tool==='nailer'?'brads':S.tool==='hammer'?forTrim()?'finish':'nails':null;      // the hammer takes drywall nails for the sheets and trim nails for the trim
+const coatStep=()=>({edges:'wall',paint:'wall',trim:'trim',pdoor:'door'})[st().id],pickFor=()=>coatStep()||(S.tool==='brush2'||!xt('paint')?'trim':'wall'),hueOf=k=>k==='wall'?S.hue:k==='trim'?S.tint:S.dhue;             // what the paint they're about to pick is for
+const pieceName=s=>{const p=s&&s.p;return !p||p.kind==='win'?'window':p.kind==='board'?'baseboard':(p.o.k==='win'?'window':'door')+' casing'},pickLine=()=>({wall:'Touch a color.',trim:'Touch a color for the trim.',door:'Touch a color for the door.'})[pickFor()];
+const goesWith=t=>t==='mud'||MUD_IN.includes(t)?isBlade(S.tool):t==='primer'?wets(S.tool):S.tool===MATE[t];
 const mate=()=>S.tool||!S.got||fits(S.st,S.got)||CARRY[st().id]||st().id==='done'?null:MATE[S.got];              // a box or a bucket picked up before its step: what they need to use it
-const lacks=()=>{const q=isBlade(S.tool)?'mud':wets(S.tool)?loaded()?null:'primer':GOES[S.tool];return q&&!S.have.has(q)?q:null};     // what the tool in their hand needs before it can do anything
-const PAINTING=['primer','paint','brush','roller'],boxes=()=>xt('boxes')&&opts.mode!=='few',boxOf=t=>!boxes()||t==='vac'?null:PAINTING.includes(t)?'paint':'dry';          // the vacuum stands by itself
-const inBox=k=>(G()?GKIT:[...SUPPLIES,...KIT]).filter(t=>there(t)&&boxOf(t)===k);
+const lacks=()=>{const q=isBlade(S.tool)?'mud':wets(S.tool)?loaded()?null:'primer':S.tool==='brush2'&&W.parts.some(upTrim)?S.dip==null?'paint':null:goes();return q&&(q==='paint'||!S.have.has(q))?q:null};     // what the tool in their hand needs before it can do anything
+const IN_BOX={trim:['nailer','brads','hammer','finish'],paint:['primer','paint','brush','roller','nailset','putty','paper','caulk','brush2']},boxKeys=()=>['dry',...(trimmed()?['trim']:[]),'paint'],boxes=()=>xt('boxes')&&opts.mode!=='few';
+const homes=t=>t==='vac'?[]:boxKeys().filter(k=>k==='dry'?t==='hammer'||!Object.values(IN_BOX).some(l=>l.includes(t)):IN_BOX[k].includes(t));       // which boxes it's in. The hammer's in two, and the vacuum stands by itself
+const boxOf=t=>{if(!boxes())return null;const l=homes(t);return l.includes(S.open)?S.open:t==='hammer'&&!forTrim()?'dry':l.find(k=>k!=='dry')||l[0]||null};
+const inBox=k=>(k==='trim'?IN_BOX.trim:G()?GKIT:[...SUPPLIES,...KIT]).filter(t=>there(t)&&homes(t).includes(k));
 const via=w=>{const k=w&&boxOf(w[0]);return k&&S.open!==k?['box-'+k]:w};                      // what they need, or the toolbox to open to get it
 function openBox(k){                                             // opening one shuts the other. Touching an open one leaves it open, or a double tap would shut it again
   act();sfx.box();need=true;S.demo=false;S.praise=null;S.miss=0;S.open=k;const w=needNow();drawBench();
   if(!w)say(own()?toolLine():lineFor());else if(via(w)===w)sayNeed();else{S.peek=now;say('Pick a tool.')}}
 const needNow=()=>own()?lacks()&&[lacks()]:mate()?[mate()]:wanting(S.st);
-function sayNeed(again,aloud=true){const w=via(needNow());if(!w)return say(lineFor(),aloud);if(G())return say((S.praise!=null?'Good. ':'')+`${w[0].startsWith('box')?'Open':'Touch'} the ${TOOLS[w[0]].name.toLowerCase()}.`,aloud);const t=w[0]==='gun'&&w[1]?'Get your screw gun or your hammer.':TOOLS[w[0]].ask;say(again?'Now '+t[0].toLowerCase()+t.slice(1):(S.praise?S.praise+' ':'')+t,aloud)}
+function sayNeed(again,aloud=true){const w=via(needNow());if(!w)return say(lineFor(),aloud);if(S.hold&&S.load<=0&&(needNow()||[])[0]==='mud'){const e=`The ${S.hold==='pan'?'pan':'hawk'} is empty. `;if(w[0]==='mud')return say(e+(G()?'Touch the joint compound to fill it.':'Fill it with joint compound.'),aloud);if(G())return say(e+`Open the ${TOOLS[w[0]].name.toLowerCase()}.`,aloud)}
+  if(G())return say((S.praise==null?'':'Good. ')+`${w[0].startsWith('box')?'Open':'Touch'} the ${TOOLS[w[0]].name.toLowerCase()}.`,aloud);const t=w[0]==='gun'&&w[1]?'Get your screw gun or your hammer.':w[0]==='nailer'&&w[1]?'Get your air nailer or your hammer.':TOOLS[w[0]].ask;say(again?'Now '+t[0].toLowerCase()+t.slice(1):(S.praise?S.praise+' ':'')+t,aloud)}
 // Every screw, and every stretch they can see is lit, is theirs to do: the game used to finish the last few itself, and it showed.
 function finished(all){                                          // this step is done: on to whatever's left
   if(S.full)return;S.full=true;tidy(all);const i=S.st;
@@ -864,7 +1042,12 @@ function finished(all){                                          // this step is
 function tidy(all){                                              // specks too small to see, or with `all`, the rest of a step the helper skipped
   const id=st().id;
   if(CARRY[id]){if(all){H=null;for(const s of pieces())if(!s.up)place(s)}}
-  else if(id==='nail'){if(all)for(const m of trimLeft())m.done=true}
+  else if(id==='nail'){if(all)for(const m of trimLeft())m.done=m.sunk=true}
+  else if(id==='set'){if(all)for(const m of proud())m.sunk=true}
+  else if(id==='putty'){if(all)for(const m of nailHoles())m.full=true}
+  else if(id==='rub'){if(all)for(const m of lumps())m.flat=true}
+  else if(id==='caulk'){for(const [s,a,b] of gaps())for(let i=0;i<s.k.length;i++)s.k[i]=1}
+  else if(id==='trim'||id==='pdoor'){if(all){const c=hueOf(coatStep())??6;S.dip=c;if(id==='trim')S.tint=c;else S.dhue=c;for(const p of coatParts(id)){face(p);for(let i=0;i<p.g.length;i++)if(!painted(p,i))p.g[i]=c+1;count(p)}}}
   else if(id==='screw'){if(all)for(const m of openMarks()){m.q=true;drive.push({x:m.x,y:m.y,quick:true,nail:S.box==='nails'})}}
   else if(id==='spots'){if(all)for(const c of spotsLeft(key())){coverUp(c,key());auto.push({x0:c.x,y0:toEnd(c.y-.28,0,FH),x1:c.x,y1:toEnd(c.y+.28,0,FH),d:60,as:'spots'})}}
   else if(id==='scrape'){for(let i=0;i<N;i++)if(mud[i]&&stray(i))mud[i]=0;touch(0,0,MW,MH)}
@@ -879,49 +1062,54 @@ function tidy(all){                                              // specks too s
 function flush(){for(let n=0;auto.length&&n<4000;n++)stepAuto(50)}    // finish what the tool was doing before it's swapped
 function pickUp(id){
   if(MATE[id]){                                                  // screws, nails, mud or primer: it's what they're holding now, unless it goes with the tool in their hand
-    S.have.add(id);if(id==='screws'||id==='nails')S.box=id;if(id==='primer'&&S.can!==id){flush();S.can=id}
+    S.have.add(id);if(id==='screws'||id==='nails')S.box=id;if(id==='mud'){if(S.hold&&S.load<1)sfx.plop();S.load=1}if(MUD_IN.includes(id)){S.hold=id;held2=null}if(id==='primer'&&S.can!==id){flush();S.can=id}
     if(goesWith(id))S.got=null;else{flush();S.tool=T=M=gunAt=null;S.got=id}}
+  else if(id==='paint'&&pickFor()!=='wall'){const k=pickFor(),c=hueOf(k)??6;if(k==='trim')S.tint=c;else S.dhue=c;S.dip=c;flush();if(S.tool!=='brush2')pickUp('brush2');for(const p of W.parts)if(p.g)count(p)}
   else if(id==='paint'){if(S.hue==null)S.hue=3;flush();if(!wets(S.tool))pickUp(there('brush')&&!isDone(stepOf('edges'))?'brush':'roller');S.can=id}
-  else{S.got=null;if(wets(id)&&G()&&!wets(S.tool))S.can=S.hue!=null&&xt('paint')&&isDone(stepOf('prime'))?'paint':'primer';if(id==='knife6'&&key()==='wide')S.kept=true;if(id!==S.tool){flush();S.tool=id;T=null;M=null;gunAt=null}if(id==='gun'&&S.have.has('screws'))S.box='screws';if(id==='hammer'&&S.have.has('nails'))S.box='nails'}
+  else{S.got=null;if(wets(id)&&G()&&!wets(S.tool))S.can=S.hue!=null&&xt('paint')&&isDone(stepOf('prime'))?'paint':'primer';if(id==='knife6'&&key()==='wide')S.kept=true;if(id!==S.tool){flush();S.tool=id;T=null;M=null;gunAt=null}if(id==='gun'&&S.have.has('screws'))S.box='screws';if(id==='hammer'&&S.have.has('nails')&&!forTrim()||id==='nailer'&&S.have.has('brads'))S.box='nails'}
 }
 function handOver(){                                             // puts whatever's missing in their hand
-  if(!own()&&['edges','paint'].includes(st().id)&&S.hue==null)return pickPaint();
+  if(!own()&&coatStep()&&hueOf(coatStep())==null||own()&&lacks()==='paint')return pickPaint();
   const l=own()?lacks():mate();S.miss=S.extra=0;if(l){pickUp(l);if(!MATE[l])S.chose=l}else{S.chose=null;let w,n=6;while((w=wanting(S.st))&&n--)pickUp(w[0])}
   S.praise=null;S.wasOwn=false;S.open=boxOf(S.tool)||S.open;drawBench();if(l)say(toolLine());else ready()}
 function takeTool(id){                                           // any of them, any time
   if(id.startsWith('box-'))return openBox(id.slice(4));S.peek=0;
   act();sfx.pick();need=true;S.demo=false;pickDone();if(id==='next')return begin(S.wallN+1);
   if(S.full&&st().id!=='done'&&!H&&!drive.length){flush();enter(nextUp(),true)}
-  S.miss=S.extra=0;S.praise=null;S.wasOwn=false;if(id==='paint')return pickPaint();if(wets(id)&&['edges','paint'].includes(st().id)&&S.hue==null){pickUp(id);S.chose=id;return pickPaint()}
+  S.miss=S.extra=0;S.praise=null;S.wasOwn=false;if(id==='paint')return pickPaint();if(wets(id)&&coatStep()==='wall'&&S.hue==null||id==='brush2'&&W.parts.some(upTrim)&&(coatStep()==='door'?S.dhue:S.tint)==null){pickUp(id);S.chose=id;return pickPaint()}
   pickUp(id);S.open=boxOf(id)||S.open;if(mouse&&!mouse.on)mouse.was=false;
   if(id==='measure')say('Drag along the wall to measure.');
-  else if(!SUPPLIES.includes(id)||id==='tape'){S.chose=id;if(own()?lacks():wanting(S.st))sayNeed(true);else own()?say(toolLine()):ready()}
+  else if(!MATE[id]){S.chose=id;if(own()?lacks():wanting(S.st))sayNeed(true);else own()?say(toolLine()):ready()}
   else if(inUse(id))own()?say(toolLine()):wanting(S.st)?sayNeed(true):ready();
   else if(fits(S.st,id))sayNeed(true);
-  else{const t={screws:'gun',nails:'hammer',primer:'roller'}[id];say(t?'Now g'+TOOLS[t].ask.slice(1):'Now grab a knife or a trowel.')}
+  else{const t={screws:'gun',nails:'hammer',brads:'nailer',finish:'hammer',primer:'roller'}[id];say(t?'Now g'+TOOLS[t].ask.slice(1):'Now grab a knife or a trowel.')}
   drawBench();
 }
-const inUse=t=>t===S.tool||(t==='screws'&&S.tool==='gun'||t==='nails'&&S.tool==='hammer'||t==='mud'&&isBlade(S.tool)||t==='primer'&&wets(S.tool)&&!loaded())&&S.have.has(t)||t==='paint'&&wets(S.tool)&&loaded();
-const GKIT=['gun','hammer','tape','knife6','knife10','knife12','trowel','curved','sander','vac','sprayer','brush','roller','paint'];       // the same ones, in the order of the job, with the screws, nails, mud and primer already to hand
+const inUse=t=>t===S.tool||(t===goes()||t==='mud'&&isBlade(S.tool)||t==='primer'&&wets(S.tool)&&!loaded())&&S.have.has(t)||t===S.hold&&isBlade(S.tool)||t==='paint'&&(wets(S.tool)&&loaded()||S.tool==='brush2'&&S.dip!=null);
+const GKIT=['gun','hammer','tape','pan','hawk','mud','knife6','knife10','knife12','trowel','curved','sander','vac','sprayer','brush','roller','paint','nailer','brads','finish','nailset','putty','paper','caulk','brush2'];       // the same ones, in the order of the job, with the screws, nails, mud and primer already to hand. The mud's there to fill the pan, and the trim's nails are theirs to get
 const lit=t=>inUse(t)||S.got===t;
-function drawBench(){
+function fitWords(){                                             // a name too long for its tile gets smaller
+  const l=[...document.querySelectorAll('#bar .tool span')];for(const s of l)s.style.fontSize='';
+  const too=l.map(s=>{const b=s.parentNode,w=b.clientWidth-(getComputedStyle(b).flexDirection==='row'?40:6);return s.offsetWidth>w?Math.max(.6,w/s.offsetWidth):0});l.forEach((s,i)=>{if(too[i])s.style.fontSize=too[i].toFixed(3)+'em'})}
+function drawBench(){fillBench();fitWords()}
+function fillBench(){
   const a=$('shelf'),b=$('bench'),c=$('end'),d=$('boxes');for(const e of [a,b,c,d])e.textContent='';
-  const add=(to,cls,t,html)=>{const e=document.createElement('button');e.className=cls;e.dataset.t=t;e.innerHTML=html;to.append(e);return e},tool=(to,t,cls='')=>add(to,'tool'+(lit(t)?' held':'')+cls,t,TOOLS[t].art+`<span>${TOOLS[t].name}</span>`);
+  const add=(to,cls,t,html)=>{const e=document.createElement('button');e.className=cls;e.dataset.t=t;e.innerHTML=html;to.append(e);return e},tool=(to,t,cls='')=>add(to,'tool'+(lit(t)?' held':'')+cls,t,TOOLS[t].art+`<span>${TOOLS[t].name.replace('-','\u2011')}</span>`);
   if(st().id==='done'&&now-S.doneAt>4000)add(c,'tool next','next','Next wall');
   if(boxes()){
-    for(const k of ['dry','paint']){const q=TOOLS['box-'+k],on=S.open===k;add(d,'tool box '+k+(on?' open':''),'box-'+k,q.art(on)+`<span>${q.name}</span>`).setAttribute('aria-expanded',on)}
+    for(const k of boxKeys()){const q=TOOLS['box-'+k],on=S.open===k;add(d,'tool box '+k+(on?' open':''),'box-'+k,q.art(on)+`<span>${q.name.replace(' toolbox','<i> toolbox</i>')}</span>`).setAttribute('aria-expanded',on)}
     if(there('vac'))tool(d,'vac');if(S.open)for(const t of inBox(S.open))tool(b,t);return placeBoxes()}
-  const i=Math.max(stepOf('screw'),S.st),w=needNow()||[],shown=t=>opts.mode!=='few'||lit(t)||w.includes(t)||fits(i,t);
+  const i=Math.max(stepOf('screw'),S.st),w=needNow()||[],shown=t=>opts.mode!=='few'||lit(t)||w.includes(t)||fits(i,t)&&!(i===stepOf('screw')&&IN_BOX.trim.includes(t)&&t!=='hammer');
   for(const [to,list] of G()?[[b,GKIT]]:[[a,SUPPLIES],[b,KIT]])for(const t of list.filter(there))tool(to,t,shown(t)?'':' away');
 }
 
 // Six colors over the wall. Any of them is right, and they can change their mind: the paint in their tools opens them again.
 function pickPaint(){
-  S.pick=true;const c=$('colors');if(!c.children.length)PAINTS.forEach(([name],n)=>{const b=document.createElement('button');b.dataset.n=n;b.style.background=rgb(n);b.innerHTML=`<span>${name}</span>`;c.append(b)});
-  c.classList.add('open');c.classList.toggle('glow',helping());drawBench();need=true;say('Touch a color.')}
+  S.pick=true;const c=$('colors'),k=pickFor();c.textContent='';for(const n of k==='wall'?WALL_PAINT:TRIM_PAINT){const b=document.createElement('button');b.dataset.n=n;b.style.background=rgb(n);b.innerHTML=`<span>${PAINTS[n][0]}</span>`;c.append(b)}
+  c.classList.add('open');c.classList.toggle('glow',helping());drawBench();need=true;say(pickLine())}
 function pickDone(){S.pick=false;$('colors').classList.remove('open')}
 $('colors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.pick)return;
-  act();sfx.pick();pickDone();S.hue=+b.dataset.n;S.have.add('paint');pickUp('paint');if(!(st().id==='edges'&&S.tool==='roller'&&S.chose!=='roller'))S.chose=S.tool;S.miss=S.extra=0;S.praise=null;S.wasOwn=false;if(S.shown.has('prime'))S.shown.add('paint');
+  act();sfx.pick();pickDone();const k=pickFor(),n=+b.dataset.n;if(k==='wall')S.hue=n;else if(k==='trim')S.tint=n;else S.dhue=n;S.have.add('paint');pickUp('paint');if(!(st().id==='edges'&&S.tool==='roller'&&S.chose!=='roller'))S.chose=S.tool;S.miss=S.extra=0;S.praise=null;S.wasOwn=false;if(S.shown.has('prime'))S.shown.add('paint');
   drawBench();own()?say(toolLine()):wanting(S.st)?sayNeed():ready()});
 
 // ==== what a hand does ====
@@ -967,13 +1155,13 @@ function drawDust(){
     else{ctx.fillStyle=`rgba(255,253,246,${.9*(1-u*u)})`;ctx.beginPath();ctx.arc(x,y,Math.max(1,p.r*pf),0,7);ctx.fill()}}
 }
 function work(x0,y0,x1,y1,s,sc,as){                              // the tool on the wall moves from one spot to the next, for a finger or on its own
-  const j=doing(),a=s&&(s.h?x0:y0),b=s&&(s.h?x1:y1);
+  const j=doing(),a=s&&(s.h?x0:y0),b=s&&(s.h?x1:y1);if(fine())return workTrim(j,x0,y0,x1,y1,s,as);
   if(j==='sand'){sandAt(x0,y0,x1,y1);makeDust(x1,y1,Math.hypot(x1-x0,y1-y0));sgLook=true;return}
   if(j==='vacuum'){suck(x0,y0,x1,y1);sgLook=true;return}
   if(j==='prime'||j==='paint'){primeAt(x0,y0,x1,y1,j==='paint',S.tool==='brush');sgLook=sweep=true;return}
   if(j==='spray'){sprayAt(x0,y0,x1,y1);makeMist(x1,y1);sgLook=sweep=true;return}
   if(j==='tape'){if(s){layTape(s,Math.min(a,b)-.02,Math.max(a,b)+.02);mark(s,a,b)}return}
-  if(j!=='mud')return;if(once('flat',canFlatten)){flatten(x0,y0,x1,y1,BLADES[S.tool]);return}
+  if(j!=='mud')return;if(S.hold&&!sc&&muddy())S.load=Math.max(0,S.load-Math.hypot(x1-x0,y1-y0)*(key().startsWith('spots')?.35:1)/LOAD);if(once('flat',canFlatten)){flatten(x0,y0,x1,y1,BLADES[S.tool]);return}
   if(sc){pull(x0*PF,y0*PF,x1*PF,y1*PF,{...blade('scrape'),scrape:1});if(st().id==='scrape'&&!S.full&&now-strayT>90){strayT=now;S.strayNow=strayArea();if(S.strayNow<Math.max(.05,S.stray0*.02))finished()}return}
   const k=blade(as==='spots'?spotKey():s?coatAt(s,binAt(s,(a+b)/2)):SEAM.includes(key())?key():openCoat());k.own=as==='spots'&&Math.abs(x1-x0)<Math.abs(y1-y0)*.6&&STUDS.some(q=>Math.abs(q-x1)<.45);pull(x0*PF,y0*PF,x1*PF,y1*PF,k);
   if(free()&&P&&P.moved&&!s){cover(x0,y0,x1,y1,Math.max(.3,k.w/PF*.4));overSeams(x0,y0,x1,y1,Math.max(.2,k.w/PF*.42));return}
@@ -987,8 +1175,8 @@ function screwAt(x,y,snap){
 const solid=(x,y)=>!!on[clamp(y*PF|0,0,MH-1)*MW+clamp(x*PF|0,0,MW-1)];       // there's drywall there, and nothing over it
 function tapHere(x,y){                                           // doing it all themselves: only what's right under the tool. A touch is a dab, and the rest is done by sliding
   const j=doing(),d=240,arm=Math.max(.45,24/R.pf),dab=(ax,ay,o)=>auto.push({x0:clamp(x-ax,0,FW),y0:clamp(y-ay,0,FH),x1:clamp(x+ax,0,FW),y1:clamp(y+ay,0,FH),d,...o});
-  if(j==='screw'){if(screwAt(x,y,arm))return;const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);if(Math.abs(sx-x)>.3||openMarks().length&&G()||trimLeft().length)return say(own()?toolLine():lineFor());const q=sheetAt(sx,y);
-    drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:!q||!q.up||!solid(sx,y)||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22),nail:S.tool==='hammer'});return}
+  if(j==='screw'){if(screwAt(x,y,arm))return;if(S.tool==='nailset')return say(own()?toolLine():lineFor());const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);if(Math.abs(sx-x)>.3||openMarks().length&&G()||trimLeft().length)return say(own()?toolLine():lineFor());const q=sheetAt(sx,y);
+    drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:!q||!q.up||!solid(sx,y)||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22),...how()});return}
   newStroke();if(S.tool==='brush'){const s=free()?null:sideAt(x,y,null,arm),[a,b]=s?toSide(s,x,y):[x,y];x=a;y=b;return s==='left'||s==='right'?dab(0,.3):dab(.3,0)}if(j==='prime'||j==='paint'||j==='spray'||j==='mud'&&canFlatten())return dab(0,.3);
   if(j==='sand')return dab(.3,0);
   if(j==='mud'&&(st().id==='scrape'||messAt(x,y)))return dab(.35,0,{sc:true});
@@ -997,14 +1185,14 @@ function tapHere(x,y){                                           // doing it all
 }
 const EDGE_AT=()=>mine()?.45:Math.max(1,34/R.pf);                 // how near an edge the brush goes along it, in feet: about a finger's width off
 function tapWall(x,y){
-  if(S.tool==='vac')return tapFloor(x,y);
+  if(S.tool==='vac')return tapFloor(x,y);if(fine())return tapTrim(clamp(x,0,FW),clamp(y,0,FH));
   x=clamp(x,0,FW);y=clamp(y,0,FH);if(mine()||free()&&doing()!=='screw')return tapHere(x,y);const j=doing(),id=st().id;
   if(S.tool==='brush'){let s=sideAt(x,y,null,id==='edges'?99:EDGE_AT()),l=1.7;if(id==='edges'){const e=edgeGaps();if(e.length&&!e.some(g=>g.side===s))s=edgeSide(e).reduce((a,b)=>offEdge(b,{x,y})<offEdge(a,{x,y})?b:a).side;const g=e.filter(g=>g.side===s).sort((a,b)=>offEdge(a,{x,y})-offEdge(b,{x,y}))[0];if(g){let u=s==='top'||s==='bottom'?x:y;if(G())u=clamp(u,Math.min(g.a+1.4,g.b),Math.max(g.b-1.4,g.a));else l=.9;auto.push({...edgeLine(g,toEnd(u-l,0,s==='top'||s==='bottom'?FW:FH),toEnd(u+l,0,s==='top'||s==='bottom'?FW:FH)),d:G()?950:520});return}}
     const [a,b]=s?toSide(s,x,y):[x,y],w=.5;auto.push(s==='left'||s==='right'?{x0:a,y0:clamp(b-w,0,FH),x1:a,y1:clamp(b+w,0,FH),d:360}:{x0:clamp(a-w,0,FW),y0:b,x1:clamp(a+w,0,FW),y1:b,d:360});return}
   if(j==='prime'||j==='paint'||j==='spray'){const a=id===STEP[j]?primeRun({x,y}):null;auto.push({...(a||{x0:x,y0:0,x1:x,y1:FH}),d:1300});return}
   if(j==='sand'){const c=G()&&id==='sand'?sandRun({x,y}):null,a=c||{x0:clamp(x-.9,0,FW),y0:y,x1:clamp(x+.9,0,FW),y1:y};auto.push({...a,d:c?a.y1-a.y0>5?1500:950:450});return}
   if(j==='mud'&&canFlatten()){auto.push({x0:x,y0:toEnd(y-1.1,0,FH),x1:x,y1:toEnd(y+1.1,0,FH),d:620});return}
-  if(j==='screw'){if(!screwAt(x,y,reach())){if(openMarks().length&&G()||trimLeft().length){S.act=now-1e4;return say(own()?toolLine():lineFor())}const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a),q=sheetAt(sx,y);const near=!q||!q.up||!solid(sx,y)||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22);drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:near,nail:S.tool==='hammer'})}return}
+  if(j==='screw'){if(!screwAt(x,y,reach())){if(openMarks().length&&G()||trimLeft().length||S.tool==='nailset'){S.act=now-1e4;return say(own()?toolLine():lineFor())}const sx=STUDS.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a),q=sheetAt(sx,y);const near=!q||!q.up||!solid(sx,y)||W.screws.some(c=>Math.hypot(c.x-sx,c.y-y)<.22);drive.push({x:sx,y:clamp(Math.abs(y-4)<.12?(y<4?3.8:4.2):y,.12,7.88),blank:near,...how()})}return}
   if(j==='mud'&&(id==='scrape'||messAt(x,y))){newStroke();const a=strayRun({x,y});if(a){auto.push({...a,d:650,sc:true});return}if(id==='scrape'){S.strayNow=0;finished();return}}
   if(j==='mud'&&mudJob(x,y)==='spots'){
     let best=null,bd=G()&&id==='spots'?99:1.3;for(const c of spotsLeft(spotKey())){const d=Math.hypot(c.x-x,c.y-y);if(d<bd){bd=d;best=c}}const c=best||(G()&&near(W.screws,{x,y}))||{x,y},as='spots';
@@ -1013,6 +1201,7 @@ function tapWall(x,y){
   const s=seamFor(x,y,0,0,null,j==='tape'||G()&&SEAM.includes(key())?99:2.2);newStroke();
   if(s){let u=s.h?x:y;if(G()){const g=gaps(j==='tape'?'tape':SEAM.includes(key())?key():openCoat()).filter(g=>g[0]===s).sort((p,q)=>Math.max(p[1]-u,u-p[2])-Math.max(q[1]-u,u-q[2]))[0];if(g)u=clamp(u,Math.min(g[1]+1.4,g[2]),Math.max(g[2]-1.4,g[1]))}const l=G()?1.7:.75;along(s,u-l,u+l,G()?950:420)}else auto.push({x0:clamp(x-.5,0,FW),y0:y,x1:clamp(x+.5,0,FW),y1:y,d:320});
 }
+const how=()=>({nail:S.tool==='hammer'||S.tool==='nailset',air:S.tool==='nailer',set:S.tool==='nailset'});      // how what's in their hand puts one in
 const canWork=f=>{const q=f.y<=FH&&sheetAt(clamp(f.x,0,FW),clamp(f.y,0,FH));return !!(S.tool&&S.tool!=='measure'&&!lacks()&&q&&q.up&&(S.tool!=='tape'||live().length)&&!isFor(f))};
 const isFor=f=>{const s=CARRY[st().id]&&st().id!=='hang'&&!S.full&&nextSheet();return !!s&&f.x>s.x-.2&&f.x<s.x+s.w+.2&&f.y>s.y-.2&&f.y<s.y+s.h+.2};       // where the piece they're putting up goes     // while there are still sheets to hang: only on one that's up
 // The radio, the light, Extras, Help and Sound are close to the wall, and a phone gives a touch to the nearest button. So a touch at the wall's edge is always for the wall, and so is one that slides away from a button.
@@ -1043,16 +1232,17 @@ function down(e){
 }
 // Carrying a tool up from the floor. The screw gun puts a screw in where it stops, not in the ones it passes on the way, however slowly they move; a knife starts working when it gets to where the mud goes.
 // They have it by the end of the handle, with the whole tool up above their thumb where they can see it.
-const HOLD={gun:[84,210,2.1/260],hammer:[64,155,1.9/200]};         // the end of the handle, measured from the point, in the drawing's own units, and feet to a unit
-const GRIP={knife6:1.25,knife10:.95,knife12:1.15,trowel:.5,curved:.55,sander:.3,sprayer:1.5,roller:1.6,brush:.5,tape:1.05};            // the same for the rest, in feet
-const grow=()=>HOLD[S.tool]?clamp((S.tool==='gun'?57:53)/R.pf,1,1.35):1;let size=1;       // a small screen gets a bigger one while they're carrying it
+const PUNCH=.62,HOLD={gun:[84,210,2.1/260],nailer:[84,210,2.1/260],hammer:[64,155,1.9/200],nailset:[64+PUNCH/1.9*200,155,1.9/200]};         // the end of the handle, measured from the point, in the drawing's own units, and feet to a unit
+const GRIP={knife6:1.25,knife10:.95,knife12:1.15,trowel:.5,curved:.55,sander:.3,sprayer:1.5,roller:1.6,brush:.5,tape:1.05,putty:.5,paper:.25,caulk:1.35,brush2:1.1};            // the same for the rest, in feet
+const grow=()=>HOLD[S.tool]?clamp((S.tool==='gun'||S.tool==='nailer'?57:53)/R.pf,1,1.35):1;let size=1;       // a small screen gets a bigger one while they're carrying it
 function lift(y,ft){ft+=36/R.pf;const last=(R.h-12-R.wy)/R.pf,cap=last-FH+.3;return ft>cap?ft-(ft-cap)*clamp((y-last+3)/3,0,1):ft}      // less of it near the bottom of the screen, or they couldn't reach the bottom of the wall
+const REACH={putty:1.05,caulk:2,paper:.5};                        // how far to the right each of these goes, in feet
 let turn=1,turnTo=1;                                            // 1 as drawn, -1 turned over
 function sideFor(){
   const {pf,wx,wy,ax,aw,band,fb}=R,t=S.tool,over=turnTo<0,right=ax+aw;
-  if(HOLD[t])return gunAt&&wx+(gunAt.x+(over?1.1:.9))*pf>right?-1:1;
+  if(HOLD[t])return gunAt&&wx+(gunAt.x+(over?1.1:.9)+(t==='nailset'?PUNCH:0))*pf>right?-1:1;
   if(!T||t==='brush'||P&&P.grab)return 1;const x=wx+T.x*pf,y=wy+T.y*pf;if(t==='vac')return x+HEAD()[0]*.9+(over?14:0)>R.fr?-1:1;if(t==='roller'||t==='sprayer')return x+(t==='sprayer'?2:1.05)*pf+(over?.25*pf:0)>right?-1:1;
-  if(!isBlade(t))return 1;const s=T.sd||1,l=BLADES[t]*(t==='knife6'?2:t==='trowel'||t==='curved'?.42:1)*pf*(turnTo!==s?.8:.6)*s,ex=x+Math.cos(T.a)*l,ey=y+Math.sin(T.a)*l;
+  if(REACH[t])return x+(REACH[t]+(over?.25:0))*pf>right?-1:1;if(!isBlade(t))return 1;const s=T.sd||1,l=BLADES[t]*(t==='knife6'?2:t==='trowel'||t==='curved'?.42:1)*pf*(turnTo!==s?.8:.6)*s,ex=x+Math.cos(T.a)*l,ey=y+Math.sin(T.a)*l;
   return ex<ax||ex>right||ey<band||ey>fb?-s:s}
 function tip(p){                                                 // where the tool's point is when their finger is here
   const [a,b,u]=HOLD[S.tool],g=u*grow(),edge=(R.ax+R.aw-R.wx)/R.pf,lo=Math.min(.07,(R.ax-R.wx)/R.pf+.3),hi=Math.max(FW-.07,edge-.3);
@@ -1060,7 +1250,7 @@ function tip(p){                                                 // where the to
 function markBy(p,reach){                                       // the one at the tool's point, or the one right under their finger if the point isn't near any
   const o=tip(p),pick=(x,y,r)=>{let b=null,bd=r;for(const m of openMarks()){const d=Math.hypot(m.x-x,m.y-y);if(d<bd){bd=d;b=m}}return b};
   const a=pick(o.x,o.y,Math.min(reach,.6));if(a)return a;const f=p.aims?null:pick(p.x,p.y,.35),c=pick(o.x,o.y,1);return f&&(reach>1||!c||c===f)?f:pick(o.x,o.y,reach)}
-function putIn(m){m.q=true;drive.push({x:m.x,y:m.y,nail:S.tool==='hammer',m})}
+function putIn(m){m.q=true;drive.push({x:m.x,y:m.y,...how(),m})}
 // A mouse is different from a finger: it's always somewhere on the screen, so the tool stays at the pointer with no button held, and nothing is done until they click.
 // Hold the button down to spread, sand or roll. When the pointer goes over to the tools, the one in their hand stays where it was. A touch anywhere goes back to working the other way.
 let held=false,atRest=null,mouse=null;                                                  // null after a touch. on: it's over the room. ox, oy: how far behind it the tool still is
@@ -1076,18 +1266,18 @@ function hover(){                                                // keeps the to
     const q=toFt(mouse.x,mouse.y),f=S.tool==='vac'?onFloor(q.x,q.y):q,o=HOLD[S.tool]?gunAt:T;if(!mouse.f){mouse.ox=o&&rest<.5?o.x-f.x:0;mouse.oy=o&&rest<.5?o.y-f.y:0}
     const k=Math.exp(-(now-(mouse.t||now))/55);mouse.ox*=k;mouse.oy*=k;const x=f.x+mouse.ox,y=f.y+mouse.oy;near=mouse.on&&Math.hypot(x-q.x,y-q.y)<.3;
     if(!o||o.x!==x||o.y!==y||HOLD[S.tool]&&o.out)need=true;
-    if(HOLD[S.tool])gunAt={x,y,t:now,k:0,nail:S.tool==='hammer',blows:1};else if(!T)T={x,y,a:Math.PI/2,ta:Math.PI/2,run:0,rx:0,ry:0,t:now};else{T.x=x;T.y=y;T.t=now}}
+    if(HOLD[S.tool])gunAt={x,y,t:now,k:0,nail:how().nail,blows:1};else if(!T)T={x,y,a:Math.PI/2,ta:Math.PI/2,run:0,rx:0,ry:0,t:now};else{T.x=x;T.y=y;T.t=now}}
   if(on&&!busy&&mouse.on&&!HOLD[S.tool]&&!held&&!P&&!needNow()){const d=Math.hypot(mouse.x-mouse.lx,mouse.y-mouse.ly)||0;if((mouse.far=(mouse.far||0)+d)>R.pf*7&&now-S.last>2500){held=true;say('Hold the mouse button down while you slide.')}}      // only until they've done it, and only once
   if(mouse){mouse.lx=mouse.x;mouse.ly=mouse.y;mouse.f=on&&!busy;mouse.t=now}const c=near&&rest<.5?'none':'';if(canvas.style.cursor!==c)canvas.style.cursor=c;       // the tool is the pointer
   return on}
 function carry(dt){
   if(!P.moved&&P.fy<=FH){if(!P.used&&!P.on1&&now-P.t0>420){P.used=true;const n=drive.length;tapWall(P.x,P.y);if(drive.length>n)P.hit=drive[drive.length-1]}return}       // a long press counts as a tap
   const k=1-Math.pow(.55,dt/16);P.sx+=(P.x-P.sx)*k;P.sy+=(P.y-P.sy)*k;need=true;const o=HOLD[S.tool],q=1-Math.pow(.94,dt/16);P.ax+=(P.x-P.ax)*q;P.ay+=(P.y-P.ay)*q;
-  if(o){const at=tip({x:P.sx,y:P.sy});if(!drive.length)gunAt={x:at.x,y:at.y,t:now,k:0,nail:S.tool==='hammer',blows:1};
+  if(o){const at=tip({x:P.sx,y:P.sy});if(!drive.length)gunAt={x:at.x,y:at.y,t:now,k:0,nail:how().nail,blows:1};
     const m=doing()==='screw'?markBy({x:P.sx,y:P.sy,aims:P.aims},.42):null;if(m!==P.over||Math.hypot(P.ax-P.ex,P.ay-P.ey)>.3){P.on=now;P.ex=P.ax;P.ey=P.ay}if(m!==P.over||Math.hypot(P.x-P.ox,P.y-P.oy)>.08){P.over=m;P.ot=now;P.ox=P.x;P.oy=P.y}if(m&&P.went>24&&(now-P.ot>(Math.hypot(m.x-at.x,m.y-at.y)<.5?350:700)||now-P.on>900)&&!drive.length){putIn(m);P.hit=m;P.over=null;if(Math.hypot(m.x-at.x,m.y-at.y)<.5)P.aims=true}return}
   const y=P.sy,j=doing(),id=st().id;                          // (above: stopped, or as near to it as a shaky hand gets)
   T={x:P.sx,y,a:Math.PI/2,ta:Math.PI/2,run:0,rx:0,ry:0,t:now};
-  if(P.went>36&&y<FH-.1&&(STEP[j]||j==='mud'&&(id==='spots'||id==='scrape'||messAt(P.sx,y))||live().some(s=>offSeam(s,P.sx,y)<.8))){P.grab=false;P.as=null;P.fx=P.sx;P.fy=STEP[j]&&S.tool!=='brush'||id==='spots'||id==='scrape'?FH:y;P.sy=y;P.lx=null;P.lock=null;newStroke()}}
+  if(P.went>36&&y<FH-.1&&(STEP[j]||fine()||j==='mud'&&(id==='spots'||id==='scrape'||messAt(P.sx,y))||live().some(s=>offSeam(s,P.sx,y)<.8))){P.grab=false;P.as=null;P.lx=P.lock=null;P.fx=P.sx;P.fy=STEP[j]&&S.tool!=='brush'||id==='spots'||id==='scrape'?FH:y;P.sy=y;P.lx=null;P.lock=null;newStroke()}}
 function letGo(p){
   if(!p.moved){if(p.used)return;if(p.fy<=FH&&!p.on1)tapWall(p.x,p.y);else if(p.on1&&doing()==='screw'&&screwAt(p.x,p.y,.35));else if(HOLD[S.tool]||++S.pokes<2||mine())speak(S.line);else{S.pokes=0;tapWall(p.x,p.y)}return}                       // touched and not carried: it lifts, and the second time it goes to work. Not the gun or the hammer: they only go where they're put
   S.pokes=0;if(HOLD[S.tool]){const o=tip(p),on=p.went>24&&o.y<FH&&!(p.hit&&Math.hypot(o.x-p.hit.x,o.y-p.hit.y)<.4),m=on&&doing()==='screw'?markBy(p,p.hit||p.raw>FH?.6:mine()?.5:reach()):null;if(m)putIn(m);else if(on&&!p.hit&&doing()==='screw'&&openMarks().length)say(own()?toolLine():lineFor());return}
@@ -1100,6 +1290,7 @@ function up(e){
   if(p.m){if(!p.moved)M={x0:0,y0:p.y,x1:clamp(p.x,.1,FW),y1:p.y};need=true;after(3500,()=>{if(S.tool==='measure'&&!P)sayNeed()});return}
   if(p.idle||!S.tool)return;S.off=true;if(p.click){if(p.moved&&!p.hit&&doing()==='screw')screwAt(p.x,p.y,mine()?.45:reach());return}if(p.grab)return letGo(p);if(strip)stickTape();
   if(p.moved&&!S.told&&!S.full&&isBlade(S.tool)&&st().id!=='scrape'&&st().id!=='done'&&strayArea()>.35){S.told=true;const t='Slide over extra mud to scrape it off.';say(t);after(7000,()=>{if(S.line===t)say(own()?toolLine():lineFor(),false)})}
+  if(p.moved&&!p.did&&!p.used&&p.far<.9&&fine()&&!S.full)return tapWall(p.x,p.y);      // a touch that slid a little
   if(!p.moved&&!p.used||p.moved&&G()&&!mine()&&!free()&&!S.full&&p.as==='spots'&&!p.sc&&p.far<.9&&spotsLeft(p.sk||key()).length===p.left)tapWall(p.x,p.y);
 }
 function fly(){H.mode='fly';H.t=0;H.fx=H.x;H.fy=H.y;H.fl=H.lift}
@@ -1113,6 +1304,7 @@ function stepFinger(dt){
   if(!P.moved)return;if(P.mouse)held=true;
   const k=1-Math.pow(.62,dt/16);const ox=P.sx,oy=P.sy;P.sx+=(P.x-P.sx)*k;P.sy+=(P.y-P.sy)*k;
   const mx=P.sx-ox,my=P.sy-oy,ml=Math.hypot(mx,my);if(ml>.002){const q=Math.min(1,ml*6);P.dx=lerp(P.dx,mx/ml,q);P.dy=lerp(P.dy,my/ml,q)}
+  if(fine())return slideTrim(dt);
   if(S.tool==='vac'||S.tool==='brush'){                          // the vacuum stays on the floor, just above their finger so they can see it. The brush goes along an edge they're close to
     const up=P.mouse?0:OVER/R.pf;let a,b;if(S.tool==='vac'){const q=onFloor(P.sx,P.sy-up);a=q.x;b=q.y;if(P.lx==null){const q=onFloor(P.fx,P.fy-up);P.lx=q.x;P.ly=q.y}}
     else{const x=clamp(P.sx,0,FW),y=clamp(P.sy,0,FH);P.side=free()?null:sideAt(x,y,P.side,EDGE_AT());[a,b]=toSide(P.side,x,y);if(P.lx==null)[P.lx,P.ly]=toSide(P.side,clamp(P.fx,0,FW),clamp(P.fy,0,FH))}
@@ -1174,11 +1366,11 @@ function stepAuto(dt){
   a.px=x;a.py=y;if(a.t>=1)auto.shift();need=true;
 }
 function stepDrive(dt){
-  const g=drive[0];if(!g)return;const more=drive.length>1,dur=g.quick?45:g.nail?(more?190:520):more?120:250;
-  if(g.t==null){g.t=0;g.hit=0;if(!g.nail&&(!g.quick||W.screws.length%3===0))sfx.drive(dur/1000*.8)}
-  g.t+=dt*(!g.quick&&drive.length>3?2:1);const k=Math.min(1,g.t/dur),blows=g.nail&&!g.quick&&!more?2:1,b=k*blows;gunAt={x:g.x,y:g.y,t:now,k,nail:g.nail,blows,out:g.quick||g.blank?0:g.nail?.32*(1-(Math.floor(b)+clamp((b%1-.72)/.14,0,1))/blows):.32*Math.min(1,k/.12)*(1-clamp((k-.12)/.8,0,1))};need=true;
-  if(g.nail&&g.hit<blows&&k>=(g.hit+.8)/blows){g.hit++;if(!g.quick||W.screws.length%3===0)sfx.hammer(g.quick?.5:1)}
-  if(g.t>=dur){drive.shift();if(!g.blank){if(g.m&&g.m.p){g.m.done=true;S.at=g.m}else setScrew(g.x,g.y,!!g.nail);if(!g.quick)pops.push({x:g.x,y:g.y,t:now})}check()}
+  const g=drive[0];if(!g)return;const more=drive.length>1,dur=g.quick?45:g.air?(more?130:200):g.nail?(more?190:520):more?120:250;
+  if(g.t==null){g.t=0;g.hit=0;if(g.air)sfx.air();else if(!g.nail&&(!g.quick||W.screws.length%3===0))sfx.drive(dur/1000*.8)}
+  g.t+=dt*(!g.quick&&drive.length>3?2:1);const k=Math.min(1,g.t/dur),blows=g.nail&&!g.quick&&!more?2:1,b=k*blows;gunAt={x:g.x,y:g.y,t:now,k,nail:g.nail,blows,out:g.quick||g.blank||g.air||g.set?0:g.nail?.32*(1-(Math.floor(b)+clamp((b%1-.72)/.14,0,1))/blows):.32*Math.min(1,k/.12)*(1-clamp((k-.12)/.8,0,1))};need=true;
+  if(g.nail&&g.hit<blows&&k>=(g.hit+.8)/blows){g.hit++;if(g.set)sfx.tink(1);else if(!g.quick||W.screws.length%3===0)sfx.hammer(g.quick?.5:1)}
+  if(g.t>=dur){drive.shift();if(!g.blank){if(g.m&&g.m.p){if(g.set)g.m.sunk=true;else{g.m.done=true;g.m.sunk=!g.nail;bareAt(g.m)}g.m.q=false;S.at=g.m}else if(!g.set)setScrew(g.x,g.y,!!(g.nail||g.air));if(!g.quick)pops.push({x:g.x,y:g.y,t:now})}check()}
 }
 function stepSheet(dt){
   if(!H)return;need=true;const s=H.s,home=H.back&&nextSpot(),gx=home?home.x:s.x+s.w/2,gy=home?home.y:s.y+s.h/2;
@@ -1196,26 +1388,27 @@ function stepSheet(dt){
 // ==== the room ====
 const canvas=$('room'),ctx=canvas.getContext('2d');let R={},room=null,shadeOver=null,lampOver=null,detail=1,slow=0;
 const put=(e,x,y,ww,hh,cols)=>Object.assign($(e).style,{left:x+'px',top:y+'px',width:ww+'px',height:hh+'px',gridTemplateColumns:`repeat(${cols},minmax(0,1fr))`});
+const fitCols=(k,w,h,most)=>{most=Math.min(most,(w-9)/(innerWidth<innerHeight?51:clamp(innerWidth*.056,58,90))|0);const words=2.2*clamp(innerWidth*.0132,innerHeight<=520?11:12,24)+8;let cols=1,best=-1e9;for(let q=1;q<=most;q++){const m=Math.min((w-9)/q-9,((h-9)/Math.ceil(k/q)-9-words)*1.15);if(m>best+.5){best=m;cols=q}}return cols};      // how many side by side makes their pictures biggest
 function placeBoxes(){                                           // shut, the toolboxes have the whole bench. With one open they stand in a row, and what's in it is laid out below
-  const on=boxes(),b=R.bench,c=document.body.classList;c.toggle('boxed',on);c.toggle('shut',on&&!S.open);c.toggle('dry',on&&S.open==='dry');c.toggle('wet',on&&S.open==='paint');if(!on||!b)return;
-  const n=there('vac')?3:2;if(!S.open)return put('boxes',b.x,b.y,b.w,b.h,R.tall?n:1);
-  const k=inBox(S.open).length,rh=R.tall?clamp(b.h*.2,54,92):clamp(b.h*.17,62,124),H=b.h-rh;let cols=1,best=0;for(let q=1;q<=6;q++){const m=Math.min((b.w-9)/q,(H-9)/Math.ceil(k/q)*1.08);if(m>best+.5){best=m;cols=q}}
+  const on=boxes(),b=R.bench,c=document.body.classList;c.toggle('boxed',on);c.toggle('shut',on&&!S.open);c.toggle('dry',on&&S.open==='dry');c.toggle('wet',on&&S.open==='paint');c.toggle('fin',on&&S.open==='trim');if(!on||!b)return;
+  const n=boxKeys().length+(there('vac')?1:0);if(!S.open)return put('boxes',b.x,b.y,b.w,b.h,!R.tall?1:n>3?2:n);
+  const k=inBox(S.open).length,rh=R.tall?clamp(b.h*.2,54,92):clamp(b.h*.17,62,124),H=b.h-rh;const cols=fitCols(k,b.w,H,R.tall?7:6);
   put('boxes',b.x,b.y,b.w,rh,n);put('bench',b.x,b.y+rh,b.w,H,cols);c.toggle('six',R.tall&&cols>5)}
 function layout(){
   const w=innerWidth,h=innerHeight,tall=w<h,dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(3.6e6/(w*h)))*detail;
   const extra=['light','radio','extras'].some(xt),nk=(G()?GKIT:KIT).filter(there).length,ns=SUPPLIES.filter(there).length;
   const band=clamp(h*.105,54,112),ceil=tall?Math.max(h*.03,extra?66:0):clamp(h*.03,12,34),floor=clamp(h*.15,56,160);
-  const bx=boxes(),sup=tall||G()||bx?0:clamp(w*.135,84,220),kit=tall?0:bx?clamp(w*.27,226,430):clamp(w*.235,168,390),low=!tall?0:G()?bx?clamp(h*.27,176,390):nk>12?clamp(h*.27,204,390):clamp(h*.225,150,340):clamp(h*.38,250,480),flip=!tall&&opts.side==='left',left=tall?0:flip?kit:sup;
+  const bx=boxes(),sup=tall||G()||bx?0:clamp(w*.135,84,220),kit=tall?0:bx||nk>20?clamp(w*.27,226,430):clamp(w*.235,168,390),low=!tall?0:G()?bx?clamp(h*.27,176,390):nk>14?clamp(h*.34,230,480):nk>12?clamp(h*.27,204,390):clamp(h*.225,150,340):nk>14&&!bx?clamp(h*.43,280,560):clamp(h*.38,250,480),flip=!tall&&opts.side==='left',left=tall?0:flip?kit:sup;
   const aw=w-sup-kit,ah=h-low-band-ceil-floor,pf=Math.min((aw-(tall?20:24))/FW,ah/FH);
   for(const k in pics)delete pics[k];R={fw:FW,w,h,dpr,tall,band,ceil,pf,wx:left+(aw-pf*FW)/2,wy:band+ceil+(ah-pf*FH)*.6,ax:left,aw,fb:h-low};
   document.documentElement.style.setProperty('--bandH',band+'px');fitBand();
   const fy=R.wy+FH*pf,fh=R.fb-fy,eh=clamp(fh*.8,46,120),ew=Math.min(aw*.84,480,tall||!xt('radio')&&!xt('light')?1e4:aw-2*sideRoom()-24);put('end',left+(aw-ew)/2,fy+(fh-eh)*.55,ew,eh,1);
   document.body.classList.toggle('six',tall&&nk>10);document.body.classList.toggle('many',tall&&nk>12&&!bx);placeRoom(extra);R.bench=tall?{x:0,y:h-low,w,h:low}:{x:flip?0:w-kit,y:band,w:kit,h:h-band};placeBoxes();
   if(bx){}
-  else if(tall&&G())put('bench',0,h-low,w,low,nk>10&&nk<13?6:5);
-  else if(tall){put('shelf',0,h-low,w,low/3+5,ns);put('bench',0,h-low*2/3,w,low*2/3,nk>12&&w>=360?7:nk>10?6:5)}
-  else{put('shelf',flip?w-sup:0,band,sup,h-band,1);put('bench',flip?0:w-kit,band,kit,h-band,nk>10&&h<520?3:2)}
-  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);if(W)drawRoom();need=true;
+  else if(tall&&G())put('bench',0,h-low,w,low,nk>14?fitCols(nk,w,low,8):nk>10&&nk<13?6:5);
+  else if(tall){put('shelf',0,h-low,w,low/3+5,ns);put('bench',0,h-low*2/3,w,low*2/3,nk>14?fitCols(nk,w,low*2/3,9):nk>12&&w>=360?7:nk>10?6:5)}
+  else{put('shelf',flip?w-sup:0,band,sup,h-band,1);put('bench',flip?0:w-kit,band,kit,h-band,nk>14?fitCols(nk,kit,h-band,5):nk>10&&h<520?3:2)}
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);if(W)drawRoom();fitWords();need=true;
 }
 // The radio and the work light stand on the floor either side of the wall. On a phone held upright there's no floor there, so they're buttons over the wall.
 const sideRoom=()=>clamp((R.aw-Math.max(FW,8)*R.pf)/2-14,Math.min(120,(R.aw-8*R.pf)/2-8),R.h*.24);
@@ -1284,22 +1477,25 @@ function draw(){
     if(s&&(H||show)){const x=wx+s.x*pf,y=wy+s.y*pf;ctx.fillStyle=`rgba(255,198,46,${s.kind?.45+.3*pulse():.12+.16*pulse()})`;s.kind?shape(ctx,s,x,y,pf):sheetPath(ctx,s,x+3,y+3,pf-6/s.w,pf-6/s.h);ctx.fill();ctx.strokeStyle='#ffc62e';ctx.lineWidth=s.side||s.kind==='board'?2.5:5;ctx.setLineDash(s.side?[10,7]:[18,12]);ctx.stroke();ctx.setLineDash([])}
     if(id==='hang'){drawPile(show);if(H)drawSheet(H.s,H.x,H.y,H.lift)}else{drawStack(show);if(H)drawPart(H.s,H.x,H.y,H.lift)}
   }
-  if((id==='screw'||id==='nail')&&!S.full||doing()==='screw'){const q=headPx();ctx.lineWidth=Math.max(1.8,q*.36);for(const m of openMarks()){const x=wx+m.x*pf,y=wy+m.y*pf;
+  if((id==='screw'||id==='nail')&&!S.full||doing()==='screw'&&S.tool!=='nailset'){const q=headPx();ctx.lineWidth=Math.max(1.8,q*.36);for(const m of openMarks()){const x=wx+m.x*pf,y=wy+m.y*pf;
       if(P&&P.grab&&P.over===m){ctx.fillStyle='rgba(255,190,20,.85)';ctx.beginPath();ctx.arc(x,y,q*2.1,0,7);ctx.fill()}           // the one it'll go in
       if(show&&!want&&(id==='screw'||id==='nail')){ctx.fillStyle=`rgba(255,190,20,${.35+.5*pulse()})`;ctx.beginPath();ctx.arc(x,y,q*1.9,0,7);ctx.fill()}
       ctx.fillStyle='rgba(255,255,255,.8)';ctx.strokeStyle='#1f62c4';ctx.beginPath();ctx.arc(x,y,q*.95,0,7);ctx.fill();ctx.stroke()}}
+  drawRings();
   pops=pops.filter(p=>now-p.t<340);for(const p of pops){const u=(now-p.t)/340;ctx.strokeStyle=`rgba(255,255,255,${1-u})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(wx+p.x*pf,wy+p.y*pf,headPx()*(1.3+u*2.2),0,7);ctx.stroke();need=true}
   if(show&&!want&&!S.full){
     if(id==='spots'){ctx.fillStyle=`rgba(255,190,20,${.3+.45*pulse()})`;for(const c of spotsLeft(key())){ctx.beginPath();ctx.arc(wx+c.x*pf,wy+c.y*pf,.17*pf,0,7);ctx.fill()}}
+    else if(id==='set'||id==='putty'||id==='rub'){ctx.fillStyle=`rgba(255,190,20,${.3+.45*pulse()})`;for(const m of id==='set'?proud():id==='putty'?nailHoles():lumps()){ctx.beginPath();ctx.arc(wx+m.x*pf,wy+m.y*pf,headPx()*1.8,0,7);ctx.fill()}drawNails();drawRings()}
+    else if(id==='trim'||id==='pdoor'){const g=nextGap();if(g){ctx.fillStyle=`rgba(255,190,20,${.16+.34*pulse()})`;for(const [s,a,b] of gaps())if(pieceName(s)===pieceName(g[0]))s.h?ctx.fillRect(wx+a*pf,wy+(s.at-s.r*.8)*pf,(b-a)*pf,s.r*1.6*pf):ctx.fillRect(wx+(s.at-s.r*.8)*pf,wy+a*pf,s.r*1.6*pf,(b-a)*pf)}}      // one piece at a time
     else if(AREA.has(id)||id==='vacuum'){}                   // the wall's own color says what's left, and so does the floor
     else if(id==='edges'){ctx.strokeStyle=`rgba(255,190,20,${.35+.5*pulse()})`;ctx.lineWidth=.36*pf;for(const g of edgeSide(edgeGaps())){const l=edgeLine(g,g.a,g.b);ctx.beginPath();ctx.moveTo(wx+l.x0*pf,wy+l.y0*pf);ctx.lineTo(wx+l.x1*pf,wy+l.y1*pf);ctx.stroke()}}
     else if(id==='scrape'){ctx.fillStyle=`rgba(255,190,20,${.12+.22*pulse()})`;const q=.25;for(const c of strays(24))ctx.fillRect(wx+(c.x-q/2)*pf,wy+(c.y-q/2)*pf,q*pf+.5,q*pf+.5)}
-    else if(!CARRY[id]&&id!=='screw'&&id!=='nail'&&id!=='done'){ctx.strokeStyle=`rgba(255,190,20,${.3+.4*pulse()})`;ctx.lineWidth=.42*pf;ctx.lineCap='round';for(const [s,a,b] of gaps()){ctx.beginPath();const i=Math.min(.2,(b-a)/2);s.h?(ctx.moveTo(wx+(a+i)*pf,wy+s.at*pf),ctx.lineTo(wx+(b-i)*pf,wy+s.at*pf)):(ctx.moveTo(wx+s.at*pf,wy+(a+i)*pf),ctx.lineTo(wx+s.at*pf,wy+(b-i)*pf));ctx.stroke()}ctx.lineCap='butt';
-      if(G())for(const [s,a,b] of gaps()){const n=Math.max(1,Math.round((b-a)/1.6)),q=.13*pf;ctx.strokeStyle='#1d2124';ctx.lineWidth=Math.max(3,.06*pf);ctx.lineJoin=ctx.lineCap='round';for(let i=0;i<n;i++){const x=wx+(a+(b-a)*(i+.5)/n)*pf,y=wy+s.at*pf;ctx.beginPath();ctx.moveTo(x-q*.6,y-q);ctx.lineTo(x+q*.6,y);ctx.lineTo(x-q*.6,y+q);ctx.stroke()}ctx.lineCap='butt';ctx.lineJoin='miter'}}
+    else if(!CARRY[id]&&id!=='screw'&&id!=='nail'&&id!=='done'){ctx.strokeStyle=`rgba(255,190,20,${.3+.4*pulse()})`;ctx.lineWidth=(id==='caulk'?.26:.42)*pf;ctx.lineCap='round';for(const [s,a,b] of gaps()){ctx.beginPath();const i=Math.min(.2,(b-a)/2);s.h?(ctx.moveTo(wx+(a+i)*pf,wy+s.at*pf),ctx.lineTo(wx+(b-i)*pf,wy+s.at*pf)):(ctx.moveTo(wx+s.at*pf,wy+(a+i)*pf),ctx.lineTo(wx+s.at*pf,wy+(b-i)*pf));ctx.stroke()}ctx.lineCap='butt';
+      if(G())for(const [s,a,b] of gaps()){const n=Math.max(1,Math.round((b-a)/1.6)),q=.13*pf;ctx.strokeStyle='#1d2124';ctx.lineWidth=Math.max(3,.06*pf);ctx.lineJoin=ctx.lineCap='round';for(let i=0;i<n;i++){const u=a+(b-a)*(i+.5)/n,x=wx+(s.h?u:s.at)*pf,y=wy+(s.h?s.at:u)*pf;ctx.beginPath();if(s.h){ctx.moveTo(x-q*.6,y-q);ctx.lineTo(x+q*.6,y);ctx.lineTo(x-q*.6,y+q)}else{ctx.moveTo(x-q,y-q*.6);ctx.lineTo(x,y+q*.6);ctx.lineTo(x+q,y-q*.6)}ctx.stroke()}ctx.lineCap='butt';ctx.lineJoin='miter'}}
   }
   drawDust();
   if(strip){ctx.save();ctx.translate(wx+strip.x0*pf,wy+strip.y0*pf);ctx.rotate(Math.atan2(strip.y1-strip.y0,strip.x1-strip.x0));paperStrip(ctx,Math.hypot(strip.x1-strip.x0,strip.y1-strip.y0)*pf,TW*pf);ctx.restore()}
-  drawTool(id);
+  drawHold();drawTool(id);
   if(G()&&show&&want){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,0,R.w,R.h)}
   for(const e of document.querySelectorAll('#bar .tool')){const t=e.dataset.t;e.classList.toggle('glow',!!show&&(t==='next'||!!want&&(G()?want[0]===t:want.includes(t))))}
   drawHand(show&&(G()||idle>hint*2),id,want);
@@ -1309,7 +1505,7 @@ function draw(){
 let box=null;                                                     // where the tool was last drawn, to tell a touch on it
 function onTool(x,y){
   if(!box||box.t!==S.tool)return false;const b=box,dx=x-b.X,dy=y-b.Y,c=Math.cos(b.r),s=Math.sin(b.r),ex=dx/b.f,u=((ex*c+dy*s)/b.z+b.ax)/b.w,v=((dy*c-ex*s)/b.z+b.ay)/b.h;
-  return b.t==='gun'?u>.12&&u<1.04&&v>-.02&&v<1.04&&(v<.55||u>.42):v>-.02&&v<1.04&&(v<.42?u>0&&u<1:Math.abs(u-.5)<.2)}      // the drawing's corners are empty: the gun's under the barrel, the hammer's beside the handle
+  return b.t==='gun'||b.t==='nailer'?u>.12&&u<1.04&&v>-.02&&v<1.04&&(v<.55||u>.42):v>-.02&&v<1.04&&(v<.42?u>0&&u<1:Math.abs(u-.5)<.2)}      // the drawing's corners are empty: the gun's under the barrel, the hammer's beside the handle
 function drawFastener(){                                          // how it goes in: a nail a bit at each blow, a screw steadily
   const {pf,wx,wy}=R,o=gunAt.out*pf,q=headPx(),s=turn<0?-1:1,x=wx+gunAt.x*pf,y=wy+gunAt.y*pf,a=gunAt.nail?0:.62;
   for(const under of [1,0]){ctx.save();ctx.translate(x+under*3,y+under*4);ctx.scale(s,1);ctx.rotate(a);ctx.globalAlpha=under?.25:1;const c=under?'#140c04':gunAt.nail?'#7b848a':'#34383b';
@@ -1320,17 +1516,20 @@ function drawFastener(){                                          // how it goes
 function drawTool(id){
   const {pf,wx,wy}=R,t=S.tool||S.got;if(t==='measure')drawMeasure();if(!t||(CARRY[id]||id==='done')&&rest===1)return;          // the stack of sheets is there, or the button for the next wall
   const e=ease(rest),fy=wy+FH*pf,fh=R.fb-fy,blade=isBlade(t);let w,h,ax,ay,a,ra,x=null,y=null;
-  if(t==='gun'){const k=pf*2.1/260*size;w=260*k;h=226*k;ax=0;ay=64*k;a=.62;ra=0;if(gunAt){const o=(gunAt.out||0)*pf;x=wx+gunAt.x*pf+(drive.length?Math.sin(now*.09)*1.4:.07*pf*turn)+o*.814*turn;y=wy+gunAt.y*pf+(drive.length?0:.07*pf)+o*.581}}
-  else if(t==='hammer'){const k=pf*1.9/200*size;w=h=200*k;ax=100*k;ay=195*k;ra=.5;a=0;if(gunAt){const u=(gunAt.k*gunAt.blows)%1.0001;a=drive.length?u<.36?lerp(gunAt.k<.36/gunAt.blows?.21:0,.78,ease(u/.36)):u<.78?.78*(1-((u-.36)/.42)**2):0:.21;x=wx+gunAt.x*pf+(64*k+(gunAt.out||0)*pf)*turn;y=wy+gunAt.y*pf+155*k}}
+  if(t==='gun'||t==='nailer'){const k=pf*2.1/260*size,air=t==='nailer';w=(air?250:260)*k;h=(air?230:226)*k;ax=0;ay=64*k;a=.62;ra=0;if(gunAt){const o=(gunAt.out||0)*pf+(air&&drive.length?Math.sin(clamp(gunAt.k*1.6,0,1)*Math.PI)*.09*pf:0);x=wx+gunAt.x*pf+(drive.length?air?0:Math.sin(now*.09)*1.4:.07*pf*turn)+o*.814*turn;y=wy+gunAt.y*pf+(drive.length?0:.07*pf)+o*.581}}
+  else if(t==='hammer'||t==='nailset'){const k=pf*1.9/200*size,set=t==='nailset'?PUNCH*pf*size:0;w=h=200*k;ax=100*k;ay=195*k;ra=.5;a=0;if(gunAt){const u=(gunAt.k*gunAt.blows)%1.0001;a=drive.length?u<.36?lerp(gunAt.k<.36/gunAt.blows?.21:0,.78,ease(u/.36)):u<.78?.78*(1-((u-.36)/.42)**2):0:.21;x=wx+gunAt.x*pf+(64*k+set+(gunAt.out||0)*pf)*turn;y=wy+gunAt.y*pf+155*k}}
   else if(blade){h=BLADES[t]*pf;w=h*(t==='knife6'?2:t==='trowel'||t==='curved'?.42:1);ax=0;ay=h/2;a=0;ra=t==='trowel'||t==='curved'?Math.PI/2:-.12;if(T){x=wx+T.x*pf;y=wy+T.y*pf;a=T.a}}
   else if(t==='roller'){const k=1.5*pf/172;w=200*k;h=260*k;ax=92*k;ay=36*k;a=0;ra=-Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;const to=Math.abs(Math.cos(T.ta))>.8?-Math.PI/2:0;T.ro=T.ro==null?to:T.ro+(to-T.ro)*.3;if(Math.abs(to-T.ro)>.01)need=true;a=T.ro}}
   else if(t==='brush'){const k=Math.max(.62*pf,25)/88;w=104*k;h=250*k;ax=52*k;ay=34*k;a=0;ra=-Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;const s=sideAt(T.x,T.y,null,.5),to=s==='left'?-1.15:s==='right'?1.15:s==='bottom'?2.5:-.2;T.ro=T.ro==null?to:T.ro+(to-T.ro)*.25;if(Math.abs(to-T.ro)>.01)need=true;a=T.ro}}
+  else if(t==='brush2'){const k=Math.max(.44*pf,18)/56;w=72*k;h=250*k;ax=36*k;ay=20*k;a=0;ra=-Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;a=-.2}}
+  else if(t==='putty'||t==='caulk'){const c=t==='caulk',k=c?2.25*pf/270:Math.max(1.15*pf,52)/190;w=(c?270:190)*k;h=(c?160:64)*k;ax=0;ay=(c?40:32)*k;a=.62;ra=0;if(T){x=wx+T.x*pf;y=wy+T.y*pf}}
+  else if(t==='paper'){const k=Math.max(.85*pf,44)/156;w=156*k;h=100*k;ax=w/2;ay=h/2;a=-.12;ra=0;if(T){x=wx+T.x*pf;y=wy+T.y*pf}}
   else if(t==='vac'){const k=HEAD()[0]*2/160;w=160*k;h=142*k;ax=80*k;ay=124*k;a=ra=0;if(T){x=wx+T.x*pf;y=wy+T.y*pf+HEAD()[1]*.35}}
   else if(t==='sprayer'){const k=1.75*pf/230;w=230*k;h=242*k;ax=4*k;ay=124*k;a=ra=0;if(T){x=wx+T.x*pf+.42*pf*turn;y=wy+T.y*pf+.12*pf}}
   else if(t==='sander'){h=1.28*pf;w=h*.48;ax=w/2;ay=h/2;a=0;ra=Math.PI/2;if(T){x=wx+T.x*pf;y=wy+T.y*pf;a=T.a}}
-  else{a=ra=0;if(MATE[t]){h=1.25*pf;w=t==='mud'||t==='primer'?h:h*200/170;ax=w/2;ay=h/2}else if(t==='measure'){w=1.5*pf;h=w*.773;ax=w/2;ay=h/2}else{const k=.0072*pf;w=180*k;h=124*k;ax=90*k;ay=62*k;if(T){const s=W.seams.reduce((b,c)=>offSeam(c,T.x,T.y)<offSeam(b,T.x,T.y)?c:b);x=clamp(wx+T.x*pf,R.ax+w*.45,R.ax+R.aw-w*.45);y=wy+T.y*pf;a=strip?Math.atan(Math.tan(T.a)):s.h?0:-Math.PI/2}}}         // square to the seam, whichever way they're going
+  else{a=ra=0;if(MATE[t]){h=(t==='pan'?.85:1.25)*pf;w=t==='mud'||t==='primer'?h:h*(t==='pan'?240/118:t==='hawk'?232/176:200/170);ax=w/2;ay=h/2}else if(t==='measure'){w=1.5*pf;h=w*.773;ax=w/2;ay=h/2}else{const k=.0072*pf;w=180*k;h=124*k;ax=90*k;ay=62*k;if(T){const s=W.seams.reduce((b,c)=>offSeam(c,T.x,T.y)<offSeam(b,T.x,T.y)?c:b);x=clamp(wx+T.x*pf,R.ax+w*.45,R.ax+R.aw-w*.45);y=wy+T.y*pf;a=strip?Math.atan(Math.tan(T.a)):s.h?0:-Math.PI/2}}}         // square to the seam, whichever way they're going
   const co=Math.abs(Math.cos(ra)),si=Math.abs(Math.sin(ra)),big=clamp(Math.min(fh*.86/(w*si+h*co),R.aw*.42/(w*co+h*si)),.7,1.9),n=x==null?1:e,z=lerp(1,big,n),r=x==null?ra:lerp(a,ra,n);
-  const whole=HOLD[t]||t==='roller'||t==='sprayer'||t==='brush'||t==='vac',f=MATE[t]?1:Math.abs(turn)<.05?.05:turn,f1=whole?1:f,f2=whole?f:1;
+  const whole=HOLD[t]||FINE[t]||t==='roller'||t==='sprayer'||t==='brush'||t==='vac',f=MATE[t]?1:Math.abs(turn)<.05?.05:turn,f1=whole?1:f,f2=whole?f:1;
   const ox=(w/2-ax)*big*f1,oy=(h/2-ay)*big,rx=R.ax+R.aw*.5-f2*(ox*Math.cos(ra)-oy*Math.sin(ra)),ry=fy+fh*.52-(ox*Math.sin(ra)+oy*Math.cos(ra));
   const X=x==null?rx:lerp(x,rx,n),Y=y==null?ry:lerp(y,ry,n),up=Math.max(n,HOLD[t]||P&&P.grab?.7:0);      // how far off the wall it is
   box=HOLD[t]?{t,X,Y,r,z,w,h,ax,ay,f}:null;
@@ -1343,8 +1542,13 @@ function drawTool(id){
     const x0=X+(136-80)*u*f,y0=Y+(12-124)*u,x1=cx,y1=top+112*q,g=Math.max(8,13*q),away=Math.abs(x1-x0),low=Math.max(y0,y1)+clamp(H*.5-away*.14,H*.08,H*.42);
     ctx.save();ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(lerp(x1,x0,.12),low+H*.1,lerp(x1,x0,.62)+44*u*f,Math.min(low,y0-10*u),x0,y0);
     ctx.strokeStyle='rgba(20,12,4,.3)';ctx.lineWidth=g+4;ctx.stroke();ctx.strokeStyle='#1d2022';ctx.lineWidth=g;ctx.stroke();ctx.lineCap='butt';ctx.setLineDash([g*.18,g*.34]);ctx.strokeStyle='#4c5256';ctx.lineWidth=g*.86;ctx.stroke();ctx.restore()}
+  if(t==='nailer'&&x!=null){                                     // the air hose, from the handle to the floor
+    const u=h/230*z,X1=X+f*(212*u*Math.cos(r)-160*u*Math.sin(r)),Y1=Y+212*u*Math.sin(r)+160*u*Math.cos(r),X2=turn<0?R.ax-20:R.ax+R.aw+20,Y2=R.fb-16,g=clamp(.075*pf,4,8);ctx.save();ctx.globalAlpha=1-n;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X1,Y1);ctx.bezierCurveTo(X1-f*.25*pf,Y1+.9*pf,lerp(X1,X2,.35),Y2+4,X2,Y2);ctx.strokeStyle='rgba(20,12,4,.35)';ctx.lineWidth=g+3;ctx.stroke();ctx.strokeStyle='#d8601c';ctx.lineWidth=g;ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=g*.25;ctx.stroke();ctx.restore()}
+  if(t==='nailset'){                                             // the nail set itself: its point on the nail, and the hammer at the other end
+    const q=PUNCH*pf*size/126,o=pic('punch',126*q/size,24*q/size,Math.max(big,grow())),px=x==null?X-w*z*.62:lerp(wx+gunAt.x*pf,X-w*z*.62,n),py=x==null?Y-h*z*.12:lerp(wy+gunAt.y*pf,Y-h*z*.12,n),m=PAD*size;
+    if(o)for(const under of [1,0]){ctx.save();ctx.globalAlpha=under?.5:1;ctx.translate(px+under*3,py+under*4);ctx.scale(f*lerp(1,big*1.25,n),lerp(1,big*1.25,n));ctx.drawImage(under?o.b:o.a,-m,-12*q-m,126*q+2*m,24*q+2*m);ctx.restore()}}
   if(t==='tape'&&up>0)show('tail',244/180,Math.min(1,up*1.4));
-  show(wets(t)&&loaded()?t+S.hue:t,1,1);const u=w/(t==='roller'?200:180);
+  show(wets(t)&&loaded()?t+S.hue:t==='brush2'&&S.dip!=null?t+S.dip:t==='nailset'?'hammer':t,1,1);const u=w/(t==='roller'?200:180);
   if(t==='tape'&&T)put(()=>{const q=T.run/.576;ctx.translate(0,-18*u);ctx.scale(1,.425);ctx.strokeStyle='#7a5529';ctx.lineWidth=5*u;for(const e of [0,2.1,4.2]){ctx.beginPath();ctx.moveTo(Math.cos(q+e)*29*u,Math.sin(q+e)*29*u);ctx.lineTo(Math.cos(q+e)*35*u,Math.sin(q+e)*35*u);ctx.stroke()}},0,0,1,0,1);
   if(blade&&T&&T.mud&&n<1)put(()=>{ctx.globalAlpha=1-n;ctx.translate(0,-ay);ctx.beginPath();ctx.moveTo(0,h*.03);for(let i=0;i<=12;i++)ctx.lineTo(h*(t==='knife6'?.1:.075)*(.62+.38*Math.sin(i*2.3+1)*Math.sin(i*.9)+.25*Math.sin(i/12*Math.PI)),h*(.05+.9*i/12));ctx.lineTo(0,h*.97);ctx.closePath();ctx.lineJoin='round';ctx.fillStyle='#e9dcbc';ctx.strokeStyle='#c3b083';ctx.lineWidth=Math.max(1,.012*pf);ctx.fill();ctx.stroke()},0,0,1,0,1);     // the mud they're spreading or scraping off
   if(t==='roller')put(()=>{const o=((T?T.run*pf/u:0)%60+60)%60;ctx.translate(-ax,-ay);ctx.strokeStyle=loaded()?'rgba(0,0,0,.2)':'#cbc5b5';ctx.lineWidth=2*u;ctx.lineCap='round';for(const [i,j] of nap){const q=(j+o)%60;if(q<3||q>54)continue;ctx.beginPath();ctx.moveTo(i*u,(7+q)*u);ctx.lineTo((i+4)*u,(9.5+q)*u);ctx.stroke()}},0,0,1,0,1);
@@ -1362,9 +1566,10 @@ function nextMark(){                                            // carries on th
   const m=openMarks(),n=W.screws.length,b=W.screws[n-1],a=W.screws[n-2];if(!m.length||!b)return m[0];
   const on=a&&Math.hypot(b.x-a.x,b.y-a.y)<2.6?{x:2*b.x-a.x,y:2*b.y-a.y}:b,c=q=>Math.hypot(q.x-b.x,q.y-b.y)+.6*Math.hypot(q.x-on.x,q.y-on.y);
   return m.reduce((p,q)=>c(q)<c(p)-.01?q:p)}
-const nextGap=()=>{const g=gaps(),d=([s,a,b])=>{const u=s.h?T.x:T.y;return Math.max(a-u,u-b,0)+Math.abs((s.h?T.y:T.x)-s.at)};return g.length&&T?g.reduce((p,q)=>d(q)<d(p)?q:p):g[0]};
+const nextGap=()=>{const all=gaps(),on=S.on?all.filter(q=>q[0].p&&pieceName(q[0])===S.on):[],g=on.length?on:all,d=([s,a,b])=>{const u=s.h?T.x:T.y;return Math.max(a-u,u-b,0)+Math.abs((s.h?T.y:T.x)-s.at)};      // on the trim, it stays with the piece they're doing until that's done
+  return g.length&&T?g.reduce((p,q)=>d(q)<d(p)?q:p):g[0]};
 let handAt=null;                                                // where the hand is pointing, when it's showing
-const wait=()=>!helping()?0:S.peek&&now-S.peek<9000?9000:!G()?+opts.hint*1000:S.lead&&!needNow()&&!S.full&&['screw','spots','nail'].includes(st().id)?2500:450;   // they're picking their own spots: stay out of their way until they stop
+const wait=()=>!helping()?0:S.peek&&now-S.peek<9000?9000:!G()?+opts.hint*1000:S.lead&&!needNow()&&!S.full&&['screw','spots','nail','set','putty','rub'].includes(st().id)?2500:450;   // they're picking their own spots: stay out of their way until they stop
 function drawHand(showIt,id,want){
   const h=$('hand'),tip=$('tip');handAt=null;if(!showIt){h.style.opacity=tip.style.opacity=0;return}
   const {pf,wx,wy}=R,u=(now%2800)/2800,F=(x,y)=>[wx+x*pf,wy+y*pf];let x,y,way=null,from=0,press=1,o=clamp(Math.min(u*8,(1-u)*6),0,1),over=false;
@@ -1373,15 +1578,15 @@ function drawHand(showIt,id,want){
   if(el){const r=el.getBoundingClientRect();from=G()&&id!=='done'&&!R.tall?opts.side==='left'?-1:1:0;tap(from?[r.left+r.width*(.5-from*.3),r.top+r.height*.5]:[r.left+r.width*.5,id==='done'?r.top+10:r.top+(r.height<76&&G()?9:r.height*.5)])}      // beside the tools or above them, so it doesn't cover any
   else if(S.full){h.style.opacity=tip.style.opacity=0;return}
   else if(CARRY[id]){const s=nextSheet();if(!s)return;const p=nextSpot();if(G()&&!mine())tap(F(p.x,p.y-.1));else{if(G())way=F(s.x+s.w/2,s.y+s.h/2);slide(F(p.x,p.y),F(s.x+s.w/2,s.y+s.h/2))}}
-  else if(id==='screw'||id==='nail'){const q=id==='nail'?near(trimLeft(),S.at):nextMark();if(!q)return;tap(F(q.x,q.y))}
+  else if(['screw','nail','set','putty','rub'].includes(id)){const q=id==='screw'?nextMark():near(id==='nail'?trimLeft():id==='set'?proud():id==='putty'?nailHoles():lumps(),S.at);if(!q)return;tap(F(q.x,q.y))}
   else if(id==='spots'){const l0=spotsLeft(key());if(!l0.length)return;const c=near(l0,T);if(G())tap(F(c.x,c.y));else{const l=l0.filter(q=>Math.abs(q.x-c.x)<.1).map(q=>q.y);slide(F(c.x,Math.min(...l)),F(c.x,Math.max(...l)+.2))}}
   else if(AREA.has(id)||['scrape','edges','vacuum'].includes(id)){const g=id==='sand'?sandRun(T):id==='scrape'?strayRun(T):id==='edges'?edgeRun(T):id==='vacuum'?vacRun():primeRun(T);if(!g)return;way=F((g.x0+g.x1)/2,(g.y0+g.y1)/2);over=g.x0===g.x1;slide(F(g.x0,g.y0),F(g.x1,g.y1))}
-  else{const g=nextGap();if(!g)return;const [s,a,b0]=g,b=Math.min(b0,a+6);way=F((a+b)/2,s.at);slide(s.h?F(a,s.at):F(s.at,a),s.h?F(b,s.at):F(s.at,b))}
+  else{const g=nextGap();if(!g)return;const [s,a,b0]=g,b=Math.min(b0,a+6);way=s.h?F((a+b)/2,s.at):F(s.at,a);if(!s.h)over=wy+a*pf-16;slide(s.h?F(a,s.at):F(s.at,a),s.h?F(b,s.at):F(s.at,b))}
   const flip=G()&&!way&&!from&&y+128>R.fb;                       // no room under it: point down from above
   h.style.opacity=o;h.style.transform=`translate(${x-38}px,${y-6}px) scale(${press*(G()?1.2:1)}) rotate(${from?from*90:flip?180:0}deg)`;h.style.transformOrigin='38px 6px';
   handAt={x,y};if(!G()){tip.style.opacity=0;return}
   h.style.opacity=way?o:1;tip.textContent=way?mouse?'Hold and slide':'Slide this way':mouse?'Click here':'Touch here';const tw=tip.offsetWidth,th=tip.offsetHeight,[ax,ay]=way||[x,y],below=!way&&!flip;
-  tip.style.opacity=1;tip.style.transform=`translate(${from?from>0?ax-tw-140:ax+140:clamp(ax-tw/2,10,R.w-tw-10)}px,${from?ay-th/2:over?Math.max(R.band+6,R.wy-th-12):below||way&&ay-th-.42*pf<R.band?ay+138:ay-th-(way?.42*pf:flip?134:26)}px)`;
+  tip.style.opacity=1;tip.style.transform=`translate(${from?from>0?ax-tw-140:ax+140:clamp(ax-tw/2,10,R.w-tw-10)}px,${from?ay-th/2:over?Math.max(R.band+6,(over===true?R.wy:over)-th-12):below||way&&ay-th-.42*pf<R.band?ay+138:ay-th-(way?.42*pf:flip?134:26)}px)`;
 }
 
 // ==== the clock ====
@@ -1393,11 +1598,11 @@ function frame(t){
     for(const l of later.filter(l=>l.t<=now)){later.splice(later.indexOf(l),1);l.f()}
     turnTo=sideFor();if(rest===1)turn=turnTo;else if(turn!==turnTo){turn+=(turnTo-turn)*(1-Math.pow(.72,dt/16));if(Math.abs(turn-turnTo)<.02)turn=turnTo;need=true}
     const z=P&&P.grab?grow():1;if(size!==z){size+=(z-size)*(1-Math.pow(.8,dt/16));if(Math.abs(size-z)<.01)size=z;need=true}
-    speed=0;stepFinger(dt);stepAuto(dt);stepDrive(dt);stepSheet(dt);rub(speed,S.tool);duck();const at=hover();stepCan(dt);
+    speed=0;stepFinger(dt);stepAuto(dt);stepDrive(dt);stepSheet(dt);rub(speed,S.tool);duck();const at=hover();stepCan(dt);stepHold(dt);
     if(sgLook&&now>sgNext){if(AREA.has(st().id))lookOver();else if(st().id==='edges'||st().id==='vacuum'){sgLook=false;sgNext=now+120;if(!S.full&&isDone(S.st))finished()}}
     if(drying&&now>dryNext){dryNext=now+110;dryStep()}
     if(T&&Math.abs(T.ta-T.a)>.01){T.a+=(T.ta-T.a)*(1-Math.pow(.8,dt/16));need=true}
-    const used=S.tool==='gun'||S.tool==='hammer'?gunAt&&gunAt.t:T&&T.t,to=used&&(at||auto.length||drive.length||(P&&(P.moved||P.grab)&&!P.m)||now-used<650)?0:1;
+    const used=HOLD[S.tool]?gunAt&&gunAt.t:T&&T.t,to=used&&(at||auto.length||drive.length||(P&&(P.moved||P.grab)&&!P.m)||now-used<650)?0:1;
     if(rest!==to){rest=to>rest?Math.min(1,rest+dt/420):Math.max(0,rest-dt/110);need=true}
     const o=own();if(S.wasOwn&&!o&&!P)sayNeed(false,helping());S.wasOwn=o;
     if(S.off&&!S.pick&&!P&&!H&&!S.full&&!S.demo&&!auto.length&&!drive.length&&now-S.last>700)settle();
@@ -1443,7 +1648,7 @@ function paintPanel(){for(const g of document.querySelectorAll('.panel .set'))fo
 function extrasSet(){
   if(!xt('radio'))radioSet(false);if(!xt('light')&&lamp)lampSet(false);paintRadio();
   if(mine()&&S.demo){S.demo=false;auto=[];if(H&&H.own)H=null;S.last=now;S.act=now-1e4;sayNeed()}else if(CARRY[st().id]&&!S.full&&!H&&!S.demo)sayNeed(false,false);
-  if(S.tool&&!there(S.tool)){flush();S.tool=S.chose=null}if(!xt('paint')){if(S.pick)pickDone();if(S.can==='paint'){flush();S.can='primer'}}
+  if(S.tool&&!there(S.tool)){flush();S.tool=S.chose=null}if(S.got&&!there(S.got))S.got=null;if(S.hold&&!there(S.hold)){S.hold=null;S.load=1;S.have.add('mud')}if(S.pick&&!there('paint'))pickDone();for(const p of W.parts)p.fresh=true;if(!xt('paint')){if(S.pick)pickDone();if(S.can==='paint'){flush();S.can='primer'}}
   if(H||P)return;const a=asked();if((a.door!==ADD.door||a.win!==ADD.win)&&!W.sheets.some(s=>s.up))return begin(S.wallN);if(st().id==='hang'||st().id==='window')return;const i=nextUp();if(i!==S.st&&!(S.full&&st().id!=='done')){flush();carryOn()}}
 function lampSet(v){lamp=v;$('lamp').classList.toggle('on',v);$('lamp').lastChild.textContent=v?'Light on':'Light off';touch(0,0,MW,MH);need=true}
 $('lamp').innerHTML=svg(200,136,`<path d="M40 128L84 74M160 128L116 74M56 108H144" stroke="#1b1e20" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M40 128L84 74M160 128L116 74M56 108H144" stroke="#f0b010" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M30 10H170q8 0 8 8V72q0 8-8 8H30q-8 0-8-8V18q0-8 8-8z" fill="url(#y)" stroke="#8a6408" stroke-width="2"/><path d="M36 20H164V70H36z" fill="#5c5a50"/><path d="M42 26H158V64H42z" fill="#8f8b7c"/><path d="M54 45H146" stroke="#c9c4b0" stroke-width="7" stroke-linecap="round"/><g class="lit"><path d="M36 20H164V70H36z" fill="#ffe9a6"/><path d="M42 26H158V64H42z" fill="#fffbe8"/></g><path d="M58 20V70M80 20V70M102 20V70M124 20V70M146 20V70" stroke="#1b1e20" stroke-width="2.5"/><path d="M72 10Q100-8 128 10" fill="none" stroke="#1b1e20" stroke-width="6" stroke-linecap="round"/>`)+'<span>Light off</span>';
@@ -1453,11 +1658,11 @@ $('radio').addEventListener('click',()=>{if(!S.started||panelOpen)return;act();c
 $('xbtn').addEventListener('click',()=>{if(S.started&&!panelOpen)openPanel('extras')});$('more').onclick=()=>openPanel('extras');$('xback').onclick=closePanel;
 // Straight to it, on a wall with everything before it already done.
 $('extras').addEventListener('click',e=>{
-  const k=e.target.dataset.try;if(!k)return;opts[k]='1';if(k==='brush')opts.paint='1';if(k==='radio')opts.sound='1';if(opts.job==='hang')opts.job='all';saveOpts();const first=!S.started;if(first)wake(opts.mode);
+  const k=e.target.dataset.try;if(!k)return;opts[k]='1';if(k==='brush')opts.paint='1';if(['nailer','fill','trim'].includes(k)&&!['door','win','board'].some(xt))opts.door=opts.win=opts.board='1';if(k==='radio')opts.sound='1';if(opts.job==='hang')opts.job='all';saveOpts();const first=!S.started;if(first)wake(opts.mode);
   if(k==='radio'){if(first)if(back&&back.i!=null){const d=back;back=null;carryOn(d)}else begin(back?back.next:0);closePanel();soundSet();radioSet(true);return}
   back=null;begin(S.wallN);later=[];S.demo=false;auto=[];drive=[];const all='1'.repeat(FW*FH*4);
-  const up=W.parts.map(p=>p.kind==='win'||(k==='win'||k==='board')&&p.kind==='door'||k==='board'&&p.kind==='case'?'1'+'1'.repeat(9):'0'),last=['door','win','board'].includes(k);
-  putBack({n:S.wallN,add:ADD,put:up,hue:last?1:null,pnt:last&&xt('paint')?'2'.repeat(FW*FH*4):'',up:W.sheets.map(()=>1),scr:W.marks.map(m=>[m.x,m.y,0,1,1]),sm:W.seams.map(s=>Object.fromEntries(Object.entries(s.k).map(([k,v])=>[k,'1'.repeat(v.length)]))),have:['screws','mud','primer'],box:'screws',by:{bed:'knife6',coat:'knife6',spots:'knife6',spots2:'knife6',wide:'knife12',final:'knife12'},snd:k==='light'?'':all,spr:(last||k==='paint'||k==='brush')&&xt('texture')?all:'',prm:last||k==='paint'||k==='brush'?all:''});if(k==='vac')for(let x=.1;x<FW;x+=.2)for(let i=0;i<7;i++)fall(x,.22);
+  const nails={nailer:0,fill:1,trim:4}[k],mudding=k==='hawk',up=W.parts.map(p=>nails!=null?'1'+String(nails).repeat(9):p.kind==='win'||(k==='win'||k==='board')&&p.kind==='door'||k==='board'&&p.kind==='case'?'1'+'4'.repeat(9):'0'),last=['door','win','board','nailer','fill','trim'].includes(k);      // how far along the trim is: 1, the nails are in. 4, they're set, filled and sanded
+  putBack({n:S.wallN,add:ADD,put:up,bd:k==='trim'?W.beads.map(b=>'1'.repeat(b.k.length)):[],hue:last?1:null,pnt:last&&xt('paint')?'2'.repeat(FW*FH*4):'',up:W.sheets.map(()=>1),scr:W.marks.map(m=>mudding?[m.x,m.y,0,0,0]:[m.x,m.y,0,1,1]),sm:mudding?[]:W.seams.map(s=>Object.fromEntries(Object.entries(s.k).map(([k,v])=>[k,'1'.repeat(v.length)]))),have:['screws','mud','primer'],box:'screws',by:{bed:'knife6',coat:'knife6',spots:'knife6',spots2:'knife6',wide:'knife12',final:'knife12'},snd:k==='light'||mudding?'':all,spr:(last||k==='paint'||k==='brush')&&xt('texture')?all:'',prm:last||k==='paint'||k==='brush'?all:''});if(k==='vac')for(let x=.1;x<FW;x+=.2)for(let i=0;i<7;i++)fall(x,.22);
   closePanel();if(st().id!=='done')carryOn();if(k==='light')lampSet(true)});
 for(const p of document.querySelectorAll('.panel')){p.addEventListener('pointerdown',panelWait);p.addEventListener('click',e=>{const b=e.target.closest('.set button');if(!b)return;const k=b.parentNode.dataset.set,was=opts[k];opts[k]=b.dataset.v;saveOpts();paintPanel();soundSet();helpSet();if((k==='job'||k==='mode')&&was!==opts[k]){S.shown.clear();ADD=asked();setWide();if(S.started){closePanel();begin(S.wallN)}else{newWall(0);layout()}}})}
 $('back').onclick=closePanel;$('full').onclick=()=>{goFull();closePanel()};

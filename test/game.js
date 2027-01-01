@@ -11,7 +11,7 @@ async function play(screen, settings, what) {
     const page = await (await browser.newContext({ viewport: SCREENS[screen], hasTouch: true })).newPage(), errors = [];
     page.setDefaultTimeout(9000);
     page.on('pageerror', e => errors.push(e.stack));
-    await page.addInitScript(o => localStorage.setItem('drywall-job', JSON.stringify(o)), { mode: 'guide', door: '0', win: '0', board: '0', ...settings });
+    await page.addInitScript(o => localStorage.setItem('drywall-job', JSON.stringify(o)), { mode: 'guide', door: '0', win: '0', board: '0', nailer: '0', fill: '0', trim: '0', hawk: '0', ...settings });
     await page.goto(GAME);
     await page.evaluate(m => startUp(m), (settings && settings.mode) || 'guide');
     await page.waitForTimeout(200);
@@ -41,9 +41,9 @@ async function play(screen, settings, what) {
 
 // A new wall with every step before this one done, by the game's own functions. Answers with the step it's really on.
 const ready = (page, step) => page.evaluate(step => {
-  later = []; auto = []; drive = []; H = P = null; S.demo = S.full = false; S.chose = S.tool = null; pickDone(); S.hue = null; S.can = 'primer';
+  later = []; auto = []; drive = []; H = P = null; S.demo = S.full = false; S.chose = S.tool = null; pickDone(); S.hue = S.tint = S.dhue = S.dip = S.hold = null; S.load = 1; S.can = 'primer';
   S.shown = new Set(STAGES.map(s => s.id)); S.st = 0; newWall(0); for (const s of W.sheets) putUp(s); for (const p of W.parts) if (p.kind === 'win') place(p); S.have = new Set(SUPPLIES);
-  const order = ['screw', 'bed', 'tape', 'coat', 'spots', 'wide', 'spots2', 'final', 'sand', 'vacuum', 'texture', 'prime', 'edges', 'paint', 'door', 'casing', 'board', 'nail'], n = order.indexOf(step);
+  const order = ['screw', 'bed', 'tape', 'coat', 'spots', 'wide', 'spots2', 'final', 'sand', 'vacuum', 'texture', 'prime', 'edges', 'paint', 'door', 'casing', 'board', 'nail', 'set', 'putty', 'rub', 'caulk', 'trim', 'pdoor'], n = order.indexOf(step);
   for (const q of order.slice(0, n < 0 ? 99 : n)) {
     if (q === 'screw') { for (const m of [...W.marks]) if (!m.done) setScrew(m.x, m.y); S.st = stepOf('bed'); }
     else if (q === 'tape') for (const s of W.seams) { layTape(s, s.a, s.b); s.k.tape.fill(1); }
@@ -55,6 +55,11 @@ const ready = (page, step) => page.evaluate(step => {
     else if (q === 'paint') { if (xt(q)) { S.hue = 3; S.can = 'paint'; pnt.fill(1); hue.fill(3); } }
     else if (CARRY[q]) { for (const p of W.parts) if (p.kind === CARRY[q]) place(p); }
     else if (q === 'nail') for (const m of W.nails) m.done = true;
+    else if (q === 'set') for (const m of W.nails) m.sunk = xt('fill');
+    else if (q === 'putty') for (const m of W.nails) m.full = xt('fill');
+    else if (q === 'rub') for (const m of W.nails) m.flat = xt('fill');
+    else if (q === 'caulk') { if (xt('fill')) for (const b of W.beads) b.k.fill(1); }
+    else if (q === 'trim' || q === 'pdoor') { if (xt('trim')) { if (q === 'trim') S.tint = 6; else S.dhue = 3; for (const p of coatParts(q)) { face(p); p.g.fill(q === 'trim' ? 7 : 4); count(p); } } }
     else if (q.startsWith('spots')) { S.tool = 'knife6'; for (const c of [...W.screws]) if (!c.near) { newStroke(); pull(c.x * PF, (c.y - .34) * PF, c.x * PF, (c.y + .34) * PF, { ...blade(q), own: true }); coverUp(c, q); } }
     else { S.tool = 'knife12'; for (const s of W.seams) { newStroke(); s.h ? pull(s.a * PF, s.at * PF, s.b * PF, s.at * PF, blade(q)) : pull(s.at * PF, s.a * PF, s.at * PF, s.b * PF, blade(q)); s.k[q].fill(1); } }
   }
